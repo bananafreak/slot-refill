@@ -23,7 +23,8 @@ reference; never copy its private notes into the repo.
    or e-mail unless Pavel approved that one patient.
 5. We run against `https://api.medevio.dev`; the docs show `.cz`. Destructive calls
    (`DELETE /patientRecords`, cancelling on a patient's behalf) only with Pavel's go for that run.
-   Exception: the live demo's cancel button, limited to seeded test patients (ticket 10).
+   Exception: the live demo's "Zrušit" (seeded test patients only) and "Reset" (test clinic and
+   test API only) buttons, ticket 10: a click there is the go.
 6. API facts come from the OpenAPI spec (download it, query one path with `jq` or Python), not
    from memory. Next.js facts come from `node_modules/next/dist/docs/` or Context7.
 7. Root-cause fixes only; a bug fix starts with a failing test. One retry, then stop and say why.

@@ -23,6 +23,8 @@ const WEBHOOK_MS = 3_000;
 type Waiting = { from: string; since: number };
 
 const Live = createContext<{
+  /** Stops reading the clinic while a reset empties it, and starts again after. */
+  hold: (on: boolean) => void;
   /** The newest offer now; take it before a cancel, then pass it to `wait`. */
   mark: () => string;
   wait: (from: string) => void;
@@ -32,6 +34,7 @@ const Live = createContext<{
   /** Changes when an offer or its state does; open patient pages reload then. */
   pages: string;
 }>({
+  hold: () => {},
   mark: () => "",
   wait: () => {},
   waiting: false,
@@ -57,6 +60,7 @@ export function DemoLive({
   const [waiting, setWaiting] = useState<Waiting | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
   const [idle, setIdle] = useState(false);
+  const [held, hold] = useState(false);
   const current = useRef(arrival);
   current.current = arrival;
   const lastActivity = useRef(Date.now());
@@ -67,8 +71,11 @@ export function DemoLive({
     setWaiting({ from, since: Date.now() });
   }, []);
 
+  const lastArrival = useRef(arrival);
   useEffect(() => {
     if (waiting && arrival !== waiting.from) setWaiting(null);
+    if (arrival !== lastArrival.current) setGaveUp(false);
+    lastArrival.current = arrival;
   }, [arrival, waiting]);
 
   // Any use of the page keeps it reading, and wakes it after an idle stop.
@@ -90,7 +97,7 @@ export function DemoLive({
   }, []);
 
   useEffect(() => {
-    if (idle) return;
+    if (idle || held) return;
     let timer: ReturnType<typeof setTimeout>;
     const schedule = () => {
       const plan = nextRead({
@@ -115,11 +122,11 @@ export function DemoLive({
     };
     schedule();
     return () => clearTimeout(timer);
-  }, [router, waiting, failed, idle]);
+  }, [router, waiting, failed, idle, held]);
 
   return (
     <Live.Provider
-      value={{ mark, wait, waiting: waiting !== null, gaveUp, pages }}
+      value={{ hold, mark, wait, waiting: waiting !== null, gaveUp, pages }}
     >
       {children}
     </Live.Provider>
@@ -139,7 +146,8 @@ export function WaveLoader() {
   if (gaveUp) {
     return (
       <p className="pane-empty">
-        Nabídky zatím nedorazily. Zkuste „Zkontrolovat teď“.
+        Nabídky nedorazily: pro termín není komu nabídnout, nebo Medevio o
+        zrušení nedalo vědět.
       </p>
     );
   }

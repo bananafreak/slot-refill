@@ -67,8 +67,6 @@ export type SeedInput = {
    * freed and still in play, so the next appointment to cancel never takes it (ticket 10).
    */
   freedInPlay?: { start: string; end: string }[];
-  /** A demo cycle (ticket 10): only the appointment to cancel, nothing else the roster lacks. */
-  cycleOnly?: boolean;
 };
 
 export type SeedPlan = { freedStart: string; steps: SeedStep[] };
@@ -148,7 +146,6 @@ export function planSeed(input: SeedInput): SeedPlan {
         now + Math.max(FREED_BOOKING_LEAD, lead),
       ),
     );
-  if (input.cycleOnly) return { freedStart, steps };
 
   // The rest only for a patient who has never had their request.
   // An appointment to cancel already in place holds its time too.

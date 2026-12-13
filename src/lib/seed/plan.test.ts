@@ -258,9 +258,8 @@ describe("planSeed", () => {
     const plan = planSeed(
       input({
         now: new Date("2026-12-15T09:00:00Z"),
-        existing: { freed: [request(ELIGIBLE)] },
+        existing: { ...everyoneServed, freed: [request(ELIGIBLE)] },
         freedInPlay: [freedTime("2026-12-17T09:00:00.000Z")],
-        cycleOnly: true,
       }),
     );
     // The 9:00 slot is in play; the next free one starts after it ends.
@@ -271,13 +270,12 @@ describe("planSeed", () => {
     const plan = planSeed(
       input({
         now: new Date("2026-12-15T09:00:00Z"),
-        existing: { freed: [request(ELIGIBLE)] },
+        existing: { ...everyoneServed, freed: [request(ELIGIBLE)] },
         eligibleSlots: [
           slot("2026-12-17T09:15:00.000Z"),
           slot("2026-12-17T09:30:00.000Z"),
         ],
         freedInPlay: [freedTime("2026-12-17T09:00:00.000Z")],
-        cycleOnly: true,
       }),
     );
     expect(plan.freedStart).toBe("2026-12-17T09:30:00.000Z");
@@ -293,20 +291,6 @@ describe("planSeed", () => {
       }),
     );
     expect(plan.freedStart).toBe("2026-12-17T09:00:00.000Z");
-  });
-
-  it("plans only the appointment to cancel for a demo cycle, whatever else the roster lacks", () => {
-    const plan = planSeed(
-      input({
-        now: new Date("2026-12-15T09:00:00Z"),
-        existing: { freed: [request(ELIGIBLE)] },
-        // No slot a week after the freed one: the later roles could not be booked.
-        eligibleSlots: [slot("2026-12-17T09:00:00.000Z")],
-        followUpSlots: [],
-        cycleOnly: true,
-      }),
-    );
-    expect(bookedAt(plan)).toEqual([["freed", "2026-12-17T09:00:00.000Z"]]);
   });
 
   it("keeps the appointment to cancel while it is still beyond the lead time", () => {

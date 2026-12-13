@@ -20,13 +20,11 @@ import {
   formatPragueWeekday,
 } from "@/lib/prague-time";
 import { runConfigFromEnv } from "@/lib/run-config";
-import { SEED_PATIENTS } from "@/lib/seed/roster";
-import { checkNow } from "../actions";
 import { displayRows } from "../overview-display";
 import { Private } from "../private";
-import { cancelAppointment, cancelAt, prepareCycle } from "./actions";
+import { cancelAt, resetDemo } from "./actions";
 import { CancelAt } from "./cancel-at";
-import { DemoControls } from "./demo-controls";
+import { ResetDemo } from "./demo-controls";
 import { DemoLive, WaveLoader } from "./demo-live";
 import { Icon, type IconName } from "./line-icon";
 import { OfferPreview } from "./offer-preview";
@@ -39,8 +37,6 @@ export const metadata: Metadata = {
   title: "Živá ukázka · Uvolněné termíny",
   robots: { index: false, follow: false },
 };
-
-const CANCELLER = `${SEED_PATIENTS.freed.name} ${SEED_PATIENTS.freed.surname}`;
 
 export default async function DemoPage() {
   const cookie = (await cookies()).get(ACCESS_COOKIE)?.value;
@@ -76,7 +72,7 @@ export default async function DemoPage() {
       </DemoLive>
     );
   }
-  const { clinicName, calendarNames, demo, toCancel } = read;
+  const { clinicName, calendarNames, demo } = read;
   const rows = displayRows(demo.rows, (id) => calendarNames.get(id) ?? "");
   const days = byDay(demo.calendar);
   const { arrival, pages } = demoVersion(demo);
@@ -86,17 +82,7 @@ export default async function DemoPage() {
         <header className="overview-header">
           <p className="eyebrow">Živá ukázka · testovací klinika</p>
           <h1>{clinicName}</h1>
-          <p className="demo-next">
-            {toCancel
-              ? `Ke zrušení: ${CANCELLER}, ${formatPragueSlot(toCancel.start)}.`
-              : `${CANCELLER} nemá termín ke zrušení. Připravte další kolo.`}
-          </p>
-          <DemoControls
-            canCancel={toCancel !== null}
-            cancel={cancelAppointment}
-            prepare={prepareCycle}
-            check={checkNow}
-          />
+          <ResetDemo reset={resetDemo} />
         </header>
 
         <div className="demo-grid">

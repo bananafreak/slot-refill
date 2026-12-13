@@ -9,14 +9,15 @@ product case page, fed by the test clinic instead of invented state:
 - the run's steps, taken from the trace the overview already builds (07);
 - the offered patients, each with their real offer page (06) to click Beru / Nechci / Neposílat.
 
-A "Pacient zruší termín" button cancels a reservation on the patient's behalf to start the flow,
-and "Zkontrolovat teď" runs the sweep (08).
+"Zrušit" at any test patient's appointment in the calendar cancels it on the patient's behalf to
+start the flow; "Reset" brings the test clinic back to its seeded start.
 
 ## Rules
 - Behind the secret clinic link, like the overview. `noindex`.
 - Cancelling works only for invented patients in the test clinic: the server checks the clinic
   slug against the configured test clinic and the patient against the seeded test patients
-  (02). Pavel's click on the button is his go for that run (CLAUDE.md rule 5).
+  (02). A click on "Zrušit" or "Reset" is the go for that run (CLAUDE.md rule 5); the reset runs
+  only against the test API and the test clinic.
 - No logic of its own: every action goes through the same code as the real flow.
 - The seed books each cycle's appointment to cancel on a slot that is not on offer: it skips
   slots freed by a cancellation still in play. Otherwise the next cycle takes the slot the last
@@ -87,6 +88,14 @@ and "Zkontrolovat teď" runs the sweep (08).
   takes the newest offer before the click and waits for a newer one); "Zkontrolovat teď" stays
   usable while waiting, and a wait that runs out says so; polling stops after 5 idle minutes and
   wakes on any use of the page. Timing is pure and tested (`lib/demo/live.ts`).
+- Third round (2026-12-13, Pavel's go): the header's "Pacient zruší termín", its "Ke zrušení"
+  line, "Připravit další kolo" and "Zkontrolovat teď" are gone; any appointment's "Zrušit" covers
+  the first two, and "Reset" (asks once more, pauses the live reads while it runs) replaces the
+  next-cycle booking, so the seed's cycle-only path is gone too. The reset is shared with
+  `pnpm seed:reset` (`src/lib/seed/reset-clinic.ts`) and checks `SEED_CONTACT_EMAIL` before it
+  deletes anything: the deployment needs it set, or the reset refuses. The sweep is no fallback
+  for a lost cancel webhook (it never starts an unknown freed slot, ADR-003), so a wait that runs
+  out says the offers did not come, without a button.
 - Reset (2026-12-13, Pavel's go): deleted the 10 patients, seeded the 20; Eva's appointment to
   cancel is Tue 15 Dec 9:00.
 

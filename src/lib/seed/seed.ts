@@ -86,6 +86,16 @@ function describe(step: SeedStep): string {
  * seeded patient may ever carry it (CLAUDE.md rule 4), so an e-mail already on another one stops
  * the seed: that is a roster from before the contact moved, and wants a reset.
  */
+/** Throws when a write would fail on a setting, before anything is deleted or created. */
+export function assertSeedCanWrite(): void {
+  const role = ROLES.find((r) => SEED_PATIENTS[r].contact);
+  if (role && !process.env.SEED_CONTACT_EMAIL) {
+    throw new Error(
+      `Set SEED_CONTACT_EMAIL: ${patientName(role)} is the patient with an approved e-mail`,
+    );
+  }
+}
+
 function contactEmail(
   state: RosterState,
   missing: SeedRole[],
@@ -164,7 +174,7 @@ async function applyStep(
 }
 
 /** What the seed would create now: read the clinic and plan (ticket 02). */
-async function planNow(medevio: MedevioClient, cycleOnly = false) {
+async function planNow(medevio: MedevioClient) {
   const setup = await readSetup(medevio);
   const state = await readRoster(medevio, setup);
   const existing = Object.fromEntries(
@@ -202,24 +212,8 @@ async function planNow(medevio: MedevioClient, cycleOnly = false) {
     eligibleSlots,
     followUpSlots,
     freedInPlay,
-    cycleOnly,
   });
   return { setup, state, plan };
-}
-
-/**
- * The next demo cycle (ticket 10): books the appointment to cancel when the patient who cancels
- * has none, and nothing else. Returns its start, or null when that patient is not in the clinic
- * and the full seed has to run.
- */
-export async function bookNextToCancel(
-  medevio: MedevioClient,
-): Promise<{ start: string; booked: boolean } | null> {
-  const { state, plan } = await planNow(medevio, true);
-  const patient = state.patients.freed;
-  if (!patient) return null;
-  for (const step of plan.steps) await applyStep(medevio, patient.id, step);
-  return { start: plan.freedStart, booked: plan.steps.length > 0 };
 }
 
 export async function runSeed(

@@ -47,8 +47,8 @@ v řetězu. Nové zrušení začíná jen webhook, protože jen ten pozná pacie
   kolik pacientů přišlo dřív, co to stálo pacienty, jeden řádek na uvolněný termín s kroky a
   hledání podle pacienta.
 - **Živá ukázka** (za stejným odkazem, `/demo`): kalendář, kroky rozšíření a stránky nabídek
-  pacientů na jedné obrazovce nad testovací klinikou. Tlačítko „Pacient zruší termín“ funguje jen
-  u vymyšlených pacientů testovací kliniky.
+  pacientů na jedné obrazovce nad testovací klinikou. „Zrušit“ u termínu funguje jen u vymyšlených
+  pacientů testovací kliniky; „Reset“ vrátí testovací data do výchozího stavu.
 - **Stránka nabídky pro pacienta**: podepsaný odkaz, bez jména a zdravotních údajů.
 - **Produktový záměr** (`/spec`): problém, řešení, okrajové případy, rozdíl dema a produkce, co dál.
 

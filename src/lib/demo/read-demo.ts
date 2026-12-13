@@ -6,12 +6,11 @@ import type { RunConfig } from "../planner/snapshot.ts";
 import { readHistory, toBooking } from "../run/read-history.ts";
 import { searchAll } from "../run/read-pages.ts";
 import type { ReservationSearchRow } from "../run/read-snapshot.ts";
-import { findAppointmentToCancel } from "../seed/cancel.ts";
 import { findSeededPatients } from "../seed/clinic.ts";
 import { buildDemo, type Demo } from "./demo.ts";
 
 // The live demo's reads (ticket 10): the overview's history of the last day, the eligible types'
-// appointments ahead for the calendar pane, and the seeded appointment the button would cancel.
+// appointments ahead for the calendar pane, and the seeded patients the demo may cancel for.
 // Decides nothing; `buildDemo` does.
 
 const DAY = 24 * 60 * 60_000;
@@ -20,8 +19,6 @@ export type DemoRead = {
   clinicName: string;
   calendarNames: Map<string, string>;
   demo: Demo;
-  /** The seeded appointment the cancel button takes; null when the next cycle needs one. */
-  toCancel: { start: string } | null;
 };
 
 export async function readDemo(
@@ -38,7 +35,7 @@ export async function readDemo(
     Math.max(now.getTime() - DAY, config.activeSince.getTime()),
   );
   const until = new Date(now.getTime() + WINDOW_DAYS * DAY);
-  const [history, rows, toCancel, seeded] = await Promise.all([
+  const [history, rows, seeded] = await Promise.all([
     readHistory(medevio, context, clinic.id, config, since, now),
     searchAll<ReservationSearchRow>(medevio, "/calendar/reservations/search", {
       filter: {
@@ -48,7 +45,6 @@ export async function readDemo(
         patientRequestFilter: { userECRFIds: config.eligibleTypeIds },
       },
     }),
-    findAppointmentToCancel(medevio),
     findSeededPatients(medevio),
   ]);
   const appointments = rows.map((row) => ({
@@ -63,6 +59,5 @@ export async function readDemo(
       appointments,
       Object.values(seeded).map((patient) => patient.id),
     ),
-    toCancel: toCancel ? { start: toCancel.start } : null,
   };
 }
