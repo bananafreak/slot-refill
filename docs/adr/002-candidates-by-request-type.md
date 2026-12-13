@@ -18,6 +18,10 @@ its request type allows (2026-12-13).
 The time of interest is our first "jste v pořadí" message on the request (2026-12-13), so a
 second late acceptance keeps the patient's place.
 
+Until the offer link can book an appointment (ticket 06, second pass), a tagged request without
+one is skipped ("no-appointment"), not offered a slot it cannot take (Pavel, 2026-12-13). The
+tag still puts a request with an appointment first in the queue.
+
 ## Why
 - The clinic does nothing per patient: no tagging, no confirming. Only the patient decides.
 - Eligibility per request type keeps follow-ups that must wait (a 3-month check) out entirely.

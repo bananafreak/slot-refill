@@ -90,7 +90,8 @@ function Body({
           <Current current={view.current} />
         </>
       );
-    case "open":
+    case "open": {
+      const free = view.slots.some((slot) => !slot.taken);
       return (
         <>
           <h1>Uvolnil se dřívější termín</h1>
@@ -100,9 +101,7 @@ function Body({
               Jste v pořadí na další uvolněný termín.
             </p>
           ) : null}
-          {view.slots.some((slot) => !slot.taken) ? null : (
-            <p>Teď pro vás žádný volný termín nemáme.</p>
-          )}
+          {free ? null : <p>Teď pro vás žádný volný termín nemáme.</p>}
           <ul className="offer-slots">
             {view.slots.map((slot) => (
               <li key={slot.value}>
@@ -125,7 +124,9 @@ function Body({
               </li>
             ))}
           </ul>
-          <p className="offer-rule">Termín dostane ten, kdo potvrdí první.</p>
+          {free ? (
+            <p className="offer-rule">Termín dostane ten, kdo potvrdí první.</p>
+          ) : null}
           <form action={formAction} className="offer-other">
             <button
               type="submit"
@@ -146,6 +147,7 @@ function Body({
           </form>
         </>
       );
+    }
   }
 }
 

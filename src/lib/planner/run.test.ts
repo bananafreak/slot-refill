@@ -295,7 +295,9 @@ describe("planRun: candidates for a freed slot", () => {
       expect(ranking(result)).toEqual([["Lucie"]]);
     });
 
-    it("takes a tagged request without an appointment, but not one with an appointment in another calendar", () => {
+    // Booking a request without an appointment from the link is not built yet: until it is,
+    // such a request is skipped, not offered a slot it cannot take (Pavel, 2026-12-13).
+    it("skips a tagged request without an appointment; one with an appointment in another calendar is no candidate", () => {
       const result = plan([
         request("Hana", { tags: [TAGS.interest] }),
         request("Ivana", {
@@ -303,14 +305,16 @@ describe("planRun: candidates for a freed slot", () => {
           appointments: [[at("2026-12-22T10:00"), OTHER_CALENDAR]],
         }),
       ]);
-      expect(ranking(result)).toEqual([["Hana"]]);
+      expect(ranking(result)).toEqual([[]]);
+      expect(skipped(result)).toEqual([["Hana", "no-appointment"]]);
     });
 
-    it("takes a tagged request without an appointment only for a calendar its type allows", () => {
+    it("leaves a tagged request without an appointment out of a calendar its type does not allow", () => {
       const result = plan([request("Hana", { tags: [TAGS.interest] })], {
         requestTypes: [{ id: EXAM, calendarIds: [OTHER_CALENDAR] }],
       });
       expect(ranking(result)).toEqual([[]]);
+      expect(skipped(result)).toEqual([]);
     });
 
     it("counts a tagged request whose appointments were all cancelled as one without an appointment", () => {
@@ -320,7 +324,7 @@ describe("planRun: candidates for a freed slot", () => {
           cancelledAppointments: [at("2026-12-20T10:00")],
         }),
       ]);
-      expect(ranking(result)).toEqual([["Hana"]]);
+      expect(skipped(result)).toEqual([["Hana", "no-appointment"]]);
     });
   });
 
@@ -378,11 +382,13 @@ describe("planRun: candidates for a freed slot", () => {
       // Tagged by the clinic on 1 Dec, no message.
       request("Hana", {
         tags: [TAGS.interest],
+        appointments: [at("2027-01-04T10:00")],
         createdAt: at("2026-12-01T10:00"),
       }),
       // Request from October, but queued by a late acceptance on 10 Dec.
       request("Ivana", {
         tags: [TAGS.interest],
+        appointments: [at("2027-01-11T10:00")],
         createdAt: at("2026-10-01T10:00"),
         messages: [queued(at("2026-12-10T10:00"))],
       }),
@@ -405,10 +411,12 @@ describe("planRun: candidates for a freed slot", () => {
     const result = plan([
       request("Hana", {
         tags: [TAGS.interest],
+        appointments: [at("2027-01-04T10:00")],
         createdAt: at("2026-12-03T10:00"),
       }),
       request("Ivana", {
         tags: [TAGS.interest],
+        appointments: [at("2027-01-11T10:00")],
         createdAt: at("2026-12-06T10:00"),
         messages: [
           {
@@ -479,7 +487,11 @@ describe("planRun: candidates for a freed slot", () => {
 
     it("skips the patient who freed the slot", () => {
       const result = plan([
-        request("Eva", { tags: [TAGS.interest], patientId: "patient-Eva" }),
+        request("Eva", {
+          tags: [TAGS.interest],
+          appointments: [at("2027-01-04T10:00")],
+          patientId: "patient-Eva",
+        }),
       ]);
       expect(skipped(result)).toEqual([["Eva", "freed-it"]]);
     });

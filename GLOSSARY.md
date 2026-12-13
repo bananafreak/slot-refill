@@ -16,8 +16,8 @@ _Avoid_: allowed type, enabled service
 
 **Candidate**:
 A patient request that may take a freed slot: it has a later active appointment of the freed
-slot's eligible type in the same calendar, or it carries the interest tag and has no appointment
-in another calendar.
+slot's eligible type in the same calendar. A tagged request without an appointment waits until
+the offer link can book one.
 _Avoid_: waitlister, náhradník, čekatel, substitute
 
 **Calendar**:
@@ -26,8 +26,9 @@ freed slot is offered only within its own calendar; a patient never moves to ano
 _Avoid_: doctor (as what slots and candidates match by), schedule
 
 **Interest tag**:
-The "Dřívější termín: chce" tag on a request, set by the clinic or by a late acceptance;
-the only sign of interest from a patient who has no appointment yet.
+The "Dřívější termín: chce" tag on a request, set by the clinic or by a late acceptance; it puts
+the request first in the queue, and is the only sign of interest from a patient who has no
+appointment yet.
 _Avoid_: waitlist, waitlist tag
 
 **Queue**:

@@ -64,13 +64,15 @@ request without one.
   obsazený. Jste v pořadí na další uvolněný termín.") so the trace and the note can count late
   accepts per slot (ADR-004 addendum).
 - Read against the test clinic (2026-12-13, GET only): Petr's link from 05's live send shows his
-  25 Jan appointment and Mon 14 Dec 12:30 with Beru; Ivana's (no appointment) shows the slot; a
-  forged token shows "Tento odkaz neplatí."
+  25 Jan appointment and Mon 14 Dec 12:30 with Beru; Ivana's (no appointment) shows no slot,
+  and the dry run skips Hana and Ivana as "no-appointment"; a forged token shows "Tento odkaz
+  neplatí."
 - Known gaps, accepted for the first pass:
   - "pozdě M" counts late accepts before the move, so it is 0 unless the slot was taken and freed
     again; late accepts come after the move and do not update the winner's note.
-  - Beru from a request without an appointment answers "needs-booking" (second pass: add a
-    reservation; `remindDaysBefore` is required there).
+  - A tagged request without an appointment gets no offer at all until the second pass books
+    one from the link (Pavel, 2026-12-13; ADR-002): offers to it stopped, and a link sent to one
+    before shows no slot. Booking needs `remindDaysBefore`, which the API requires there.
   - The page reads the whole clinic on every load (the snapshot a run reads), fine at test-clinic
     scale.
   - A fitting slot beyond the run's 10 nearest is neither shown nor accepted ("unavailable").

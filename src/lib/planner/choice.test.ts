@@ -344,7 +344,7 @@ describe("Beru that changes nothing", () => {
     ).toBe("unavailable");
   });
 
-  it("for a tagged request without an appointment (booking comes in the second pass)", () => {
+  it("from an offer sent to a request without an appointment (before such offers stopped)", () => {
     const hana = request("Hana", {
       tags: [TAGS.interest, TAGS.offerSent],
       messages: [offerTo(SLOT, null)],
@@ -356,6 +356,6 @@ describe("Beru that changes nothing", () => {
         { kind: "accept", slotStart: SLOT },
         CONFIG,
       ),
-    ).toEqual({ outcome: "needs-booking", steps: [] });
+    ).toEqual({ outcome: "unavailable", steps: [] });
   });
 });

@@ -85,8 +85,6 @@ function noticeFor(run: ChoiceRun, choice: Choice): string | null {
       return "Nabídky jsou teď pozastavené, váš termín zůstává.";
     case "expired":
       return "Nabídka vypršela. Váš termín zůstává.";
-    case "needs-booking":
-      return "Nový termín vám přes tento odkaz zatím zarezervovat neumíme. Ozvěte se prosím klinice.";
     case "failed":
       return FAILED;
     case "unknown":

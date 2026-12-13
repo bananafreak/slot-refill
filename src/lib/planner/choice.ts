@@ -50,8 +50,6 @@ export type ChoiceOutcome =
   | "stopped"
   /** The link is over 24 hours old: no move, the appointment stays. */
   | "expired"
-  /** A request without an appointment: adding one comes in the second pass. */
-  | "needs-booking"
   /** Nechci: this offer is over, future ones still come. */
   | "declined"
   /** Neposílat: no more offers. */
@@ -104,7 +102,8 @@ export function planChoice(
   }
   // The stop switch: nothing moves (spec: Stop switch).
   if (config.stopped) return { outcome: "stopped", steps: [] };
-  if (!current) return { outcome: "needs-booking", steps: [] };
+  // A request without an appointment is offered nothing until booking it from the link exists.
+  if (!current) return { outcome: "unavailable", steps: [] };
   return accept(snapshot, request, current, choice.slotStart, config);
 }
 

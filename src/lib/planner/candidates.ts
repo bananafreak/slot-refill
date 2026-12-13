@@ -4,8 +4,8 @@ import { isQueueMessage } from "./marks.ts";
 import type { PatientRequest, Reservation, Snapshot } from "./snapshot.ts";
 
 // Candidates for one freed slot (ADR-002), best first. A candidate is a request of the slot's
-// request type with a later active appointment in the slot's calendar, or one carrying the
-// interest tag with no appointment in another calendar. Whether the request is done plays no part
+// request type with a later active appointment in the slot's calendar. A tagged request without
+// an appointment is skipped until the offer link can book one. Whether the request is done plays no part
 // (spec: Done requests). Tagged candidates form the queue and go first, by time of interest; the
 // rest follow, latest appointment first.
 
@@ -28,6 +28,7 @@ export type SkipReason =
   | "payment"
   | "freed-it"
   | "appointment-passed"
+  | "no-appointment"
   | "another-request";
 
 /** A request that fits the slot but is left out, and why. */
@@ -90,7 +91,7 @@ function assess(
   request: PatientRequest,
   slot: FreedSlot,
   snapshot: Snapshot,
-): Candidate | "series" | "appointment-passed" | null {
+): Candidate | "series" | "appointment-passed" | "no-appointment" | null {
   if (request.typeId !== slot.typeId) return null;
   const tagged = request.tagIds.includes(snapshot.tags.interest);
   const now = snapshot.now.getTime();
@@ -111,7 +112,9 @@ function assess(
     const calendars = snapshot.requestTypes.find(
       (type) => type.id === request.typeId,
     )?.calendarIds;
-    return calendars?.includes(slot.calendarId) ? candidate(null) : null;
+    // Booking one from the offer link is not built yet: until then it is not offered a slot it
+    // cannot take (Pavel, 2026-12-13; ADR-002).
+    return calendars?.includes(slot.calendarId) ? "no-appointment" : null;
   }
   const horizon = addPragueCalendar(snapshot.now, {
     months: HORIZON_MONTHS,
