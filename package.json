@@ -1,0 +1,35 @@
+{
+  "name": "slot-refill",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "verify": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
+    "prepare": "test -d .git || exit 0; lefthook install"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.2",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "lefthook": "2.3.2",
+    "typescript": "^5",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@11.22.0"
+}

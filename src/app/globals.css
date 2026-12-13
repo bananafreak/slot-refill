@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fbfbf9, #121617);
+  --ink: light-dark(#1d2326, #e6ebea);
+  --ink2: light-dark(#566166, #a5b0b2);
+  --line: light-dark(#dfe5e4, #283033);
+  --med: light-dark(#0b5d63, #5fb3b0);
+  --ext: light-dark(#a4883e, #c8a750);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px / 1.55 var(--font-plex),
+    system-ui,
+    sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-literata), Georgia, serif;
+  font-weight: 600;
+}
+
+main {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 48px) max(5vw, 16px);
+}

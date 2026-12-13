@@ -1,0 +1,8 @@
+# Blocks commits without a green verify. A commit of Markdown, docs or .claude/ alone skips it.
+pre-commit:
+  commands:
+    verify:
+      run: |
+        if git diff --cached --name-only | grep -qvE '\.md$|^docs/|^\.claude/'; then
+          pnpm verify
+        fi

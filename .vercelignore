@@ -1,0 +1,8 @@
+# Never upload to Vercel: private notes, local secrets, tool state.
+/internal/
+.env
+.env.*
+!.env.example
+.claude/
+.playwright-mcp/
+coverage/
