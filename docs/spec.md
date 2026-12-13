@@ -184,7 +184,11 @@ Answered against the test clinic and the OpenAPI spec (2026-12-13):
 - A move by the clinic notifies the patient when asked to; its note replaces the reservation's note, so ours is appended to the existing one.
 - The request type sets the slot length, so one type means one length; the slot's `windowId` carries the block's room and staff.
 - One run may take up to 300 seconds on Vercel.
-- Offers reach patients as push or SMS, never by e-mail.
+- Medevio delivers a message to the patient's account: its app, else its phone or e-mail. The
+  e-mail on the patient record is not used. With no channel it still stores the message in the
+  thread and answers 400 `NO_RECIPIENT`, and a done request stays done (2026-12-13, test clinic).
+  The run counts such an offer as sent, undelivered: it takes a place in the wave, since Medevio
+  shows no delivery afterwards.
 - A request whose appointment the clinic booked itself (by phone, at the desk) is done right away,
   while its appointment is still ahead. A message reopens a done request in the clinic's list.
   Interim rule (Pavel, 2026-12-13): ignore the state when choosing candidates and mark the request
@@ -200,4 +204,6 @@ Still open; each answer may change a decision above and goes into the matching t
 
 To raise on the call, not answerable without clinic data: how many fitting cancellations a
 practice has, how many the front desk already fills by hand, and whether there are enough
-candidates for them.
+candidates for them; how many patients have neither the app nor a phone; and whether a message
+followed by marking the request done again leaves any trace for the clinic (the test clinic's
+patients have no channel, so their messages never reopen a request).

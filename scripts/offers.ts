@@ -42,7 +42,9 @@ try {
       })),
     );
   }
-  if (results.some((result) => result.outcome !== "done")) process.exitCode = 1;
+  if (results.some((r) => r.outcome === "failed" || r.outcome === "skipped")) {
+    process.exitCode = 1;
+  }
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;

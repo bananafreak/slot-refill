@@ -1,6 +1,6 @@
 # 05 · Offers in waves
 
-Status: first pass built (2026-12-13); live send against the test clinic waits for Pavel's go
+Status: first pass done (2026-12-13); quiet hours and the next wave are the second pass
 
 ## What to build
 A run that sends offers: a wave per freed slot sized by urgency (5 within 48 h, else 3, config), one message per patient with a signed
@@ -16,9 +16,11 @@ after 1 h or half the time to the slot.
 ## Done when
 - [x] Running twice, or a cancellation event and a sweep at once, sends nothing new (unit tests;
       live repeat with the first send).
-- [ ] Offers show up in the request threads in Medevio.
-- [ ] Noted (from 02): does marking a request done again right after a message leave any trace
-      for the clinic (list, notification, history)?
+- [x] Offers show up in the request threads in Medevio.
+- [x] Noted (from 02): does marking a request done again right after a message leave any trace
+      for the clinic (list, notification, history)? Not answerable here: the test patients have
+      no channel, and an undelivered message leaves a done request done. Moved to the spec's
+      questions for the call and the product case's "Doručení nabídky" card.
 
 ## Blocked by
 04.
@@ -48,7 +50,16 @@ after 1 h or half the time to the slot.
   every eligible request in the clinic (8 at a time); `execute.ts` sends message → tag → `PUT
   …/resolve` and on a failure skips the rest of that request's steps. `pnpm offers [id]` runs for
   real; `pnpm dry-run [id]` shows the wave per candidate (`now`, `earlier`).
+- Live send (2026-12-13, cycle 3's slot Mon 14 Dec 12:30, wave of 5): Medevio stored all five
+  offers in the threads and answered 400 `NO_RECIPIENT` (the test patients have no app, phone or
+  e-mail on an account; Petr's e-mail on the patient record does not count). Done requests stayed
+  done. A repeat dry run found all five offered and planned nothing. The run now counts
+  `NO_RECIPIENT` as sent, undelivered (Pavel, 2026-12-13): tag and done-again follow, and the
+  demo opens the patient page from the link in the stored message. These five stay untagged;
+  their slot passes tomorrow.
 - Known gaps, accepted for the first pass:
+  - An undelivered offer takes a place in the wave: Medevio shows no delivery afterwards. A
+    patient with neither the app nor a phone is the only case (a question for the call).
   - A run that dies between the message and the tag (or gets 409 `DUPLICATE_KEY` from an
     overlapping run that then dies) leaves the offer untagged and a done request reopened; nothing
     repairs it. Telling it from a reaction needs 06's traces.

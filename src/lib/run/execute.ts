@@ -11,10 +11,14 @@ import type { Step } from "../planner/snapshot.ts";
 // The Medevio adapter's write side: carries out the planner's steps in the order given and decides
 // nothing. A failed step stops the rest of its request's steps (no tag for an offer that did not
 // go out) but not other requests'; the next run picks up from what Medevio then shows.
+//
+// An offer nobody can receive (no app, no phone or e-mail on the patient's account) is still stored
+// in the thread: Medevio answers 400 NO_RECIPIENT after storing it (seen 2026-12-13). It counts as
+// sent, undelivered, and its tag and done-again steps follow; the patient page works from its link.
 
 export type StepResult = {
   step: Step;
-  outcome: "done" | "failed" | "skipped";
+  outcome: "done" | "undelivered" | "failed" | "skipped";
   /** The Medevio error's code and message; it carries no key (the client redacts it). */
   error?: string;
 };
@@ -39,6 +43,10 @@ export async function executeSteps(
       await carryOut(medevio, step, link, now);
       results.push({ step, outcome: "done" });
     } catch (error) {
+      if (step.kind === "send-offer" && isNoRecipient(error)) {
+        results.push({ step, outcome: "undelivered" });
+        continue;
+      }
       failed.add(step.requestId);
       results.push({ step, outcome: "failed", error: errorText(error) });
     }
@@ -80,6 +88,9 @@ async function carryOut(
       return;
   }
 }
+
+const isNoRecipient = (error: unknown) =>
+  error instanceof MedevioError && error.code === "NO_RECIPIENT";
 
 function errorText(error: unknown): string {
   if (error instanceof MedevioError) return `${error.code}: ${error.message}`;
