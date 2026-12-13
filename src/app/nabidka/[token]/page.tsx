@@ -61,6 +61,9 @@ function display(page: OfferPage): OfferDisplay {
   const current = page.appointmentStart
     ? formatPragueSlot(page.appointmentStart)
     : null;
+  if (page.kind === "expired") {
+    return { kind: "expired", current, queued: page.queued };
+  }
   if (page.kind !== "open") return { kind: page.kind, current };
   return {
     kind: "open",

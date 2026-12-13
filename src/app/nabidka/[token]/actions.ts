@@ -67,6 +67,8 @@ function choiceFrom(form: FormData): Choice | null {
       return { kind: "decline" };
     case "opt-out":
       return { kind: "opt-out" };
+    case "join-queue":
+      return { kind: "join-queue" };
     default:
       return null;
   }

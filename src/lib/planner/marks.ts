@@ -50,6 +50,9 @@ export const isQueueMessage = (message: Message) =>
 export const queueText = (slotStart: string) =>
   `Termín ${formatPragueSlot(slotStart)} už je obsazený. ${QUEUE_MESSAGE_MARK} na další uvolněný termín.`;
 
+/** "Chci být v pořadí" from an expired link: the patient joins the queue, the appointment stays. */
+export const JOIN_QUEUE_TEXT = `${QUEUE_MESSAGE_MARK} na další uvolněný termín. Váš současný termín zůstává.`;
+
 /** True when this is our late-acceptance message for the slot starting at `slotStart`. */
 export const isQueueMessageFor = (message: Message, slotStart: string) =>
   isQueueMessage(message) &&

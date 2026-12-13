@@ -359,3 +359,60 @@ describe("Beru that changes nothing", () => {
     ).toEqual({ outcome: "unavailable", steps: [] });
   });
 });
+
+describe("Chci být v pořadí, from an expired link", () => {
+  const expired = (p: PatientRequest) => ({ ...linkOf(p), expired: true });
+
+  it("tags the request, ends the open offer, then says the patient is in the queue", () => {
+    const p = petr({ done: true });
+    expect(
+      planChoice(clinic([p]), expired(p), { kind: "join-queue" }, CONFIG),
+    ).toEqual({
+      outcome: "queued",
+      steps: [
+        { kind: "add-tag", requestId: p.id, tagId: TAGS.interest },
+        { kind: "remove-tag", requestId: p.id, tagId: TAGS.offerSent },
+        {
+          kind: "send-message",
+          requestId: p.id,
+          clientMessageId: `queue:${SENT}`,
+          text: "Jste v pořadí na další uvolněný termín. Váš současný termín zůstává.",
+        },
+        { kind: "mark-done", requestId: p.id },
+      ],
+    });
+  });
+
+  it("sends nothing again once the patient is in the queue", () => {
+    const p = petr({
+      tags: [TAGS.interest],
+      messages: [
+        offerTo(SLOT, PETR_APPOINTMENT),
+        {
+          createdAt: at("2026-12-15T10:00"),
+          senderType: "STAFF",
+          origin: "API",
+          text: "Jste v pořadí na další uvolněný termín. Váš současný termín zůstává.",
+        },
+      ],
+    });
+    expect(
+      planChoice(clinic([p]), expired(p), { kind: "join-queue" }, CONFIG),
+    ).toEqual({ outcome: "queued", steps: [] });
+  });
+
+  it("works with the stop switch on: it is neither an offer nor a move", () => {
+    const p = petr();
+    expect(
+      planChoice(
+        clinic([p]),
+        expired(p),
+        { kind: "join-queue" },
+        {
+          ...CONFIG,
+          stopped: true,
+        },
+      ).outcome,
+    ).toBe("queued");
+  });
+});

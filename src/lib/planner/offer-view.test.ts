@@ -141,10 +141,25 @@ describe("the offer page", () => {
     });
   });
 
-  it("says an expired offer is over and the appointment stays", () => {
+  it("says an expired offer is over, the appointment stays, and offers the queue", () => {
     const p = petr();
     expect(
       viewOffer(clinic([p]), { ...linkOf(p), expired: true }, CONFIG),
-    ).toEqual({ kind: "expired", appointmentStart: PETR_APPOINTMENT });
+    ).toEqual({
+      kind: "expired",
+      appointmentStart: PETR_APPOINTMENT,
+      queued: false,
+    });
+  });
+
+  it("says an expired link's patient is in the queue once they carry the interest tag", () => {
+    const p = petr({ tags: [TAGS.interest] });
+    expect(
+      viewOffer(clinic([p]), { ...linkOf(p), expired: true }, CONFIG),
+    ).toEqual({
+      kind: "expired",
+      appointmentStart: PETR_APPOINTMENT,
+      queued: true,
+    });
   });
 });

@@ -2,7 +2,9 @@ import { type FreedSlot, findFreedSlots } from "./freed-slots.ts";
 import {
   DECLINE_TEXT,
   isDeclineMessage,
+  isQueueMessage,
   isQueueMessageFor,
+  JOIN_QUEUE_TEXT,
   moveNote,
   queueText,
 } from "./marks.ts";
@@ -33,7 +35,9 @@ import type {
 export type Choice =
   | { kind: "accept"; slotStart: string }
   | { kind: "decline" }
-  | { kind: "opt-out" };
+  | { kind: "opt-out" }
+  /** "Chci být v pořadí" on an expired link (spec: story 41). */
+  | { kind: "join-queue" };
 
 export type ChoiceOutcome =
   /** Our move took the link's appointment earlier: the page says only "Hotovo". */
@@ -83,6 +87,26 @@ export function planChoice(
       ],
     };
   }
+  if (choice.kind === "join-queue") {
+    // A request without an appointment is offered nothing yet (ADR-002), so the queue gives it
+    // nothing either.
+    if (!current) return { outcome: "unavailable", steps: [] };
+    const queued = answered(request, link, isQueueMessage);
+    return {
+      outcome: "queued",
+      steps: [
+        ...addTag(request, interest),
+        ...removeTags(request, [offerSent]),
+        ...(queued
+          ? []
+          : message(
+              request,
+              `queue:${link.sentAt.toISOString()}`,
+              JOIN_QUEUE_TEXT,
+            )),
+      ],
+    };
+  }
   if (link.expired) return { outcome: "expired", steps: [] };
   if (choice.kind === "decline") {
     const confirmed = answered(request, link, isDeclineMessage);
@@ -102,7 +126,7 @@ export function planChoice(
   }
   // The stop switch: nothing moves (spec: Stop switch).
   if (config.stopped) return { outcome: "stopped", steps: [] };
-  // A request without an appointment is offered nothing until booking it from the link exists.
+  // A request without an appointment is offered nothing (ADR-002).
   if (!current) return { outcome: "unavailable", steps: [] };
   return accept(snapshot, request, current, choice.slotStart, config);
 }

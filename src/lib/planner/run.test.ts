@@ -295,8 +295,8 @@ describe("planRun: candidates for a freed slot", () => {
       expect(ranking(result)).toEqual([["Lucie"]]);
     });
 
-    // Booking a request without an appointment from the link is not built yet: until it is,
-    // such a request is skipped, not offered a slot it cannot take (Pavel, 2026-12-13).
+    // A request without an appointment is skipped, not offered a slot it cannot take (Pavel,
+    // 2026-12-13; ADR-002).
     it("skips a tagged request without an appointment; one with an appointment in another calendar is no candidate", () => {
       const result = plan([
         request("Hana", { tags: [TAGS.interest] }),

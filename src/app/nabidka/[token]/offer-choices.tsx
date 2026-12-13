@@ -8,7 +8,8 @@ import type { ChoiceState } from "./actions";
 
 export type OfferDisplay =
   | { kind: "unknown" | "settled" | "gone" }
-  | { kind: "expired" | "declined" | "opted-out"; current: string | null }
+  | { kind: "declined" | "opted-out"; current: string | null }
+  | { kind: "expired"; current: string | null; queued: boolean }
   | {
       kind: "open";
       current: string | null;
@@ -73,6 +74,22 @@ function Body({
         <>
           <h1>Nabídka vypršela</h1>
           <Current current={view.current} />
+          {view.queued ? (
+            <p className="offer-queued">
+              Jste v pořadí na další uvolněný termín.
+            </p>
+          ) : view.current ? (
+            <form action={formAction} className="offer-other">
+              <button
+                type="submit"
+                name="choice"
+                value="join-queue"
+                disabled={pending}
+              >
+                Chci být v pořadí
+              </button>
+            </form>
+          ) : null}
         </>
       );
     case "declined":

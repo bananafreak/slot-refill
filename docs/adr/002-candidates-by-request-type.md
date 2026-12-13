@@ -18,14 +18,14 @@ its request type allows (2026-12-13).
 The time of interest is our first "jste v pořadí" message on the request (2026-12-13), so a
 second late acceptance keeps the patient's place.
 
-Until the offer link can book an appointment (ticket 06, second pass), a tagged request without
-one is skipped ("no-appointment"), not offered a slot it cannot take (Pavel, 2026-12-13). The
-tag still puts a request with an appointment first in the queue.
+A tagged request without an appointment is skipped ("no-appointment"), not offered a slot it
+cannot take; booking one from the offer link is dropped (Pavel, 2026-12-13). The tag puts a
+request with an appointment first in the queue.
 
 ## Why
 - The clinic does nothing per patient: no tagging, no confirming. Only the patient decides.
 - Eligibility per request type keeps follow-ups that must wait (a 3-month check) out entirely.
-- The tag is the only sign of interest from a patient who has no appointment yet.
+- The tag lets a patient who missed an offer, or the clinic, ask for the front of the queue.
 - A late acceptance earns a place in the queue instead of a penalty.
 - Latest-first among the rest gives the biggest gain and frees a later slot for the chain.
 - Medevio has no doctor on a request or an appointment, only the calendar, and a calendar may be
@@ -47,3 +47,5 @@ tag still puts a request with an appointment first in the queue.
   twice would drop to the back of the queue, which punishes interest.
 - **Open requests without an appointment as candidates:** often exactly the patient who just
   cancelled; interest cannot be read from the data.
+- **Tagged requests without an appointment, booked from the offer link** (2026-12-13): dropped
+  by Pavel; the extension moves appointments earlier, and such a request has none to move.

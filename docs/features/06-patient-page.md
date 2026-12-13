@@ -1,7 +1,6 @@
 # 06 · Patient page and the move
 
-Status: first pass done (2026-12-13); the expired link's queue button and booking a request
-without an appointment are the second pass
+Status: done (2026-12-13); booking a request without an appointment dropped (Pavel)
 
 ## What to build
 The page behind the offer link: live list of slots that fit, Beru / Nechci / Neposílat, the
@@ -19,8 +18,8 @@ The note opens with `movedFromNote` and the late-accept message carries
 A successful move starts the run for the slot it freed right away (a move fires no cancellation
 webhook), so the chain does not wait for the sweep.
 
-Second pass, after the first end-to-end move: an expired link offering "Chci být v pořadí", adding an appointment to a tagged
-request without one.
+Second pass, after the first end-to-end move: an expired link offering "Chci být v pořadí", ~~adding an appointment to a tagged
+request without one~~ (dropped, Pavel 2026-12-13: such a request gets no offer at all, ADR-002).
 
 ## Done when
 - [x] Two accepts of one slot: one moves, the other is queued.
@@ -78,12 +77,20 @@ request without one.
 - Known gaps, accepted for the first pass:
   - "pozdě M" counts late accepts before the move, so it is 0 unless the slot was taken and freed
     again; late accepts come after the move and do not update the winner's note.
-  - A tagged request without an appointment gets no offer at all until the second pass books
-    one from the link (Pavel, 2026-12-13; ADR-002): offers to it stopped, and a link sent to one
-    before shows no slot. Booking needs `remindDaysBefore`, which the API requires there.
+  - A tagged request without an appointment gets no offer at all (Pavel, 2026-12-13; ADR-002):
+    offers to it stopped, and a link sent to one before shows no slot.
   - The page reads the whole clinic on every load (the snapshot a run reads), fine at test-clinic
     scale.
   - A fitting slot beyond the run's 10 nearest is neither shown nor accepted ("unavailable").
   - Nechci sends its confirmation with the stop switch on (it is neither an offer nor a move).
   - A late acceptance or decline whose message went out but whose done-again step failed leaves
     the request open (as in 05).
+
+## Result (2026-12-13, second pass)
+- An expired link shows "Nabídka vypršela", the current appointment that stays, and "Chci být v
+  pořadí": interest tag on, offer-sent tag off, then "Jste v pořadí na další uvolněný termín. Váš
+  současný termín zůstává." (`queue:<sent>` id; its time is the place in the queue), done again
+  if it was done. Once the request carries the interest tag the page says it is in the queue
+  instead. It works with the stop switch on; a link without an appointment shows no button.
+- Checked locally (2026-12-13, GET only) with a link signed for Martin's request with a send
+  time two days back: the page shows the expired state, 11 Jan and the button.

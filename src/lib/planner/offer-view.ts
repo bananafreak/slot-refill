@@ -23,9 +23,12 @@ export type OfferView =
   | { kind: "settled" }
   /** The appointment was moved or cancelled another way: the offer no longer holds. */
   | { kind: "gone" }
+  | { kind: "declined" | "opted-out"; appointmentStart: string | null }
   | {
-      kind: "expired" | "declined" | "opted-out";
+      kind: "expired";
       appointmentStart: string | null;
+      /** In the queue: "Chci být v pořadí" gives nothing more. */
+      queued: boolean;
     }
   | {
       kind: "open";
@@ -54,7 +57,10 @@ export function viewOffer(
   if (answered(request, link, isDeclineMessage)) {
     return { kind: "declined", appointmentStart };
   }
-  if (link.expired) return { kind: "expired", appointmentStart };
+  if (link.expired) {
+    const queued = request.tagIds.includes(snapshot.tags.interest);
+    return { kind: "expired", appointmentStart, queued };
+  }
 
   const { freed, notFreed } = findFreedSlots(
     snapshot,
