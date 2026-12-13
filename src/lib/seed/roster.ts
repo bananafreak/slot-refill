@@ -23,7 +23,9 @@ export type SeedPatient = {
   contact?: true;
 };
 
+// External ids stay stable: the seed finds the patients already in the clinic by them.
 export const SEED_PATIENTS: Record<SeedRole, SeedPatient> = {
+  // Cancels every cycle; outside the candidates.
   freed: {
     externalId: "freed",
     name: "Eva",
@@ -45,20 +47,48 @@ export const SEED_PATIENTS: Record<SeedRole, SeedPatient> = {
     dob: "1978-11-23",
     sex: "MALE",
   },
-  // Latest appointment, so the first untagged candidate in every wave.
   later3: {
     externalId: "later-3",
+    name: "Alena",
+    surname: "Námětová",
+    dob: "1982-02-14",
+    sex: "FEMALE",
+  },
+  later4: {
+    externalId: "later-4",
+    name: "Martin",
+    surname: "Modelový",
+    dob: "1975-06-29",
+    sex: "MALE",
+  },
+  later5: {
+    externalId: "later-5",
+    name: "Jana",
+    surname: "Fiktivní",
+    dob: "1999-10-02",
+    sex: "FEMALE",
+  },
+  // Latest appointment, so the first untagged candidate in every wave.
+  later6: {
+    externalId: "later-6",
     name: "Petr",
     surname: "Vzorový",
     dob: "1986-01-30",
     sex: "MALE",
     contact: true,
   },
-  tagged: {
+  tagged1: {
     externalId: "tagged",
     name: "Hana",
     surname: "Zájemná",
     dob: "1995-05-17",
+    sex: "FEMALE",
+  },
+  tagged2: {
+    externalId: "tagged-2",
+    name: "Ivana",
+    surname: "Ochotná",
+    dob: "1988-12-01",
     sex: "FEMALE",
   },
   followUp: {

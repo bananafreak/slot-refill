@@ -1,10 +1,11 @@
 import "server-only";
+import { findExtensionTags, readClinicContext } from "../clinic-context.ts";
 import type { MedevioClient, MedevioConfig } from "../medevio/client.ts";
 import type { SeededRequest, SeedRole, Slot } from "./plan.ts";
-import { SEED_PATIENTS, SEED_SOURCE } from "./roster.ts";
+import { SEED_PATIENTS, SEED_SOURCE, SEED_TYPES } from "./roster.ts";
 
-// The seed's reads from the test clinic (the seeded patients, their requests, available slots)
-// and what both seed scripts share.
+// The seed's reads from the test clinic (its setup, the seeded patients, their requests,
+// available slots) and what the seed scripts share.
 
 /** The seed writes test data and cancels appointments: never anywhere but the test API. */
 export function assertTestApi(config: MedevioConfig): void {
@@ -34,12 +35,14 @@ export const inPrague = (iso: string) =>
     minute: "2-digit",
   });
 
-type PatientRow = { id: string; externalIds: string[] };
+type PatientRow = { id: string; externalIds: string[]; email: string | null };
+
+export type SeededPatient = { id: string; hasEmail: boolean };
 
 /** The seeded patients already in the clinic, by role. */
 export async function findSeededPatients(
   medevio: MedevioClient,
-): Promise<Partial<Record<SeedRole, string>>> {
+): Promise<Partial<Record<SeedRole, SeededPatient>>> {
   const roles = Object.entries(SEED_PATIENTS) as [
     SeedRole,
     (typeof SEED_PATIENTS)[SeedRole],
@@ -52,7 +55,7 @@ export async function findSeededPatients(
     },
     pagination: { limit: 100 },
   });
-  const found: Partial<Record<SeedRole, string>> = {};
+  const found: Partial<Record<SeedRole, SeededPatient>> = {};
   for (const [role, patient] of roles) {
     const matches = rows.filter((row) =>
       row.externalIds.includes(patient.externalId),
@@ -60,7 +63,8 @@ export async function findSeededPatients(
     if (matches.length > 1) {
       throw new Error(`More than one seeded patient "${patient.externalId}"`);
     }
-    if (matches[0]) found[role] = matches[0].id;
+    const match = matches[0];
+    if (match) found[role] = { id: match.id, hasEmail: Boolean(match.email) };
   }
   return found;
 }
@@ -75,7 +79,7 @@ export type RequestRow = {
   id: string;
   isInClinic: boolean;
   userECRF: { id: string };
-  tags: { id: string }[];
+  tags: { id: string; name: string }[];
   reservations: ReservationRow[];
 };
 
@@ -93,9 +97,7 @@ export async function readRequests(
 }
 
 export const toSeededRequest = (row: RequestRow): SeededRequest => ({
-  id: row.id,
   typeId: row.userECRF.id,
-  tagIds: row.tags.map((tag) => tag.id),
   appointmentStarts: row.reservations
     .filter((reservation) => !reservation.canceledAt)
     .map((reservation) => reservation.start),
@@ -131,4 +133,47 @@ export async function readAvailableSlots(
       windowId,
     }))
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}
+
+export type Setup = {
+  eligibleTypeId: string;
+  followUpTypeId: string;
+  calendarId: string;
+  interestTagId: string;
+};
+
+/** The request types, calendar and tag the seed works with, checked against the clinic. */
+export async function readSetup(medevio: MedevioClient): Promise<Setup> {
+  const context = await readClinicContext(medevio);
+  const requestType = (id: string) => {
+    const found = context.requestTypes.find((t) => t.id === id);
+    if (!found) throw new Error(`The clinic has no request type ${id}`);
+    return found;
+  };
+  const eligible = requestType(SEED_TYPES.eligible);
+  const followUp = requestType(SEED_TYPES.followUp);
+  const eligibleIds = (process.env.ELIGIBLE_REQUEST_TYPE_IDS ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  if (eligibleIds.length > 0 && !eligibleIds.includes(eligible.id)) {
+    throw new Error(
+      `ELIGIBLE_REQUEST_TYPE_IDS lacks ${eligible.name} ${eligible.id}`,
+    );
+  }
+  if (eligibleIds.includes(followUp.id)) {
+    throw new Error(`The follow-up type ${followUp.id} must not be eligible`);
+  }
+  const calendarId = eligible.calendarIds[0];
+  if (!calendarId || !followUp.calendarIds.includes(calendarId)) {
+    throw new Error(
+      "The eligible and the follow-up type need one shared calendar",
+    );
+  }
+  return {
+    eligibleTypeId: eligible.id,
+    followUpTypeId: followUp.id,
+    calendarId,
+    interestTagId: findExtensionTags(context.tags).interest,
+  };
 }

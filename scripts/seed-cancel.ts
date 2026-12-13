@@ -29,7 +29,7 @@ try {
   assertTestApi(config);
   const medevio = createMedevioClient(config);
 
-  const patientId = (await findSeededPatients(medevio)).freed;
+  const patientId = (await findSeededPatients(medevio)).freed?.id;
   if (!patientId)
     throw new Error("No seeded patient to cancel for: run pnpm seed --write");
   // The same rule the seed uses to count the appointment to cancel as in place.

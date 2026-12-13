@@ -1,7 +1,7 @@
-// The test data plan (ticket 02): what the seed still has to create so the test clinic holds one
-// appointment to cancel, candidates for its freed slot and a request that must not be one.
-// Pure: it compares what the seeded patients already have with the available slots and returns
-// the missing steps, so running the seed twice creates nothing twice.
+// The test data plan (ticket 02): what the seed still has to create so the test clinic holds the
+// roster and the next appointment to cancel. Pure, and it never restores anything a demo cycle
+// used: a patient who already has a request of their type is left alone, so their answers, moves
+// and tags carry over to the next cycle.
 
 export type Slot = {
   start: string;
@@ -10,34 +10,35 @@ export type Slot = {
   windowId: string | null;
 };
 
-/** One request of a seeded patient: its type, tags and the starts of its active appointments. */
+/** One request of a seeded patient: its type and the starts of its active appointments. */
 export type SeededRequest = {
-  id: string;
   typeId: string;
-  tagIds: string[];
   appointmentStarts: string[];
 };
 
-/** Candidates with a later appointment, booked a week, two and three weeks after the freed slot. */
-const LATER_ROLES = ["later1", "later2", "later3"] as const;
+/** Candidates with a later appointment, booked one to six weeks after the first freed slot. */
+const LATER_ROLES = [
+  "later1",
+  "later2",
+  "later3",
+  "later4",
+  "later5",
+  "later6",
+] as const;
+/** Candidates with the interest tag and no appointment. */
+const TAGGED_ROLES = ["tagged1", "tagged2"] as const;
 
 export type SeedRole =
   | "freed"
   | (typeof LATER_ROLES)[number]
-  | "tagged"
+  | (typeof TAGGED_ROLES)[number]
   | "followUp";
 
 export type SeedStep =
   /** Create a request with an appointment on the slot. */
   | { role: SeedRole; kind: "book"; typeId: string; slot: Slot }
-  /** Give the tag to a request without an appointment: this one, or a new one when absent. */
-  | {
-      role: SeedRole;
-      kind: "tag";
-      typeId: string;
-      tagId: string;
-      requestId?: string;
-    };
+  /** Create a request without an appointment and give it the tag. */
+  | { role: SeedRole; kind: "tag"; typeId: string; tagId: string };
 
 export type SeedInput = {
   now: Date;
@@ -46,6 +47,7 @@ export type SeedInput = {
   interestTagId: string;
   /** No slot starting sooner is offered (MIN_LEAD_HOURS), so an appointment that close is spent. */
   minLeadHours: number;
+  /** The requests of each seeded patient in the clinic; a role without an entry is not imported. */
   existing: Partial<Record<SeedRole, SeededRequest[]>>;
   eligibleSlots: Slot[];
   followUpSlots: Slot[];
@@ -76,70 +78,52 @@ export function nextAppointment<T extends { start: string }>(
     .sort((a, b) => toMs(a.start) - toMs(b.start))[0];
 }
 
-/** The earliest start among the role's appointments of the type that begin at or after `from`. */
-function bookedFrom(
-  requests: SeededRequest[] = [],
-  typeId: string,
-  from: number,
-): string | undefined {
-  const starts = requests
-    .filter((request) => request.typeId === typeId)
-    .flatMap((request) =>
-      request.appointmentStarts.map((start) => ({ start })),
-    );
-  return nextAppointment(starts, new Date(from))?.start;
-}
-
 export function planSeed(input: SeedInput): SeedPlan {
   const { existing, eligibleTypeId, followUpTypeId } = input;
   const steps: SeedStep[] = [];
   const book = (role: SeedRole, typeId: string, slot: Slot | undefined) => {
-    if (!slot)
-      throw new Error(`No free slot for the seeded ${role} appointment`);
+    if (!slot) {
+      throw new Error(`No available slot for the seeded ${role} appointment`);
+    }
     steps.push({ role, kind: "book", typeId, slot });
     return slot.start;
   };
+  const hasRequest = (role: SeedRole, typeId: string) =>
+    existing[role]?.some((request) => request.typeId === typeId) ?? false;
 
+  // The one rule that runs every cycle: an appointment to cancel beyond the lead time.
   const now = input.now.getTime();
+  const freedAhead = (existing.freed ?? [])
+    .filter((request) => request.typeId === eligibleTypeId)
+    .flatMap((request) =>
+      request.appointmentStarts.map((start) => ({ start })),
+    );
   const freedStart =
-    bookedFrom(
-      existing.freed,
-      eligibleTypeId,
-      now + input.minLeadHours * HOUR,
-    ) ??
+    nextAppointment(freedAhead, new Date(now + input.minLeadHours * HOUR))
+      ?.start ??
     book(
       "freed",
       eligibleTypeId,
       firstFrom(input.eligibleSlots, now + FREED_BOOKING_LEAD),
     );
-  const afterFreed = toMs(freedStart) + 1;
 
+  // The rest only for a patient who has never had their request.
   for (const [index, role] of LATER_ROLES.entries()) {
-    if (bookedFrom(existing[role], eligibleTypeId, afterFreed)) continue;
+    if (hasRequest(role, eligibleTypeId)) continue;
     const from = toMs(freedStart) + (index + 1) * WEEK;
     book(role, eligibleTypeId, firstFrom(input.eligibleSlots, from));
   }
-
-  const unbooked = (existing.tagged ?? []).filter(
-    (request) =>
-      request.typeId === eligibleTypeId &&
-      request.appointmentStarts.length === 0,
-  );
-  if (
-    !unbooked.some((request) => request.tagIds.includes(input.interestTagId))
-  ) {
-    // A run that created the request but failed to tag it left it behind: tag that one.
-    const leftBehind = unbooked[0]?.id;
+  for (const role of TAGGED_ROLES) {
+    if (hasRequest(role, eligibleTypeId)) continue;
     steps.push({
-      role: "tagged",
+      role,
       kind: "tag",
       typeId: eligibleTypeId,
       tagId: input.interestTagId,
-      ...(leftBehind ? { requestId: leftBehind } : {}),
     });
   }
-
-  if (!bookedFrom(existing.followUp, followUpTypeId, afterFreed)) {
+  if (!hasRequest("followUp", followUpTypeId)) {
+    const afterFreed = toMs(freedStart) + 1;
     book(
       "followUp",
       followUpTypeId,

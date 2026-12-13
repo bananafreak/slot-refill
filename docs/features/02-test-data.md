@@ -62,8 +62,13 @@ and the patient page exist.
 Before the reshape, `pnpm seed --write` imported six of the roster (external ids under
 `slot-refill-seed`): Eva Pokusná (cancels; appointment Mon 14 Dec 11:30), Lucie Ukázková, Tomáš
 Smyšlený, Petr Vzorový (eligible appointments 21 Dec, 28 Dec, 4 Jan; Petr has Pavel's e-mail),
-Hana Zájemná (tagged, no appointment), Karel Odběrový (follow-up Tue 15 Dec). The reshaped seed
-adds the four missing patients; no reset needed.
+Hana Zájemná (tagged, no appointment), Karel Odběrový (follow-up Tue 15 Dec). The reshaped
+roster moves Pavel's e-mail to the latest candidate (`later-6`), so it needs a reset: the seed
+refuses a second patient with an e-mail (rule 4) and says so. The clinic also holds "Patient
+Zero", added by hand with an e-mail; a reset deletes it too.
+
+Commands: `pnpm seed` (plan and roster state; `--write` creates), `pnpm seed:cancel`
+(`--go` cancels), `pnpm seed:reset` (`--go` deletes every patient, checks the tags, seeds).
 
 Answered: the API created Hana's request of "Objednání vyšetření" (`requiresReservation: true`
 per `pnpm clinic-context`) with no `timeSlotInput`.

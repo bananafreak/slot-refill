@@ -18,7 +18,8 @@
     "prepare": "test -d .git || exit 0; lefthook install",
     "clinic-context": "node --conditions=react-server --env-file=.env.local scripts/clinic-context.ts",
     "seed": "node --conditions=react-server --env-file=.env.local scripts/seed.ts",
-    "seed:cancel": "node --conditions=react-server --env-file=.env.local scripts/seed-cancel.ts"
+    "seed:cancel": "node --conditions=react-server --env-file=.env.local scripts/seed-cancel.ts",
+    "seed:reset": "node --conditions=react-server --env-file=.env.local scripts/seed-reset.ts"
   },
   "dependencies": {
     "next": "16.5.1",

@@ -101,6 +101,18 @@ describe("Medevio client", () => {
     });
   });
 
+  it("deletes a clinic path without a body", async () => {
+    const { fetch, calls } = fakeFetch(200, { data: { success: true } });
+    const medevio = createMedevioClient(config, fetch);
+
+    expect(await medevio.delete("/patientRecords")).toEqual({ success: true });
+    expect(calls[0]?.url).toBe(
+      "https://api.medevio.dev/external/v1/clinics/test-clinic/patientRecords",
+    );
+    expect(calls[0]?.init.method).toBe("DELETE");
+    expect(calls[0]?.init.body).toBeUndefined();
+  });
+
   it("reads the key's user outside the clinic path", async () => {
     const { fetch, calls } = fakeFetch(200, { data: { id: "user-1" } });
     const medevio = createMedevioClient(config, fetch);
