@@ -27,7 +27,8 @@ import { bookNextToCancel } from "@/lib/seed/seed";
 // The live demo's two buttons of its own (ticket 10). Everything after them is the real flow: the
 // cancel fires Medevio's webhook like the patient app does, and the run sends the offers.
 
-export type DemoNotice = { notice: string | null };
+/** `waiting`: the result comes later, from Medevio's webhook; the page waits for it. */
+export type DemoNotice = { notice: string | null; waiting?: boolean };
 
 const REFUSED: Record<DemoRefusal, string> = {
   "not-test-api": "Ukázka ruší termíny jen v testovacím Medevio.",
@@ -73,9 +74,8 @@ export async function cancelAppointment(
     );
     refresh();
     return {
-      notice:
-        `Termín ${formatPragueSlot(appointment.start)} je zrušený. ` +
-        "Medevio pošle webhook a nabídky odejdou do pár vteřin; pak klikněte na Obnovit.",
+      notice: `Termín ${formatPragueSlot(appointment.start)} je zrušený. Nabídky se objeví za pár vteřin.`,
+      waiting: true,
     };
   } catch (error) {
     console.error(

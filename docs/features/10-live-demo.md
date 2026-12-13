@@ -54,7 +54,10 @@ and "Zkontrolovat teď" runs the sweep (08).
   (`bookNextToCancel`): only the cancelling patient's step, nothing imported. The seed now skips
   free slots at the time of any cancelled appointment ahead (`freedInPlay`, test in
   `plan.test.ts`), so it never takes a time still on offer.
-- "Zkontrolovat teď" is the overview's sweep; "Obnovit" reads the clinic again.
+- "Zkontrolovat teď" is the overview's sweep. The page reads the clinic again every 6 s while the
+  tab is visible (no "Obnovit"); after a cancel every 2 s until the steps or offers change, at
+  most 30 s, with a wave of three hopping patients in the steps pane. A freed time still free
+  breathes in the calendar. Both stop under reduced motion.
 - Checked locally (`next start`, read only, a throwaway access token): the page shows the test
   clinic's state: 15 Dec 9:30 freed and offered to five, 25 Jan freed by Petr's move and waiting,
   the rows with their steps, eight offer pages (Lucie's says "Nabídka už neplatí" after her own

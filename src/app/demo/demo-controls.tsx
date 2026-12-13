@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useActionState, useTransition } from "react";
+import { useActionState } from "react";
 import type { CheckState } from "../actions";
 import type { DemoNotice } from "./actions";
+import { useDemoLive } from "./demo-live";
 
-// The demo's buttons: start a cycle, run the sweep, read the clinic again. Each says what it did.
+// The demo's buttons: start a cycle, cancel, run the sweep. Each says what it did; the page reads
+// the clinic again by itself (DemoLive), and after a cancel waits for the offers.
 
 type Action<S> = (state: S) => Promise<S>;
 
@@ -20,18 +21,22 @@ export function DemoControls({
   prepare: Action<DemoNotice>;
   check: Action<CheckState>;
 }) {
-  const router = useRouter();
-  const [refreshing, startRefresh] = useTransition();
-  const [cancelled, cancelAction, cancelling] = useActionState(cancel, {
-    notice: null,
-  });
+  const { wait, waiting } = useDemoLive();
+  const [cancelled, cancelAction, cancelling] = useActionState(
+    async (previous: DemoNotice) => {
+      const next = await cancel(previous);
+      if (next.waiting) wait();
+      return next;
+    },
+    { notice: null },
+  );
   const [prepared, prepareAction, preparing] = useActionState(prepare, {
     notice: null,
   });
   const [checked, checkAction, checking] = useActionState(check, {
     notice: null,
   });
-  const busy = cancelling || preparing || checking || refreshing;
+  const busy = cancelling || preparing || checking || waiting;
   return (
     <div className="demo-controls">
       <div className="demo-buttons">
@@ -53,13 +58,6 @@ export function DemoControls({
             {checking ? "Kontroluji…" : "Zkontrolovat teď"}
           </button>
         </form>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => startRefresh(() => router.refresh())}
-        >
-          {refreshing ? "Načítám…" : "Obnovit"}
-        </button>
       </div>
       {[cancelled, prepared, checked].map((state, index) =>
         state.notice ? (

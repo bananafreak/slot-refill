@@ -270,3 +270,74 @@ main.demo {
   border-radius: 12px;
   background: var(--bg);
 }
+
+/* The wave: three patients hop one after another while a cancel's offers are on their way. */
+.wave-loader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: light-dark(#e6f1f0, #13282a);
+  color: var(--med);
+  font-weight: 500;
+}
+
+.wave {
+  display: flex;
+  gap: 4px;
+}
+
+.wave svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: hop 1.2s ease-in-out infinite;
+}
+
+.wave svg:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.wave svg:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-6px);
+  }
+}
+
+/* A freed time still free breathes until someone takes it. */
+.demo-calendar .freed {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 light-dark(rgb(164 136 62 / 0), rgb(200 167 80 / 0));
+  }
+  50% {
+    box-shadow: 0 0 0 4px
+      light-dark(rgb(164 136 62 / 0.25), rgb(200 167 80 / 0.3));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave svg,
+  .demo-calendar .freed {
+    animation: none;
+  }
+}

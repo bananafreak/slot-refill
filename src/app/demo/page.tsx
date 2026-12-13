@@ -25,6 +25,7 @@ import { displayRows } from "../overview-display";
 import { Private } from "../private";
 import { cancelAppointment, prepareCycle } from "./actions";
 import { DemoControls } from "./demo-controls";
+import { DemoLive, WaveLoader } from "./demo-live";
 import { Icon, type IconName } from "./line-icon";
 import { OfferPreview } from "./offer-preview";
 import "./demo.css";
@@ -73,122 +74,127 @@ export default async function DemoPage() {
   const { clinicName, calendarNames, demo, toCancel } = read;
   const rows = displayRows(demo.rows, (id) => calendarNames.get(id) ?? "");
   const days = byDay(demo.calendar);
+  // What a cancel waits for: the steps and the offers, not the calendar the cancel changes itself.
+  const version = `${rows.map((row) => row.steps.length).join(",")}|${demo.offers.length}`;
   return (
-    <main className="demo">
-      <header className="overview-header">
-        <p className="eyebrow">Živá ukázka · testovací klinika</p>
-        <h1>{clinicName}</h1>
-        <p className="demo-next">
-          {toCancel
-            ? `Ke zrušení: ${CANCELLER}, ${formatPragueSlot(toCancel.start)}.`
-            : `${CANCELLER} nemá termín ke zrušení. Připravte další kolo.`}
-        </p>
-        <DemoControls
-          canCancel={toCancel !== null}
-          cancel={cancelAppointment}
-          prepare={prepareCycle}
-          check={checkNow}
-        />
-      </header>
-
-      <div className="demo-grid">
-        <section className="pane" aria-labelledby="pane-calendar">
-          <h2 id="pane-calendar">Kalendář kliniky</h2>
-          <p className="pane-sub">
-            {[...new Set(calendarNames.values())].join(", ")} · povolené typy,{" "}
-            {WINDOW_DAYS} dní dopředu
+    <DemoLive version={version}>
+      <main className="demo">
+        <header className="overview-header">
+          <p className="eyebrow">Živá ukázka · testovací klinika</p>
+          <h1>{clinicName}</h1>
+          <p className="demo-next">
+            {toCancel
+              ? `Ke zrušení: ${CANCELLER}, ${formatPragueSlot(toCancel.start)}.`
+              : `${CANCELLER} nemá termín ke zrušení. Připravte další kolo.`}
           </p>
-          {days.length === 0 ? (
-            <p className="pane-empty">Žádné termíny.</p>
-          ) : (
-            <div className="demo-calendar">
-              {days.map(({ day, entries }) => (
-                <section key={day} aria-label={day}>
-                  <h3>{day}</h3>
-                  <ul>
-                    {entries.map((entry) => (
-                      <li
-                        key={`${entry.start}-${entry.kind}`}
-                        className={entry.kind}
-                      >
-                        <time>{formatPragueTime(entry.start)}</time>
-                        <Icon name={ICON[entry.kind]} />
-                        <span>
-                          <strong>{entry.patient ?? "Volno"}</strong>
-                          {entry.kind === "booked" ? null : (
-                            <small>{label(entry)}</small>
-                          )}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          )}
-        </section>
+          <DemoControls
+            canCancel={toCancel !== null}
+            cancel={cancelAppointment}
+            prepare={prepareCycle}
+            check={checkNow}
+          />
+        </header>
 
-        <section className="pane" aria-labelledby="pane-steps">
-          <h2 id="pane-steps">Kroky rozšíření</h2>
-          <p className="pane-sub">
-            uvolněné termíny za poslední den · kroky po rozbalení
-          </p>
-          {rows.length === 0 ? (
-            <p className="pane-empty">Zatím nic. Zrušte termín.</p>
-          ) : (
-            <ol className="demo-rows">
-              {rows.map((row) => (
-                <li key={row.key}>
-                  <details>
-                    <summary>
-                      <span className="row-slot">
-                        <strong>{row.slot}</strong>
-                        <small>{row.freedBy}</small>
-                      </span>
-                      <span
-                        className={`row-result ${row.open ? "is-open" : "is-done"}`}
-                      >
-                        <Icon name={row.open ? "clock" : "check"} />
-                        {row.result}
-                      </span>
-                      <span className="row-counts">
-                        <Icon name="send" />
-                        {row.offered} nabídnuto
-                        {row.late ? ` · ${row.late} pozdě` : ""}
-                      </span>
-                    </summary>
-                    <ol className="steps">
-                      {row.steps.map((step, index) => (
-                        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list
-                        <li key={index}>
-                          <time>{step.time}</time>
-                          <span>{step.patient ?? ""}</span>
-                          <span>{step.what}</span>
+        <div className="demo-grid">
+          <section className="pane" aria-labelledby="pane-calendar">
+            <h2 id="pane-calendar">Kalendář kliniky</h2>
+            <p className="pane-sub">
+              {[...new Set(calendarNames.values())].join(", ")} · povolené typy,{" "}
+              {WINDOW_DAYS} dní dopředu
+            </p>
+            {days.length === 0 ? (
+              <p className="pane-empty">Žádné termíny.</p>
+            ) : (
+              <div className="demo-calendar">
+                {days.map(({ day, entries }) => (
+                  <section key={day} aria-label={day}>
+                    <h3>{day}</h3>
+                    <ul>
+                      {entries.map((entry) => (
+                        <li
+                          key={`${entry.start}-${entry.kind}`}
+                          className={entry.kind}
+                        >
+                          <time>{formatPragueTime(entry.start)}</time>
+                          <Icon name={ICON[entry.kind]} />
+                          <span>
+                            <strong>{entry.patient ?? "Volno"}</strong>
+                            {entry.kind === "booked" ? null : (
+                              <small>{label(entry)}</small>
+                            )}
+                          </span>
                         </li>
                       ))}
-                    </ol>
-                  </details>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            )}
+          </section>
 
-        <section className="pane" aria-labelledby="pane-patients">
-          <h2 id="pane-patients">Pacienti s nabídkou</h2>
-          <p className="pane-sub">
-            stránka z odkazu ve zprávě, jak ji vidí pacient
-          </p>
-          <OfferPreview
-            offers={demo.offers.map((offer) => ({
-              patient: offer.patient,
-              path: offer.path,
-              sent: `nabídka ${formatPragueTime(offer.sentAt)}`,
-            }))}
-          />
-        </section>
-      </div>
-    </main>
+          <section className="pane" aria-labelledby="pane-steps">
+            <h2 id="pane-steps">Kroky rozšíření</h2>
+            <p className="pane-sub">
+              uvolněné termíny za poslední den · kroky po rozbalení
+            </p>
+            <WaveLoader />
+            {rows.length === 0 ? (
+              <p className="pane-empty">Zatím nic. Zrušte termín.</p>
+            ) : (
+              <ol className="demo-rows">
+                {rows.map((row) => (
+                  <li key={row.key}>
+                    <details>
+                      <summary>
+                        <span className="row-slot">
+                          <strong>{row.slot}</strong>
+                          <small>{row.freedBy}</small>
+                        </span>
+                        <span
+                          className={`row-result ${row.open ? "is-open" : "is-done"}`}
+                        >
+                          <Icon name={row.open ? "clock" : "check"} />
+                          {row.result}
+                        </span>
+                        <span className="row-counts">
+                          <Icon name="send" />
+                          {row.offered} nabídnuto
+                          {row.late ? ` · ${row.late} pozdě` : ""}
+                        </span>
+                      </summary>
+                      <ol className="steps">
+                        {row.steps.map((step, index) => (
+                          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list
+                          <li key={index}>
+                            <time>{step.time}</time>
+                            <span>{step.patient ?? ""}</span>
+                            <span>{step.what}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+
+          <section className="pane" aria-labelledby="pane-patients">
+            <h2 id="pane-patients">Pacienti s nabídkou</h2>
+            <p className="pane-sub">
+              stránka z odkazu ve zprávě, jak ji vidí pacient
+            </p>
+            <OfferPreview
+              offers={demo.offers.map((offer) => ({
+                patient: offer.patient,
+                path: offer.path,
+                sent: `nabídka ${formatPragueTime(offer.sentAt)}`,
+              }))}
+            />
+          </section>
+        </div>
+      </main>
+    </DemoLive>
   );
 }
 
