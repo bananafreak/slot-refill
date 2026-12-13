@@ -82,6 +82,10 @@ reopened (`ACTIVE`). Candidates for the slot: six later appointments (21 Dec to 
 tagged; the follow-up is not one. Per the spec the clinic's cancel takes no reason text and also
 stores `MANUAL`; what text it leaves is unchecked (needs a clinic cancel, Pavel's go).
 
+Cycle 2 (2026-12-13): the seed booked Eva Mon 14 Dec 12:30 (12:00 was under a day ahead by
+then) and planned nothing else; the cancel stored the same `MANUAL` and text. Candidates
+unchanged: eight, the follow-up not one.
+
 Open for cycles with the extension running: the next cycle's seed books the first slot a day
 ahead, which can be the slot the last cycle freed while it is still being offered. Start the next
 cycle once that slot is refilled or past, or have the seed skip it (decide in 10).
