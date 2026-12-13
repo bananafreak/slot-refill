@@ -92,7 +92,12 @@ export type MedevioClient = {
   delete<T>(path: string): Promise<T>;
   /** The user the API key belongs to: the cheapest check that the key works. */
   me(): Promise<{ id: string }>;
+  /** The clinic the extension runs under (`GET /clinics/{clinicSlug}`). */
+  clinic(): Promise<Clinic>;
 };
+
+/** The clinic fields the extension uses; the API returns more (address, opening hours). */
+export type Clinic = { id: string; slug: string; name: string };
 
 export function createMedevioClient(
   config: MedevioConfig,
@@ -138,5 +143,6 @@ export function createMedevioClient(
     patch: (path, body) => call("PATCH", clinic, path, body),
     delete: (path) => call("DELETE", clinic, path),
     me: () => call("GET", root, "/user/me"),
+    clinic: () => call("GET", clinic, ""),
   };
 }

@@ -77,6 +77,11 @@ _Avoid_: unsubscribe, block
 Seven days without offers for a patient who ignored the last one; answering in any way ends it.
 _Avoid_: cooldown, penalty, limit
 
+**Clinic link**:
+The clinic's secret link to the overview; opening it leaves an access cookie for 30 days and lands
+on the clean overview URL. A new token shuts out every old cookie.
+_Avoid_: login, password, admin link
+
 **Stop switch**:
 The clinic's one switch that halts the extension: no new offers and no moves, and every patient
 keeps their appointment.

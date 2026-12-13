@@ -35,3 +35,20 @@ main {
   margin-inline: auto;
   padding: clamp(24px, 4vw, 48px) max(5vw, 16px);
 }
+
+.overview-header {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+
+.overview-header h1 {
+  margin-top: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

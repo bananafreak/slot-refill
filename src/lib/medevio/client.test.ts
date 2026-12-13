@@ -122,6 +122,19 @@ describe("Medevio client", () => {
     expect(calls[0]?.init.method).toBe("GET");
   });
 
+  it("reads the clinic itself at the clinic path", async () => {
+    const { fetch, calls } = fakeFetch(200, {
+      data: { id: "clinic-1", slug: "test-clinic", name: "Testovací klinika" },
+    });
+    const medevio = createMedevioClient(config, fetch);
+
+    expect((await medevio.clinic()).name).toBe("Testovací klinika");
+    expect(calls[0]?.url).toBe(
+      "https://api.medevio.dev/external/v1/clinics/test-clinic",
+    );
+    expect(calls[0]?.init.method).toBe("GET");
+  });
+
   it("turns the API's error shape into a MedevioError with status and code", async () => {
     const { fetch } = fakeFetch(400, {
       error: "Validation failed",
