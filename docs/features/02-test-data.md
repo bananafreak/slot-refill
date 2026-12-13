@@ -76,6 +76,16 @@ bindings (patients 0, tags 0), then seeded all 10: the appointment to cancel Mon
 candidates 21 Dec to 25 Jan, Hana and Ivana tagged, Karel's follow-up Tue 15 Dec. A second seed
 run planned nothing.
 
+Cycle 1 (2026-12-13): `pnpm seed:cancel --go` cancelled Eva's Mon 14 Dec 12:00. Stored:
+`canceledReason: MANUAL`, `canceledReasonText` "Nemohu přijít (testovací zrušení)"; her request
+reopened (`ACTIVE`). Candidates for the slot: six later appointments (21 Dec to 25 Jan) and two
+tagged; the follow-up is not one. Per the spec the clinic's cancel takes no reason text and also
+stores `MANUAL`; what text it leaves is unchecked (needs a clinic cancel, Pavel's go).
+
+Open for cycles with the extension running: the next cycle's seed books the first slot a day
+ahead, which can be the slot the last cycle freed while it is still being offered. Start the next
+cycle once that slot is refilled or past, or have the seed skip it (decide in 10).
+
 Commands: `pnpm seed` (plan and roster state; `--write` creates), `pnpm seed:cancel`
 (`--go` cancels), `pnpm seed:reset` (`--go` deletes every patient, checks the tags, seeds).
 
