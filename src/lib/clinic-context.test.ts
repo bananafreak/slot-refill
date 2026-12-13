@@ -36,4 +36,17 @@ describe("findExtensionTags", () => {
       /Dřívější termín: nechce nabídky.*Dřívější termín: nabídka odeslána/,
     );
   });
+
+  it("refuses two tags with the same name instead of picking one", () => {
+    const tags = [
+      tag("t-want", "Dřívější termín: chce"),
+      tag("t-want-2", "dřívější termín: chce"),
+      tag("t-out", "Dřívější termín: nechce nabídky"),
+      tag("t-sent", "Dřívější termín: nabídka odeslána"),
+    ];
+
+    expect(() => findExtensionTags(tags)).toThrow(
+      /more than one.*Dřívější termín: chce/,
+    );
+  });
 });

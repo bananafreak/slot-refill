@@ -44,6 +44,11 @@ A message to one patient showing every freed slot that fits them right now; it b
 the patient accepts one.
 _Avoid_: invitation, proposal, nabídka (in code)
 
+**Offer-sent tag**:
+The "Dřívější termín: nabídka odeslána" tag on a request that has been sent an offer, so the
+clinic sees the state in Medevio; removed after a move.
+_Avoid_: offered tag, pending tag
+
 **Chain**:
 The moves one cancellation sets off: each move frees the mover's later slot, which is offered in
 turn.

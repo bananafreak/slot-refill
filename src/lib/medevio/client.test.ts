@@ -138,4 +138,24 @@ describe("Medevio client", () => {
     expect(error).toBeInstanceOf(MedevioError);
     expect(error).toMatchObject({ status: 502, code: "HTTP_502" });
   });
+
+  it("treats a success without a JSON data body as a MedevioError", async () => {
+    const notJson = createMedevioClient(
+      config,
+      async () => new Response("<html>maintenance</html>", { status: 200 }),
+    );
+    const noData = createMedevioClient(
+      config,
+      fakeFetch(200, { items: [] }).fetch,
+    );
+
+    expect(await failure(notJson.get("/tags"))).toMatchObject({
+      status: 200,
+      code: "UNEXPECTED_RESPONSE",
+    });
+    expect(await failure(noData.get("/tags"))).toMatchObject({
+      status: 200,
+      code: "UNEXPECTED_RESPONSE",
+    });
+  });
 });

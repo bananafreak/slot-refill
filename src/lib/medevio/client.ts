@@ -117,8 +117,15 @@ export function createMedevioClient(
     if (!response.ok) {
       throw await toMedevioError(response, `${method} ${path}`, config.apiKey);
     }
-    const json = (await response.json()) as { data: T };
-    return json.data;
+    const json = parseJson(await response.text());
+    if (!json || typeof json !== "object" || !("data" in json)) {
+      throw new MedevioError(
+        response.status,
+        "UNEXPECTED_RESPONSE",
+        `Medevio ${response.status} on ${method} ${path}: no data in the response`,
+      );
+    }
+    return json.data as T;
   }
 
   return {

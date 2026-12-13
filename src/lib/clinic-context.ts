@@ -26,7 +26,7 @@ export type RequestType = {
 export type Tag = { id: string; name: string };
 
 /** The tags the clinic creates once (spec: Tags); the extension finds their ids by name. */
-export const EXTENSION_TAG_NAMES = {
+const EXTENSION_TAG_NAMES = {
   interest: "Dřívější termín: chce",
   optOut: "Dřívější termín: nechce nabídky",
   offerSent: "Dřívější termín: nabídka odeslána",
@@ -37,13 +37,21 @@ export type ExtensionTags = Record<keyof typeof EXTENSION_TAG_NAMES, string>;
 const normalise = (name: string) => name.trim().toLocaleLowerCase("cs");
 
 export function findExtensionTags(tags: readonly Tag[]): ExtensionTags {
-  const byName = new Map(tags.map((tag) => [normalise(tag.name), tag.id]));
   const found: Partial<ExtensionTags> = {};
   const missing: string[] = [];
+  const duplicated: string[] = [];
   for (const [key, name] of Object.entries(EXTENSION_TAG_NAMES)) {
-    const id = byName.get(normalise(name));
-    if (id) found[key as keyof ExtensionTags] = id;
+    const matches = tags.filter(
+      (tag) => normalise(tag.name) === normalise(name),
+    );
+    if (matches.length > 1) duplicated.push(`"${name}"`);
+    else if (matches[0]) found[key as keyof ExtensionTags] = matches[0].id;
     else missing.push(`"${name}"`);
+  }
+  if (duplicated.length > 0) {
+    throw new Error(
+      `The clinic has more than one request tag named ${duplicated.join(", ")}; keep one`,
+    );
   }
   if (missing.length > 0) {
     throw new Error(
@@ -52,10 +60,6 @@ export function findExtensionTags(tags: readonly Tag[]): ExtensionTags {
   }
   return found as ExtensionTags;
 }
-
-// One page of the API's maximum (100) covers any real clinic; paging can come when one needs it.
-const readCalendars = (medevio: MedevioClient) =>
-  medevio.post<Calendar[]>("/calendar/search", { pagination: { limit: 100 } });
 
 export type ClinicContext = {
   calendars: Calendar[];
@@ -67,7 +71,10 @@ export async function readClinicContext(
   medevio: MedevioClient,
 ): Promise<ClinicContext> {
   const [calendars, requestTypes, tags] = await Promise.all([
-    readCalendars(medevio),
+    // One page of the API's maximum (100) covers any real clinic; page when one needs it.
+    medevio.post<Calendar[]>("/calendar/search", {
+      pagination: { limit: 100 },
+    }),
     medevio.post<RequestType[]>("/patientRequestTypes/search", {}),
     medevio.get<Tag[]>("/tags?type=patient_request"),
   ]);
