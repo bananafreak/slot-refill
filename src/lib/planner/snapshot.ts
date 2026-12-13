@@ -100,8 +100,8 @@ export type RunConfig = {
 };
 
 /**
- * What a run does in Medevio, in this order; the adapter carries each out and decides nothing.
- * An offer's message is built by the adapter, which holds the link secret.
+ * What a run or a patient's choice does in Medevio, in this order; the adapter carries each out
+ * and decides nothing. An offer's message is built by the adapter, which holds the link secret.
  */
 export type Step =
   | {
@@ -114,5 +114,28 @@ export type Step =
       /** The appointment it would bring forward; null for a tagged request without one. */
       appointmentStart: string | null;
     }
+  | {
+      kind: "move";
+      requestId: string;
+      /** The appointment being brought forward; the API answers 409 once it has moved. */
+      reservationId: string;
+      /** Must match the reservation's patient, or the API refuses. */
+      patientId: string;
+      slot: {
+        start: string;
+        end: string;
+        calendarId: string;
+        windowId: string | null;
+      };
+      /** The internal note the moved reservation carries (`moveNote`). */
+      note: string;
+    }
+  | {
+      kind: "send-message";
+      requestId: string;
+      clientMessageId: string;
+      text: string;
+    }
   | { kind: "add-tag"; requestId: string; tagId: string }
+  | { kind: "remove-tag"; requestId: string; tagId: string }
   | { kind: "mark-done"; requestId: string };

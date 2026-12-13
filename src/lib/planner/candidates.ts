@@ -47,11 +47,7 @@ export function findCandidates(
   slot: FreedSlot,
   snapshot: Snapshot,
 ): Candidates {
-  const optedOut = new Set(
-    snapshot.requests
-      .filter((request) => request.tagIds.includes(snapshot.tags.optOut))
-      .map((request) => request.patientId),
-  );
+  const optedOut = optedOutPatients(snapshot);
   const fits: Candidate[] = [];
   const skipped: Skipped[] = [];
   for (const request of snapshot.requests) {
@@ -77,6 +73,14 @@ export function findCandidates(
   }
   return { candidates, skipped };
 }
+
+/** Opt-out holds for the patient: a tag on any of their requests. */
+export const optedOutPatients = (snapshot: Snapshot) =>
+  new Set(
+    snapshot.requests
+      .filter((request) => request.tagIds.includes(snapshot.tags.optOut))
+      .map((request) => request.patientId),
+  );
 
 /**
  * Whether the request fits the slot at all: a candidate, a fit the rules must skip (a series, a

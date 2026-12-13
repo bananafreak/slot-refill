@@ -1,4 +1,4 @@
-import { formatPragueDateTime } from "../prague-time.ts";
+import { formatPragueDateTime, formatPragueSlot } from "../prague-time.ts";
 import type { Message } from "./snapshot.ts";
 
 // What the extension's own writes leave in Medevio, so a later run can read its history back
@@ -11,6 +11,18 @@ import type { Message } from "./snapshot.ts";
  */
 export const movedFromNote = (oldStart: string) =>
   `přesunuto z termínu ${formatPragueDateTime(oldStart)}`;
+
+/**
+ * The note on the reservation our move creates: the clinic's own note stays first, our mark goes
+ * on a line of its own, then how many patients were offered the slot and how many came late.
+ */
+export function moveNote(
+  existing: string | null,
+  move: { from: string; offered: number; late: number },
+): string {
+  const ours = `${movedFromNote(move.from)}; nabídnuto ${move.offered}, pozdě ${move.late}`;
+  return existing?.trim() ? `${existing.trim()}\n${ours}` : ours;
+}
 
 /** True when this note says our move freed the time starting at `start`. */
 export function noteMarksMoveFrom(note: string | null, start: string): boolean {
@@ -33,3 +45,24 @@ export const isQueueMessage = (message: Message) =>
   message.senderType === "STAFF" &&
   message.origin === "API" &&
   message.text.includes(QUEUE_MESSAGE_MARK);
+
+/** The late-acceptance message: it names the slot, so the trace counts late accepts per slot. */
+export const queueText = (slotStart: string) =>
+  `Termín ${formatPragueSlot(slotStart)} už je obsazený. ${QUEUE_MESSAGE_MARK} na další uvolněný termín.`;
+
+/** True when this is our late-acceptance message for the slot starting at `slotStart`. */
+export const isQueueMessageFor = (message: Message, slotStart: string) =>
+  isQueueMessage(message) &&
+  message.text.startsWith(queueText(slotStart)) &&
+  // The text names no year: the message comes before the slot.
+  Date.parse(message.createdAt) < Date.parse(slotStart);
+
+/** The confirmation of "Nechci", and the decline's only trace (ADR-004). */
+export const DECLINE_TEXT =
+  "Rozumíme, tento termín vám nedržíme. Další nabídky vám rádi pošleme.";
+
+/** Our decline confirmation, sent through the API by the clinic's key. */
+export const isDeclineMessage = (message: Message) =>
+  message.senderType === "STAFF" &&
+  message.origin === "API" &&
+  message.text.startsWith(DECLINE_TEXT);

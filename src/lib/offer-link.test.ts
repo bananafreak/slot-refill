@@ -22,6 +22,7 @@ describe("offer link", () => {
     ).toEqual({
       requestId: REQUEST,
       appointmentStart: "2027-01-08T09:30:00.000Z",
+      sentAt: SENT,
       expiresAt: new Date("2026-12-15T08:00:00Z"),
       expired: false,
     });

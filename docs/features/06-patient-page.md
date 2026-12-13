@@ -1,6 +1,6 @@
 # 06 · Patient page and the move
 
-Status: todo
+Status: first pass built (2026-12-13); the live move waits for Pavel's go
 
 ## What to build
 The page behind the offer link: live list of slots that fit, Beru / Nechci / Neposílat, the
@@ -28,3 +28,52 @@ request without one.
 
 ## Blocked by
 05.
+
+## Result (2026-12-13, first pass)
+- Planner, pure and tested: `viewOffer` (what the page shows, `offer-view.ts`) and `planChoice`
+  (`choice.ts`), sharing the offer's state (`offer-state.ts`); tests in `choice.test.ts`. Both
+  read the clinic as the sweep sees it, so the page lists every freed slot the request is a
+  candidate for with this very appointment, plus offered slots someone took ("Obsazeno").
+- Page states, in this order: "Hotovo" (`settled`) once our move took the link's appointment
+  (its note says so; covers a second tab and a forwarded link), "Nabídka už neplatí" (`gone`) when
+  the appointment was moved or cancelled another way, opted out (the patient, any request),
+  declined (our confirmation after this link's offer), expired, open.
+- Beru re-plans on a fresh snapshot: the stop switch answers "paused"; a free slot that fits moves
+  (`reschedule-by-clinic`, `rejectOverlap`, `windowId`, `shouldSendNotification: true`, note
+  `moveNote`: the clinic's note, then "přesunuto z termínu …; nabídnuto N, pozdě M" on its own
+  line), then removes the interest and offer-sent tags; a taken slot the patient was offered and
+  that would have brought the appointment forward is a late acceptance (interest tag, offer-sent tag off, then `queueText`,
+  done again if it was done); anything else is "unavailable" and changes nothing.
+- Nechci: offer-sent tag off, then the brief's confirmation (`decline:<sent>` id), done again if
+  it was done. Neposílat: opt-out tag on, interest and offer-sent tags off; no message. Both work
+  with the stop switch on.
+- `runChoice` (`choice-run.ts`, tested with Medevio's answers played back): a failed move is
+  planned once more on a fresh read, so the loser of a race (400 `CALENDAR_CAPACITY_EXCEEDED`) is
+  queued, a second tab (409 `RESERVATION_ALREADY_CANCELED`) ends on "Hotovo", and a move that went
+  through without an answer (a 5xx, a timeout) is found settled and counts as moved. A move that
+  went through counts as moved even when a tag step after it fails; the second read plans only the
+  missing tags. One retry, then "failed".
+- After a move the server action starts the run for the freed slot with `after()` (trigger
+  `announced`, the old reservation), so the chain does not wait for the sweep.
+- The browser gets formatted times and slot starts only; the action checks the signed link on
+  every click, the form carries only the button and a slot start, which the planner checks.
+- Late acceptance is per slot, as in the brief ("odkaz mu hned ukáže jiné volné termíny"): Beru on
+  a slot someone took queues the patient while the page still shows other free slots; GLOSSARY
+  now says so (it read "after every slot it showed was taken").
+- Copy changed from the brief: the late message names the slot ("Termín po 14. 12. v 12:30 už je
+  obsazený. Jste v pořadí na další uvolněný termín.") so the trace and the note can count late
+  accepts per slot (ADR-004 addendum).
+- Read against the test clinic (2026-12-13, GET only): Petr's link from 05's live send shows his
+  25 Jan appointment and Mon 14 Dec 12:30 with Beru; Ivana's (no appointment) shows the slot; a
+  forged token shows "Tento odkaz neplatí."
+- Known gaps, accepted for the first pass:
+  - "pozdě M" counts late accepts before the move, so it is 0 unless the slot was taken and freed
+    again; late accepts come after the move and do not update the winner's note.
+  - Beru from a request without an appointment answers "needs-booking" (second pass: add a
+    reservation; `remindDaysBefore` is required there).
+  - The page reads the whole clinic on every load (the snapshot a run reads), fine at test-clinic
+    scale.
+  - A fitting slot beyond the run's 10 nearest is neither shown nor accepted ("unavailable").
+  - Nechci sends its confirmation with the stop switch on (it is neither an offer nor a move).
+  - A late acceptance or decline whose message went out but whose done-again step failed leaves
+    the request open (as in 05).

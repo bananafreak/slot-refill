@@ -52,3 +52,78 @@ main {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+/* The offer page: one narrow column a patient reads on a phone. */
+main.offer {
+  max-width: 34rem;
+}
+
+.offer-current {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.offer-slots {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 8px;
+}
+
+.offer-slots li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+}
+
+.offer-slots form {
+  margin: 0;
+}
+
+.offer button {
+  font: inherit;
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--med);
+  background: transparent;
+  color: var(--med);
+  cursor: pointer;
+}
+
+.offer-slots button {
+  background: var(--med);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.offer button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.offer-taken,
+.offer-rule {
+  color: var(--ink2);
+}
+
+.offer-other {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.offer-notice {
+  display: block;
+}
+
+.offer-notice,
+.offer-queued {
+  padding: 12px 16px;
+  border-left: 3px solid var(--ext);
+  background: light-dark(#f6f1e3, #1f1c14);
+}

@@ -15,6 +15,8 @@ export type OfferLink = {
   requestId: string;
   /** The appointment the offer would bring forward; null for a request without one. */
   appointmentStart: string | null;
+  /** When the offer went out: a decline or queue message after it answers this offer. */
+  sentAt: Date;
   expiresAt: Date;
   /** An expired link still says whose it is: its page offers to join the queue (ticket 06). */
   expired: boolean;
@@ -98,6 +100,7 @@ export function readOfferLink(
       appointment === NONE
         ? null
         : new Date(Number.parseInt(appointment, 36) * 1000).toISOString(),
+    sentAt: new Date(expiresAt.getTime() - VALID_MS),
     expiresAt,
     expired: now.getTime() >= expiresAt.getTime(),
   };

@@ -18,7 +18,7 @@ import { readThreads, searchAll } from "./read-pages.ts";
 // nothing (the planner does); it only scopes reads (eligible types, the window, the calendars of cancelled
 // appointments) and maps API shapes to domain ones. Field names come from the OpenAPI spec 1.0.46.
 
-type ReservationRow = {
+export type ReservationRow = {
   id: string;
   calendarId: string;
   start: string;
@@ -28,7 +28,7 @@ type ReservationRow = {
   patientRequestId: string | null;
 };
 
-type RequestFields = {
+export type RequestFields = {
   id: string;
   patientId: string;
   createdAt: string;
@@ -70,7 +70,7 @@ const toReservation = (
   note: row.note,
 });
 
-function toRequest(
+export function toRequest(
   fields: RequestFields,
   inClinic: boolean,
   reservations: ReservationRow[],

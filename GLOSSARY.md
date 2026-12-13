@@ -36,8 +36,8 @@ who wins.
 _Avoid_: waitlist, line, pořadník
 
 **Late acceptance**:
-A patient accepting an offer after every slot it showed was taken; it earns the interest tag, never
-a penalty.
+A patient accepting an offered slot after someone else took it; it earns the interest tag, never
+a penalty, and the page keeps showing the other slots that still fit.
 _Avoid_: missed offer, failed acceptance
 
 **Wave**:

@@ -13,6 +13,11 @@ when a thread is read, so a run counts a patient as offered a slot when the thre
 offer (STAFF, sent through the API) naming that slot's day and time, sent before it and within the
 window. A slot at the same time in another calendar counts as the same offer.
 
+A patient's answer is found the same way (2026-12-13, ticket 06): "Nechci" leaves our confirmation
+and a late "Beru" our "jste v pořadí" message, both after the offer the link was sent with. The
+late message names the slot ("Termín … už je obsazený. Jste v pořadí …"), so late accepts count per
+slot; the note on a moved reservation counts the patients offered and the late accepts so far.
+
 ## Why
 - Data stays in Medevio; the extension holds no patient data and no infrastructure to run.
 - Every step except a decline already leaves a timestamped trace in Medevio.

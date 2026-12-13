@@ -49,6 +49,7 @@ export type NotFreedReason =
 /** A cancelled time the run leaves, and why: the dry run and the overview show it. */
 export type NotFreed = {
   start: string;
+  end: string;
   calendarId: string;
   reservationIds: string[];
   reason: NotFreedReason;
@@ -71,6 +72,7 @@ export function findFreedSlots(
     const leave = (reason: NotFreedReason) =>
       notFreed.push({
         start: first.start,
+        end: first.end,
         calendarId: first.calendarId,
         reservationIds: group.map((reservation) => reservation.id),
         reason,
@@ -118,6 +120,7 @@ export function findFreedSlots(
   for (const later of freed.splice(MAX_SLOTS_PER_RUN)) {
     notFreed.push({
       start: later.start,
+      end: later.end,
       calendarId: later.calendarId,
       reservationIds: later.reservationIds,
       reason: "next-run",
