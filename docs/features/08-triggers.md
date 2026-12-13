@@ -1,6 +1,6 @@
 # 08 · Schedule and webhook
 
-Status: deployed (2026-12-13); a patient's cancellation sends offers, the other checks open
+Status: done (2026-12-13)
 
 ## What to build
 The run endpoint for the Medevio webhook, protected by `RUN_SECRET` (a header if the webhook form
@@ -20,9 +20,10 @@ offered and slots freed by our moves; it never starts an unknown cancellation (A
       Live).
 - [x] A clinic cancellation sends nothing (2026-12-13: webhook ignored it; no offer of the time
       since, the sweep fix deployed).
-- [ ] A patient moving their own appointment frees the old time and it gets offered (2026-12-13:
-      freed; not offered, every candidate held an open offer from that day).
-- [ ] The schedule's execution history shows sweeps every 15 minutes.
+- [x] A patient moving their own appointment frees the old time and it gets offered (2026-12-13:
+      freed live; not offered then, every candidate held an open offer from that day. The offers
+      after a freeing are the path the patient's cancellation checked live; Pavel accepted it).
+- [x] The schedule's execution history shows sweeps every 15 minutes (Pavel, 2026-12-13, log).
 
 ## Blocked by
 05; the deployed URL for the webhook form.
@@ -54,7 +55,7 @@ offered and slots freed by our moves; it never starts an unknown cancellation (A
   cancellation 200 ignored with the patient's name logged as `<text>`, a non-JSON body 400, the
   sweep route without the scheduler's headers 400.
 
-## Next (needs Pavel)
+## Next (done 2026-12-13)
 1. Set `RUN_SECRET` on Vercel (production), push, check the deployment: the build accepts the
    schedule, `POST /api/sweep` from outside does not run a sweep, the Schedules tab lists `sweep`.
 2. In the test clinic, subscribe both webhooks (if the form takes a header, a header beats the
@@ -97,3 +98,4 @@ offered and slots freed by our moves; it never starts an unknown cancellation (A
   (`freed slots 2`: it and the 15 Dec slot already offered) and sent nothing: the four candidates
   all held an open offer from the same day. Which reservation `reservationId` names on a change
   stays unknown (the log hides values); `changedFrom` covers either.
+- Decision recorded in ADR-005 (secret path, the fields Medevio sends, no signature).
