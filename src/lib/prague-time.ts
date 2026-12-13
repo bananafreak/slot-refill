@@ -132,10 +132,21 @@ const WEEKDAYS = ["ne", "po", "út", "st", "čt", "pá", "so"];
 
 /** "čt 17. 12. v 9:00": a slot as a patient reads it; the offer is matched again by it. */
 export function formatPragueSlot(iso: string): string {
+  return `${formatPragueWeekday(iso)} v ${formatPragueTime(iso)}`;
+}
+
+/** "čt 17. 12.": a day with its weekday, for a calendar's day heading. */
+export function formatPragueWeekday(iso: string): string {
   const c = wallClock(new Date(iso));
   const weekday =
     WEEKDAYS[new Date(Date.UTC(c.year, c.month - 1, c.day)).getUTCDay()];
-  return `${weekday} ${c.day}. ${c.month}. v ${c.hour}:${String(c.minute).padStart(2, "0")}`;
+  return `${weekday} ${c.day}. ${c.month}.`;
+}
+
+/** "9:00": the time of day alone. */
+export function formatPragueTime(iso: string): string {
+  const c = wallClock(new Date(iso));
+  return `${c.hour}:${String(c.minute).padStart(2, "0")}`;
 }
 
 /** "8. 1.": a day without the year, as in a short message. */

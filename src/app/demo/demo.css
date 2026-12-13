@@ -72,9 +72,35 @@ main.demo {
   font-size: 14px;
 }
 
-.demo-calendar,
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Calendar: a day heading, then each time first and large, the patient under it. */
+.demo-calendar section + section {
+  margin-top: 10px;
+}
+
+.demo-calendar h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-plex), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+
+.demo-calendar ul,
 .demo-rows,
-.demo-phones {
+.offer-picker {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -82,71 +108,164 @@ main.demo {
 
 .demo-calendar li {
   display: grid;
-  grid-template-columns: 9rem 1fr;
-  gap: 0 12px;
-  padding: 8px;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: 3.2rem 18px 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.demo-calendar li + li {
+  margin-top: 2px;
 }
 
 .demo-calendar time {
+  font-size: 18px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.demo-calendar .icon {
+  margin-top: 3px;
+  color: var(--ink2);
+}
+
+.demo-calendar strong {
+  display: block;
+  font-weight: 500;
 }
 
 .demo-calendar small {
-  grid-column: 2;
+  display: block;
+  font-size: 13px;
   color: var(--ink2);
 }
 
 .demo-calendar .freed {
   background: light-dark(#f6f1e3, #1f1c14);
-  border-left: 3px solid var(--ext);
+}
+
+.demo-calendar .freed .icon,
+.demo-calendar .freed small {
+  color: var(--ext);
 }
 
 .demo-calendar .moved-here {
-  border-left: 3px solid var(--med);
+  background: light-dark(#e6f1f0, #13282a);
 }
 
+.demo-calendar .moved-here .icon,
 .demo-calendar .moved-here small {
   color: var(--med);
 }
 
-.demo-rows > li {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
+/* Steps: one line per freed slot with what matters; the steps behind a click. */
+.demo-rows > li + li {
+  margin-top: 8px;
 }
 
-.demo-rows p {
-  margin: 0;
+.demo-rows details {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.demo-rows summary {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.demo-rows summary::-webkit-details-marker {
+  display: none;
+}
+
+.demo-rows summary:focus-visible {
+  outline: 2px solid var(--med);
+  outline-offset: 2px;
+}
+
+.row-slot strong {
+  margin-right: 8px;
+}
+
+.row-slot small,
+.row-counts {
+  color: var(--ink2);
+  font-size: 14px;
+}
+
+.row-result,
+.row-counts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row-result.is-open {
+  color: var(--ext);
+  font-weight: 500;
+}
+
+.row-result.is-done {
+  color: var(--med);
+  font-weight: 500;
 }
 
 .demo-rows .steps {
-  margin: 8px 0 0;
-  padding: 0;
+  margin: 0;
+  padding: 4px 12px 10px;
+  border-top: 1px solid var(--line);
 }
 
 .demo-rows .steps li {
   grid-template-columns: 8.5rem 8rem 1fr;
   gap: 8px;
-  padding: 2px 0;
+  padding: 3px 0;
   font-size: 14px;
 }
 
-.demo-phones li + li {
-  margin-top: 16px;
+/* Patients: every name at once, one page open. */
+.offer-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
-.demo-phones p {
-  margin: 0 0 6px;
+.demo .offer-picker button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 500;
 }
 
-.demo-phones small {
+.demo .offer-picker button small {
   color: var(--ink2);
+  font-size: 12px;
+  font-weight: 400;
 }
 
-.demo-phones iframe {
+.demo .offer-picker button[aria-pressed="true"] {
+  border-color: var(--med);
+  background: var(--med);
+  color: var(--bg);
+}
+
+.demo .offer-picker button[aria-pressed="true"] small {
+  color: inherit;
+}
+
+.offer-preview iframe {
   display: block;
   width: 100%;
-  height: 440px;
+  height: min(560px, 62vh);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--bg);
