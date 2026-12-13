@@ -62,7 +62,7 @@ export function patientsOffered(
 }
 
 /** Our offer, of any slot: sent through the API by the clinic's key, not typed in the app. */
-const isOffer = (message: Message) =>
+export const isOffer = (message: Message) =>
   message.senderType === "STAFF" &&
   message.origin === "API" &&
   message.text.startsWith(OFFER_OPENING);

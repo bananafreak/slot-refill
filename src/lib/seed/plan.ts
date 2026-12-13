@@ -51,6 +51,13 @@ export type SeedInput = {
   existing: Partial<Record<SeedRole, SeededRequest[]>>;
   eligibleSlots: Slot[];
   followUpSlots: Slot[];
+  /**
+   * Cancelled appointments ahead, of any cycle: a free slot overlapping one of these times is
+   * freed and still in play, so the next appointment to cancel never takes it (ticket 10).
+   */
+  freedInPlay?: { start: string; end: string }[];
+  /** A demo cycle (ticket 10): only the appointment to cancel, nothing else the roster lacks. */
+  cycleOnly?: boolean;
 };
 
 export type SeedPlan = { freedStart: string; steps: SeedStep[] };
@@ -98,14 +105,26 @@ export function planSeed(input: SeedInput): SeedPlan {
     .flatMap((request) =>
       request.appointmentStarts.map((start) => ({ start })),
     );
+  const inPlay = input.freedInPlay ?? [];
+  const overlapsInPlay = (slot: Slot) =>
+    inPlay.some(
+      (freed) =>
+        toMs(slot.start) < toMs(freed.end) &&
+        toMs(freed.start) < toMs(slot.end),
+    );
+  const lead = input.minLeadHours * HOUR;
   const freedStart =
-    nextAppointment(freedAhead, new Date(now + input.minLeadHours * HOUR))
-      ?.start ??
+    nextAppointment(freedAhead, new Date(now + lead))?.start ??
     book(
       "freed",
       eligibleTypeId,
-      firstFrom(input.eligibleSlots, now + FREED_BOOKING_LEAD),
+      // Never sooner than the lead time, or the cancel script would not count it as in place.
+      firstFrom(
+        input.eligibleSlots.filter((slot) => !overlapsInPlay(slot)),
+        now + Math.max(FREED_BOOKING_LEAD, lead),
+      ),
     );
+  if (input.cycleOnly) return { freedStart, steps };
 
   // The rest only for a patient who has never had their request.
   for (const [index, role] of LATER_ROLES.entries()) {

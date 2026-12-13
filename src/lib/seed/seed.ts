@@ -6,6 +6,7 @@ import {
   minLeadHours,
   type RequestRow,
   readAvailableSlots,
+  readCancelledTimes,
   readRequests,
   readSetup,
   type SeededPatient,
@@ -162,11 +163,8 @@ async function applyStep(
   });
 }
 
-export async function runSeed(
-  medevio: MedevioClient,
-  config: MedevioConfig,
-  { write }: { write: boolean },
-): Promise<void> {
+/** What the seed would create now: read the clinic and plan (ticket 02). */
+async function planNow(medevio: MedevioClient, cycleOnly = false) {
   const setup = await readSetup(medevio);
   const state = await readRoster(medevio, setup);
   const existing = Object.fromEntries(
@@ -177,7 +175,7 @@ export async function runSeed(
   );
   const now = new Date();
   const until = new Date(now.getTime() + SEARCH_DAYS * DAY);
-  const [eligibleSlots, followUpSlots] = await Promise.all([
+  const [eligibleSlots, followUpSlots, freedInPlay] = await Promise.all([
     readAvailableSlots(
       medevio,
       setup.eligibleTypeId,
@@ -192,6 +190,7 @@ export async function runSeed(
       now,
       until,
     ),
+    readCancelledTimes(medevio, setup.calendarId, now, until),
   ]);
   const plan = planSeed({
     now,
@@ -202,7 +201,33 @@ export async function runSeed(
     existing,
     eligibleSlots,
     followUpSlots,
+    freedInPlay,
+    cycleOnly,
   });
+  return { setup, state, plan };
+}
+
+/**
+ * The next demo cycle (ticket 10): books the appointment to cancel when the patient who cancels
+ * has none, and nothing else. Returns its start, or null when that patient is not in the clinic
+ * and the full seed has to run.
+ */
+export async function bookNextToCancel(
+  medevio: MedevioClient,
+): Promise<{ start: string; booked: boolean } | null> {
+  const { state, plan } = await planNow(medevio, true);
+  const patient = state.patients.freed;
+  if (!patient) return null;
+  for (const step of plan.steps) await applyStep(medevio, patient.id, step);
+  return { start: plan.freedStart, booked: plan.steps.length > 0 };
+}
+
+export async function runSeed(
+  medevio: MedevioClient,
+  config: MedevioConfig,
+  { write }: { write: boolean },
+): Promise<void> {
+  const { setup, state, plan } = await planNow(medevio);
 
   const missing = ROLES.filter((role) => !state.patients[role]);
   console.log(

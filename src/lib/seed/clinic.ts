@@ -1,6 +1,7 @@
 import "server-only";
 import { findExtensionTags, readClinicContext } from "../clinic-context.ts";
 import type { MedevioClient, MedevioConfig } from "../medevio/client.ts";
+import { searchAll } from "../run/read-pages.ts";
 import type { SeededRequest, SeedRole, Slot } from "./plan.ts";
 import { SEED_PATIENTS, SEED_SOURCE, SEED_TYPES } from "./roster.ts";
 
@@ -72,6 +73,8 @@ type ReservationRow = {
 
 export type RequestRow = {
   id: string;
+  /** The request's patient as the API returns it. */
+  patientId: string;
   isInClinic: boolean;
   userECRF: { id: string };
   tags: { id: string; name: string }[];
@@ -128,6 +131,31 @@ export async function readAvailableSlots(
       windowId,
     }))
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}
+
+/**
+ * The calendar's cancelled appointments from now until `until`: a free slot overlapping one of
+ * these times is freed and may still be on offer (ticket 10).
+ */
+export async function readCancelledTimes(
+  medevio: MedevioClient,
+  calendarId: string,
+  since: Date,
+  until: Date,
+): Promise<{ start: string; end: string }[]> {
+  const rows = await searchAll<ReservationRow & { end: string }>(
+    medevio,
+    "/calendar/reservations/search",
+    {
+      filter: {
+        calendarIds: [calendarId],
+        canceled: true,
+        since: since.toISOString(),
+        until: until.toISOString(),
+      },
+    },
+  );
+  return rows.map(({ start, end }) => ({ start, end }));
 }
 
 export type Setup = {

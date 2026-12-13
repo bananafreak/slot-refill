@@ -21,6 +21,19 @@ import {
 // The overview's read side (ticket 07): the period's history from Medevio, derived on every load
 // (ADR-004). Like the snapshot it decides nothing; it scopes the reads and maps API shapes.
 
+/** An appointment as the trace sees it: who holds the time, since when, with which note. */
+export const toBooking = (row: ReservationSearchRow): Booking => ({
+  calendarId: row.calendarId,
+  start: row.start,
+  end: row.end,
+  createdAt: row.createdAt,
+  note: row.note,
+  requestId: row.patientRequest?.id ?? null,
+  patientName: row.patientRequest
+    ? `${row.patientRequest.patient.name} ${row.patientRequest.patient.surname}`
+    : null,
+});
+
 /**
  * Cancelled appointments of eligible types from the period's start on, whoever has those times
  * now, and every request involved with its thread. A cancellation in the period starts after it,
@@ -85,19 +98,7 @@ export async function readHistory(
     }),
   ]);
   // A time refilled and freed again: the cancelled appointment in between took it too.
-  history.bookings = [...activeRows, ...cancelledRows].map(
-    (row): Booking => ({
-      calendarId: row.calendarId,
-      start: row.start,
-      end: row.end,
-      createdAt: row.createdAt,
-      note: row.note,
-      requestId: row.patientRequest?.id ?? null,
-      patientName: row.patientRequest
-        ? `${row.patientRequest.patient.name} ${row.patientRequest.patient.surname}`
-        : null,
-    }),
-  );
+  history.bookings = [...activeRows, ...cancelledRows].map(toBooking);
 
   // A request's appointments come from both searches: a mover's old one is cancelled, the new one not.
   const byRequest = new Map<string, ReservationSearchRow[]>();

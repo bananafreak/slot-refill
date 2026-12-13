@@ -43,11 +43,16 @@ export function displayOverview(
 ): OverviewDisplay {
   return {
     ...tiles(overview.numbers),
-    rows: overview.slots.map((row, index) =>
-      displayRow(row, index, calendarName),
-    ),
+    rows: displayRows(overview.slots, calendarName),
   };
 }
+
+/** The rows alone, for the live demo's steps pane (ticket 10). */
+export const displayRows = (
+  rows: SlotRow[],
+  calendarName: (id: string) => string,
+): RowDisplay[] =>
+  rows.map((row, index) => displayRow(row, index, calendarName));
 
 function tiles(n: Numbers): Pick<OverviewDisplay, "value" | "burden"> {
   const share = n.freed ? Math.round((n.refilled / n.freed) * 100) : null;

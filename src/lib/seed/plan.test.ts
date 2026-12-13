@@ -15,6 +15,12 @@ const CALENDAR = "calendar-1";
 // Monday 14 Dec 2026, 10:00 in Prague.
 const NOW = new Date("2026-12-14T09:00:00Z");
 
+/** A cancelled appointment's time, 30 minutes long. */
+const freedTime = (start: string) => ({
+  start,
+  end: new Date(new Date(start).getTime() + 30 * 60_000).toISOString(),
+});
+
 const slot = (start: string): Slot => ({
   start,
   end: new Date(new Date(start).getTime() + 30 * 60_000).toISOString(),
@@ -161,6 +167,60 @@ describe("planSeed", () => {
       }),
     );
     expect(plan.freedStart).toBe("2026-12-17T09:00:00.000Z");
+    expect(bookedAt(plan)).toEqual([["freed", "2026-12-17T09:00:00.000Z"]]);
+  });
+
+  it("books the next cycle's appointment past a slot the last cycle freed and still offers", () => {
+    // 02's cycle 3: the first slot a day ahead was the one the last cycle freed.
+    const plan = planSeed(
+      input({
+        now: new Date("2026-12-15T09:00:00Z"),
+        existing: { freed: [request(ELIGIBLE)] },
+        freedInPlay: [freedTime("2026-12-17T09:00:00.000Z")],
+      }),
+    );
+    expect(plan.freedStart).toBe("2026-12-22T09:00:00.000Z");
+  });
+
+  it("skips a slot that overlaps a freed time still in play, not only one starting with it", () => {
+    const plan = planSeed(
+      input({
+        now: new Date("2026-12-15T09:00:00Z"),
+        existing: { freed: [request(ELIGIBLE)] },
+        eligibleSlots: [
+          slot("2026-12-17T09:15:00.000Z"),
+          slot("2026-12-17T09:30:00.000Z"),
+        ],
+        freedInPlay: [freedTime("2026-12-17T09:00:00.000Z")],
+        cycleOnly: true,
+      }),
+    );
+    expect(plan.freedStart).toBe("2026-12-17T09:30:00.000Z");
+  });
+
+  it("books the appointment to cancel beyond the lead time when that is longer than a day", () => {
+    const plan = planSeed(
+      input({
+        now: new Date("2026-12-15T09:00:00Z"),
+        minLeadHours: 48,
+        existing: { freed: [request(ELIGIBLE)] },
+        eligibleSlots: [slot("2026-12-16T12:00:00.000Z"), ...CALENDAR_SLOTS],
+      }),
+    );
+    expect(plan.freedStart).toBe("2026-12-17T09:00:00.000Z");
+  });
+
+  it("plans only the appointment to cancel for a demo cycle, whatever else the roster lacks", () => {
+    const plan = planSeed(
+      input({
+        now: new Date("2026-12-15T09:00:00Z"),
+        existing: { freed: [request(ELIGIBLE)] },
+        // No slot a week after the freed one: the later roles could not be booked.
+        eligibleSlots: [slot("2026-12-17T09:00:00.000Z")],
+        followUpSlots: [],
+        cycleOnly: true,
+      }),
+    );
     expect(bookedAt(plan)).toEqual([["freed", "2026-12-17T09:00:00.000Z"]]);
   });
 

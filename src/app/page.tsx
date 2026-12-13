@@ -6,6 +6,7 @@ import {
   cookieGrantsAccess,
 } from "@/lib/access";
 import { readClinicContext } from "@/lib/clinic-context";
+import { demoWriteFromEnv, refuseDemoWrite } from "@/lib/demo/guard";
 import {
   createMedevioClient,
   medevioConfigFromEnv,
@@ -17,6 +18,7 @@ import { runConfigFromEnv } from "@/lib/run-config";
 import { checkNow } from "./actions";
 import { CheckNow } from "./check-now";
 import { displayOverview, type Tile } from "./overview-display";
+import { Private } from "./private";
 import { SlotTable } from "./slot-table";
 
 // The clinic's overview (ticket 07). Only the access cookie from the secret link opens it; without
@@ -48,7 +50,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       </main>
     );
   }
-  const { clinicName, stopped, since, types, lastActionAt, display } = loaded;
+  const { clinicName, stopped, since, types, lastActionAt, display, demo } =
+    loaded;
   return (
     <main className="overview">
       <header className="overview-header">
@@ -75,6 +78,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </div>
         </dl>
         <CheckNow action={checkNow} />
+        {demo ? (
+          <p className="demo-link">
+            <Link href="/demo">Živá ukázka nad testovací klinikou</Link>
+          </p>
+        ) : null}
       </header>
 
       <nav className="periods" aria-label="Období">
@@ -104,7 +112,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
 async function load(days: number, now: Date) {
   const config = runConfigFromEnv();
-  const medevio = createMedevioClient(medevioConfigFromEnv());
+  const medevioConfig = medevioConfigFromEnv();
+  const medevio = createMedevioClient(medevioConfig);
   const [clinic, context] = await Promise.all([
     medevio.clinic(),
     readClinicContext(medevio),
@@ -132,6 +141,8 @@ async function load(days: number, now: Date) {
       .map((t) => t.name),
     lastActionAt: overview.lastActionAt,
     display: displayOverview(overview, (id) => calendars.get(id) ?? ""),
+    // The live demo exists only over the test clinic (ticket 10).
+    demo: refuseDemoWrite(demoWriteFromEnv(medevioConfig)) === null,
   };
 }
 
@@ -142,14 +153,5 @@ function tile({ label, value, note }: Tile) {
       <strong>{value}</strong>
       {note ? <small>{note}</small> : null}
     </div>
-  );
-}
-
-function Private() {
-  return (
-    <main>
-      <h1>Tato stránka je soukromá.</h1>
-      <p>Otevřete ji odkazem, který jste dostali pro svou kliniku.</p>
-    </main>
   );
 }

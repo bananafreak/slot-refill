@@ -1,6 +1,6 @@
 # 10 · Live demo
 
-Status: todo
+Status: first pass built (2026-12-13); the live cycles need Pavel's clicks
 
 ## What to build
 A demo page in the app that shows the real flow in the same three panes as the simulation on the
@@ -18,6 +18,10 @@ and "Zkontrolovat teď" runs the sweep (08).
   slug against the configured test clinic and the patient against the seeded test patients
   (02). Pavel's click on the button is his go for that run (CLAUDE.md rule 5).
 - No logic of its own: every action goes through the same code as the real flow.
+- The seed books each cycle's appointment to cancel on a slot that is not on offer: it skips
+  slots freed by a cancellation still in play. Otherwise the next cycle takes the slot the last
+  one still offers (it happened in 02's cycle 3), and Beru ends in "no longer free" instead of a
+  move. Demo-only: the real flow already re-checks the slot before a move.
 
 ## Done when
 - [ ] Cancel → offers → Beru → move → chain shows on one screen against the test clinic.
@@ -25,14 +29,46 @@ and "Zkontrolovat teď" runs the sweep (08).
 - [ ] Three cycles without a reset (02): answers carry over, so an opted-out patient gets no
       later offer and a late acceptance leads the next cycle's queue.
 
-## To decide
-- The next cycle's seed books the appointment to cancel on the first slot a day ahead, which can
-  be the slot the last cycle freed while it is still offered (it happened in 02's cycle 3).
-  Either start a cycle only after the last freed slot is refilled or past, or have the seed skip
-  slots freed by a cancellation still in play.
-
 ## Later
 - Choose whose appointment to cancel in a cycle, not always the seeded one who cancels (02).
 
 ## Blocked by
 06, 07, 08.
+
+## Result (2026-12-13, first pass)
+- `/demo`, behind the clinic cookie, `noindex`; the overview links to it. Three panes from one read
+  (`readDemo`): the overview's history of the last day (a cycle lives as long as its links), the
+  eligible types' appointments for the next 60 days, and the appointment the button would cancel.
+  The pure `buildDemo` (`src/lib/demo/demo.ts`, tests in `demo.test.ts`) builds the calendar
+  (appointments, the patient our move brought, freed times still free and how many were offered),
+  the overview's rows for the steps, and the offer links still valid (newest offer per request,
+  under 24 h), each opened in a lazy iframe as the patient sees it.
+- "Pacient zruší termín" cancels the seeded patient's next appointment (`src/lib/seed/cancel.ts`,
+  shared with `pnpm seed:cancel`). Medevio's webhook then starts the run on the deployed app, as
+  for a real patient. The server picks the appointment; nothing comes from the browser.
+- The guard (`src/lib/demo/guard.ts`, tests in `guard.test.ts`): only `api.medevio.dev`, only when
+  `MEDEVIO_CLINIC_SLUG` equals `DEMO_TEST_CLINIC_SLUG` (unset turns the buttons off), and a cancel
+  only for a patient among the seeded ones found by external id.
+- "Připravit další kolo" books the next appointment to cancel through the seed's plan
+  (`bookNextToCancel`): only the cancelling patient's step, nothing imported. The seed now skips
+  free slots at the time of any cancelled appointment ahead (`freedInPlay`, test in
+  `plan.test.ts`), so it never takes a time still on offer.
+- "Zkontrolovat teď" is the overview's sweep; "Obnovit" reads the clinic again.
+- Checked locally (`next start`, read only, a throwaway access token): the page shows the test
+  clinic's state: 15 Dec 9:30 freed and offered to five, 25 Jan freed by Petr's move and waiting,
+  the rows with their steps, eight offer pages (Lucie's says "Nabídka už neplatí" after her own
+  change of time). Without the cookie it says the page is private. No button pressed.
+
+- Review fixes (2026-12-13): the page itself, not only its buttons, runs only over the test
+  clinic (it opens patients' offer links), and the overview links to it only there; the cancel
+  checks the patient the API says owns the appointment; the seed skips any free slot overlapping a
+  cancelled time ahead, not only one starting with it; the appointment to cancel is booked no
+  sooner than `MIN_LEAD_HOURS`, so the cancel finds it; a demo cycle plans only that appointment
+  (`cycleOnly`), so a roster gap elsewhere cannot block it. Checked locally: the test clinic's slug
+  opens the page and the link, another slug shows "Živá ukázka běží jen nad testovací klinikou"
+  and no link.
+
+## Next
+1. Set `DEMO_TEST_CLINIC_SLUG` in `.env.local` and on Vercel (production) to the test clinic's slug.
+2. On the deployed `/demo`: Připravit další kolo → Pacient zruší termín → Obnovit → Beru on one
+   page → Obnovit; three cycles without a reset. Each cancel is Pavel's go for that run.

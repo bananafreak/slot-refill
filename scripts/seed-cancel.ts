@@ -6,22 +6,10 @@ import {
   medevioConfigFromEnv,
 } from "../src/lib/medevio/client.ts";
 import {
-  assertTestApi,
-  findSeededPatients,
-  inPrague,
-  minLeadHours,
-  readRequests,
-} from "../src/lib/seed/clinic.ts";
-import { nextAppointment } from "../src/lib/seed/plan.ts";
-import { SEED_TYPES } from "../src/lib/seed/roster.ts";
-
-const REASON = "Nemohu přijít (testovací zrušení)";
-
-type Canceled = {
-  canceledAt: string | null;
-  canceledReason: string | null;
-  canceledReasonText: string | null;
-};
+  cancelOnPatientsBehalf,
+  findAppointmentToCancel,
+} from "../src/lib/seed/cancel.ts";
+import { assertTestApi, inPrague } from "../src/lib/seed/clinic.ts";
 
 try {
   const go = process.argv.includes("--go");
@@ -29,15 +17,7 @@ try {
   assertTestApi(config);
   const medevio = createMedevioClient(config);
 
-  const patientId = (await findSeededPatients(medevio)).freed?.id;
-  if (!patientId)
-    throw new Error("No seeded patient to cancel for: run pnpm seed --write");
-  // The same rule the seed uses to count the appointment to cancel as in place.
-  const from = new Date(Date.now() + minLeadHours() * 60 * 60_000);
-  const active = (await readRequests(medevio, patientId, [SEED_TYPES.eligible]))
-    .flatMap((request) => request.reservations)
-    .filter((reservation) => !reservation.canceledAt);
-  const appointment = nextAppointment(active, from);
+  const appointment = await findAppointmentToCancel(medevio);
   if (!appointment)
     throw new Error(
       "The seeded patient has no appointment to cancel: run pnpm seed --write",
@@ -48,10 +28,7 @@ try {
     console.log(`Would cancel the appointment on ${when} (${appointment.id}).`);
     console.log("Irreversible. Cancel it with: pnpm seed:cancel --go");
   } else {
-    const canceled = await medevio.post<Canceled>(
-      `/calendar/reservations/${appointment.id}/cancel`,
-      { patientId, canceledReasonText: REASON },
-    );
+    const canceled = await cancelOnPatientsBehalf(medevio, appointment);
     console.log(`Cancelled the appointment on ${when}.`);
     console.table({
       canceledAt: canceled.canceledAt,
