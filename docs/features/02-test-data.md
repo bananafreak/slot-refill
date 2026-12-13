@@ -44,10 +44,10 @@ The API can only search calendars, not create them, so the calendar filter is sh
 (04), not by the seed.
 
 ## Done when
-- [ ] The seed on an empty clinic creates the roster; a second run creates nothing.
+- [x] The seed on an empty clinic creates the roster; a second run creates nothing.
 - [ ] Three cancel cycles without a reset each leave a freed slot with at least three candidates
       (counted by the seed's printout until 04's dry run exists); the follow-up is never one.
-- [ ] A reset brings the clinic back to the roster, with the three tags in place.
+- [x] A reset brings the clinic back to the roster, with the three tags in place.
 - [x] Noted: a request of a type that requires a reservation can exist without one.
 - [ ] Noted: does the cancellation reason text differ between a patient's and the clinic's cancel?
       Does marking a request done again right after a message leave any trace for the clinic?
@@ -70,6 +70,11 @@ Zero", added by hand with an e-mail; a reset deletes it too.
 Found on the first reset: `DELETE /patientRecords` defaults to a soft flush, which skipped all
 7 records, deleted nothing and still answered `success: true`; the spec does not say why it
 skips. The reset now asks for `hardFlush=true` and stops before seeding when anything is skipped.
+
+The hard reset (2026-12-13) deleted 7 patient records, 7 requests, 6 appointments and 7 clinic
+bindings (patients 0, tags 0), then seeded all 10: the appointment to cancel Mon 14 Dec 12:00,
+candidates 21 Dec to 25 Jan, Hana and Ivana tagged, Karel's follow-up Tue 15 Dec. A second seed
+run planned nothing.
 
 Commands: `pnpm seed` (plan and roster state; `--write` creates), `pnpm seed:cancel`
 (`--go` cancels), `pnpm seed:reset` (`--go` deletes every patient, checks the tags, seeds).
