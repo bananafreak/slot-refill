@@ -1,6 +1,6 @@
 # 08 · Schedule and webhook
 
-Status: first pass built (2026-12-13); not deployed, the webhook not yet subscribed
+Status: deployed (2026-12-13); a patient's cancellation sends offers, the other checks open
 
 ## What to build
 The run endpoint for the Medevio webhook, protected by `RUN_SECRET` (a header if the webhook form
@@ -16,7 +16,8 @@ limit; jitter up to 15 minutes), timezone Europe/Prague. It keeps going only wit
 offered and slots freed by our moves; it never starts an unknown cancellation (ADR-003).
 
 ## Done when
-- [ ] A patient cancellation leads to offers without anyone opening the app.
+- [x] A patient cancellation leads to offers without anyone opening the app (2026-12-13, see
+      Live).
 - [ ] A clinic cancellation sends nothing.
 - [ ] A patient moving their own appointment frees the old time and it gets offered.
 - [ ] The schedule's execution history shows sweeps every 15 minutes.
@@ -58,3 +59,23 @@ offered and slots freed by our moves; it never starts an unknown cancellation (A
    path: the path shows in Vercel's request logs) to `<APP_URL>/api/webhook/<RUN_SECRET>`.
 3. `pnpm seed:cancel --go` (a patient's cancellation), then read the first delivery's shape in the
    logs into this ticket and add the HMAC check if a signature header shows up.
+
+## Live (2026-12-13)
+- Deployed from `main`; Vercel lists the schedule `sweep` every 15 minutes. From outside,
+  `POST /api/sweep` answers 404, also with forged schedule headers. The webhook answers 404 to a
+  wrong secret and 200 `ignored` to a clinic's change.
+- Both webhooks subscribed. Seeded Eva's appointment (Tue 15 Dec 9:30) and cancelled it on her
+  behalf at 15:11:16 UTC; the delivery came at 15:11:17 (`User-Agent: Medevio-Webhook/1.0`), the
+  run took 4.2 s and stored five offers at 15:11:18–20, tagged, done requests done again (400
+  `NO_RECIPIENT` as before: the test patients have no channel).
+- First delivery's shape (values replaced by their kind):
+  ```json
+  {"event":"PatientRequestReservationCanceled","clinicId":"<id>","timestamp":"<time>",
+   "data":{"patientRequestId":"<id>","patientId":"<id>","reservationId":"<id>",
+           "changeType":"reservationCancelledByPatient","reservationStart":"<time>",
+           "reservationEnd":"<time>","originalStart":null,"changedBy":"<id>","changedAt":"<time>"}}
+  ```
+- No signature: the headers are Vercel's, Sentry's and standard ones only. The secret path is the
+  only check; the HMAC requirement is void unless Medevio adds one.
+- Open: the change event carries no `previousReservationId`; its old time is likely in
+  `originalStart`, so the reader finds no old reservation in it yet.
