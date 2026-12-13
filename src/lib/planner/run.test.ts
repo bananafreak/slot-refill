@@ -88,6 +88,18 @@ describe("planRun: which cancellations become freed slots", () => {
     });
   });
 
+  it("takes the cancelled one of several announced reservations (a patient's change of time names the old and the new)", () => {
+    const cancellation = cancelled(slot);
+    const trigger: Trigger = {
+      kind: "announced",
+      reservationIds: ["new-reservation", cancellation.id],
+    };
+    expect(outcome([cancellation], trigger)).toEqual({
+      freed: [slot],
+      notFreed: [],
+    });
+  });
+
   it("leaves a time the front desk already filled", () => {
     const cancellation = cancelled(slot);
     expect(

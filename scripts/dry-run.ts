@@ -15,7 +15,7 @@ try {
   console.log(
     trigger.kind === "sweep"
       ? "Sweep: only slots our moves freed and slots already offered."
-      : `Announced cancellation: reservation ${trigger.reservationId}.`,
+      : `Announced cancellation: reservation ${trigger.reservationIds.join(", ")}.`,
   );
   if (result.stopped)
     console.log("The stop switch is on (STOPPED): nothing would be sent.");

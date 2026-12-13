@@ -161,7 +161,7 @@ export function snapshot(parts: Partial<Snapshot> = {}): Snapshot {
 
 export const announced = (reservation: { id: string }): Trigger => ({
   kind: "announced",
-  reservationId: reservation.id,
+  reservationIds: [reservation.id],
 });
 
 /** Patient names of the candidates in rank order, per freed slot. */

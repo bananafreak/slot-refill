@@ -168,7 +168,9 @@ function sourceOf(
 ): FreedSlotSource | null {
   if (
     trigger.kind === "announced" &&
-    cancelled.some((reservation) => reservation.id === trigger.reservationId)
+    cancelled.some((reservation) =>
+      trigger.reservationIds.includes(reservation.id),
+    )
   ) {
     return "announced";
   }

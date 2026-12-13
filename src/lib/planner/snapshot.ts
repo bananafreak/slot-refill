@@ -81,11 +81,12 @@ export type Snapshot = {
  * What starts a run: the sweep, or a cancelled reservation the webhook announced as a patient's own
  * cancellation or move (ADR-003), or that our move just freed. A move, the patient's or ours,
  * cancels the old reservation and books a new one (`previousReservationId`), so the old time is
- * always a cancelled reservation.
+ * always a cancelled reservation. An announcement may name more than the cancelled one (a
+ * change of time names the new reservation too); only a cancelled one frees a slot.
  */
 export type Trigger =
   | { kind: "sweep" }
-  | { kind: "announced"; reservationId: string };
+  | { kind: "announced"; reservationIds: string[] };
 
 export type RunConfig = {
   eligibleTypeIds: string[];

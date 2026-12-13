@@ -108,5 +108,5 @@ export function dryRunTrigger(
   if (!UUID.test(reservationId)) {
     throw new Error("The reservation must be a reservation id (UUID)");
   }
-  return { kind: "announced", reservationId };
+  return { kind: "announced", reservationIds: [reservationId] };
 }

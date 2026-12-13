@@ -106,5 +106,5 @@ export const offerFreedSlot = (
 ) =>
   runOffers(medevio, config, linkConfig, {
     kind: "announced",
-    reservationId,
+    reservationIds: [reservationId],
   });

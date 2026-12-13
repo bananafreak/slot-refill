@@ -24,6 +24,7 @@
     "seed:reset": "node --conditions=react-server --env-file=.env.local scripts/seed-reset.ts"
   },
   "dependencies": {
+    "@vercel/schedules": "0.0.4",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
