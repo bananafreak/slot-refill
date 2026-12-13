@@ -1,6 +1,6 @@
 # 02 · Test data
 
-Status: in progress (first seed in the clinic; reshaped 2026-12-13 for cycles and reset)
+Status: done (2026-12-13)
 
 ## What to build
 Test data that carries at least three demo cycles over the same invented patients without a
@@ -45,12 +45,13 @@ The API can only search calendars, not create them, so the calendar filter is sh
 
 ## Done when
 - [x] The seed on an empty clinic creates the roster; a second run creates nothing.
-- [ ] Three cancel cycles without a reset each leave a freed slot with at least three candidates
+- [x] Three cancel cycles without a reset each leave a freed slot with at least three candidates
       (counted by the seed's printout until 04's dry run exists); the follow-up is never one.
 - [x] A reset brings the clinic back to the roster, with the three tags in place.
 - [x] Noted: a request of a type that requires a reservation can exist without one.
-- [ ] Noted: does the cancellation reason text differ between a patient's and the clinic's cancel?
-      Does marking a request done again right after a message leave any trace for the clinic?
+- [x] Noted: the reason after a patient's cancel is `MANUAL` with the text sent; the clinic's
+      cancel takes no text per the spec and is `MANUAL` too (its stored text unchecked). Whether
+      marking a request done again right after a message leaves a trace moved to 05.
 
 That answers carry over between cycles (opt-out, late acceptance) is checked in 10, once offers
 and the patient page exist.
@@ -86,9 +87,12 @@ Cycle 2 (2026-12-13): the seed booked Eva Mon 14 Dec 12:30 (12:00 was under a da
 then) and planned nothing else; the cancel stored the same `MANUAL` and text. Candidates
 unchanged: eight, the follow-up not one.
 
+Cycle 3 (2026-12-13): the seed booked Eva on Mon 14 Dec 12:30 again, the slot cycle 2 freed;
+the cancel stored the same reason. Candidates unchanged: eight, the follow-up not one.
+
 Open for cycles with the extension running: the next cycle's seed books the first slot a day
 ahead, which can be the slot the last cycle freed while it is still being offered. Start the next
-cycle once that slot is refilled or past, or have the seed skip it (decide in 10).
+cycle once that slot is refilled or past, or have the seed skip it (decided in 10; cycle 3 hit exactly this).
 
 Commands: `pnpm seed` (plan and roster state; `--write` creates), `pnpm seed:cancel`
 (`--go` cancels), `pnpm seed:reset` (`--go` deletes every patient, checks the tags, seeds).

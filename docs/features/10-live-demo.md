@@ -25,6 +25,12 @@ and "Zkontrolovat teď" runs the sweep (08).
 - [ ] Three cycles without a reset (02): answers carry over, so an opted-out patient gets no
       later offer and a late acceptance leads the next cycle's queue.
 
+## To decide
+- The next cycle's seed books the appointment to cancel on the first slot a day ahead, which can
+  be the slot the last cycle freed while it is still offered (it happened in 02's cycle 3).
+  Either start a cycle only after the last freed slot is refilled or past, or have the seed skip
+  slots freed by a cancellation still in play.
+
 ## Later
 - Choose whose appointment to cancel in a cycle, not always the seeded one who cancels (02).
 

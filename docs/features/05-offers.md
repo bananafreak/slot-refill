@@ -16,6 +16,8 @@ after 1 h or half the time to the slot.
 ## Done when
 - [ ] Running twice, or a cancellation event and a sweep at once, sends nothing new.
 - [ ] Offers show up in the request threads in Medevio.
+- [ ] Noted (from 02): does marking a request done again right after a message leave any trace
+      for the clinic (list, notification, history)?
 
 ## Blocked by
 04.
