@@ -1,0 +1,26 @@
+# ADR-002: Find candidates by eligible request type, with an optional interest tag
+
+Date: 2026-12-11 · Status: accepted
+
+## Decision
+A candidate is a request with a later active appointment of an eligible request type with the
+same doctor, or a request carrying the interest tag. The clinic chooses eligible types once; the
+tag is set by the clinic or automatically on a late acceptance. Tagged candidates form a queue by
+time of interest and go first; the rest follow, latest appointment first.
+
+## Why
+- The clinic does nothing per patient: no tagging, no confirming. Only the patient decides.
+- Eligibility per request type keeps follow-ups that must wait (a 3-month check) out entirely.
+- The tag is the only sign of interest from a patient who has no appointment yet.
+- A late acceptance earns a place in the queue instead of a penalty.
+- Latest-first among the rest gives the biggest gain and frees a later slot for the chain.
+
+## Rejected
+- **Tag only, set by a nurse:** ongoing work for the clinic on every patient.
+- **Every patient with a later appointment, any type:** would move follow-ups that must not come
+  earlier; the patient often cannot judge that.
+- **Tagged patients only (opt-in):** no unsolicited message, but a small pool that fills slots
+  slowly until patients start ticking the box; kept as a later per-clinic switch. "Neposílat"
+  protects those who do not want offers.
+- **Open requests without an appointment as candidates:** often exactly the patient who just
+  cancelled; interest cannot be read from the data.

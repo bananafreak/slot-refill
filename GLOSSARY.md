@@ -1,0 +1,72 @@
+# Slot refill
+
+A clinic extension for Medevio that fills cancelled appointments with patients who can come
+earlier. These are the words the clinic, the patient and the code use for the same things.
+
+## Language
+
+**Freed slot**:
+A cancelled appointment in the near future whose time is still free in the calendar.
+_Avoid_: free slot, empty slot, cancellation
+
+**Eligible request type**:
+A request type the clinic has allowed to be moved earlier; a follow-up that must wait does not
+qualify.
+_Avoid_: allowed type, enabled service
+
+**Candidate**:
+A patient request that may take a freed slot: it has a later active appointment of an eligible
+type with the same doctor, or it carries the interest tag.
+_Avoid_: waitlister, náhradník, čekatel, substitute
+
+**Interest tag**:
+The "Dřívější termín: chce" tag on a request, set by the clinic or by a late acceptance;
+the only sign of interest from a patient who has no appointment yet.
+_Avoid_: waitlist, waitlist tag
+
+**Queue**:
+The tagged candidates ordered by when they showed interest; it decides who is offered first, not
+who wins.
+_Avoid_: waitlist, line, pořadník
+
+**Late acceptance**:
+A patient accepting an offer after every slot it showed was taken; it earns the interest tag, never
+a penalty.
+_Avoid_: missed offer, failed acceptance
+
+**Wave**:
+The best-ranked candidates offered at the same time for each freed slot: more when the slot is
+close, fewer when there is time for another wave.
+_Avoid_: batch, round
+
+**Offer**:
+A message to one patient showing every freed slot that fits them right now; it binds no one until
+the patient accepts one.
+_Avoid_: invitation, proposal, nabídka (in code)
+
+**Chain**:
+The moves one cancellation sets off: each move frees the mover's later slot, which is offered in
+turn.
+_Avoid_: cascade, domino
+
+**Recovered capacity**:
+Surgery time a chain filled for good: the cancelled slot counts once, and only when every slot the
+chain freed is refilled; if the last one passes empty, the time only moved.
+_Avoid_: filled slots, saved appointments
+
+**Move**:
+Putting a candidate's later appointment on the freed slot in one step, after the patient accepts.
+_Avoid_: reschedule (in UI), přesun (in code), swap
+
+**Opt-out**:
+A patient's choice to receive no more offers from the clinic.
+_Avoid_: unsubscribe, block
+
+**Pause**:
+Seven days without offers for a patient who ignored the last one; answering in any way ends it.
+_Avoid_: cooldown, penalty, limit
+
+**Stop switch**:
+The clinic's one switch that halts the extension: no new offers and no moves, and every patient
+keeps their appointment.
+_Avoid_: pause, kill switch, paused
