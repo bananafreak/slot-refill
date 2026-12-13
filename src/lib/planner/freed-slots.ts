@@ -32,6 +32,8 @@ export type FreedSlot = {
   source: FreedSlotSource;
   /** The cancelled reservations at this time (one, unless the time was booked and freed again). */
   reservationIds: string[];
+  /** When the time was last freed: offers before it belong to an earlier freeing. */
+  freedAt: string;
   /** Patients whose cancellation freed it: never candidates for it. */
   freedByPatientIds: string[];
 };
@@ -112,6 +114,7 @@ export function findFreedSlots(
       windowId: slot.windowId,
       source,
       reservationIds: group.map((reservation) => reservation.id),
+      freedAt: latest(group).canceledAt,
       freedByPatientIds: [...new Set(group.map((r) => r.patientId))],
     });
   }
@@ -174,18 +177,24 @@ function sourceOf(
   ) {
     return "announced";
   }
-  const movedByUs = cancelled.some((reservation) =>
-    snapshot.requests
-      .find((request) => request.id === reservation.requestId)
-      ?.reservations.some(
-        (other) =>
-          !other.canceledAt && noteMarksMoveFrom(other.note, reservation.start),
-      ),
-  );
+  // The time's current freeing: an earlier one was booked again since, so its offers and moves
+  // say nothing about who freed it now (the clinic may have).
+  const current = latest(cancelled);
+  const movedByUs = snapshot.requests
+    .find((request) => request.id === current.requestId)
+    ?.reservations.some(
+      (other) =>
+        !other.canceledAt && noteMarksMoveFrom(other.note, current.start),
+    );
   if (movedByUs) return "our-move";
-  const start = cancelled[0]?.start ?? "";
-  return patientsOffered(snapshot, start).length > 0 ? "offered" : null;
+  return patientsOffered(snapshot, current.start, current.canceledAt).length > 0
+    ? "offered"
+    : null;
 }
+
+/** The cancellation of a time freed last. */
+const latest = (group: CancelledReservation[]) =>
+  group.reduce((a, b) => (ms(b.canceledAt) > ms(a.canceledAt) ? b : a));
 
 /** The live calendar's free time at the cancelled start; a regular slot wins over a group seat. */
 function openSlotAt(

@@ -42,7 +42,7 @@ export function planWaves<
   const planned = slots.map((planning) => {
     const { slot, candidates } = planning;
     const size = waveSize(slot, snapshot.now, config);
-    const offeredBefore = patientsOffered(snapshot, slot.start);
+    const offeredBefore = patientsOffered(snapshot, slot.start, slot.freedAt);
     const room = Math.max(0, size - offeredBefore.length);
     // The stop switch: nothing new starts (spec: Stop switch).
     const sending = config.stopped

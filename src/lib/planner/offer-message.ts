@@ -42,10 +42,21 @@ export function isOfferOf(message: Message, start: string): boolean {
   return ahead > 0 && ahead <= (WINDOW_DAYS + 1) * DAY;
 }
 
-/** Patients whose thread holds our offer of the slot starting at `start`, whatever happened since. */
-export function patientsOffered(snapshot: Snapshot, start: string): string[] {
+/**
+ * Patients whose thread holds our offer of the slot starting at `start`, whatever happened since;
+ * with `since`, only offers sent from then on (the time's current freeing).
+ */
+export function patientsOffered(
+  snapshot: Snapshot,
+  start: string,
+  since?: string,
+): string[] {
+  const from = since ? Date.parse(since) : Number.NEGATIVE_INFINITY;
   const offered = snapshot.requests.filter((request) =>
-    request.messages.some((message) => isOfferOf(message, start)),
+    request.messages.some(
+      (message) =>
+        isOfferOf(message, start) && Date.parse(message.createdAt) >= from,
+    ),
   );
   return [...new Set(offered.map((request) => request.patientId))];
 }

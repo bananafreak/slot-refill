@@ -163,6 +163,24 @@ describe("planRun: offers", () => {
     expect(plan.steps).toEqual([]);
   });
 
+  it("never restarts a time offered before it was booked and freed again: the clinic may have cancelled it", () => {
+    const { state, trigger } = clinic();
+    const offered = carriedOut(state, planRun(state, trigger, CONFIG));
+    // Petr took the slot; later the clinic cancelled his appointment there.
+    const again = cancelled(SLOT, {
+      canceledAt: at("2026-12-14T10:00"),
+      patientId: "patient-petr",
+    });
+    const later = {
+      ...offered,
+      now: new Date(at("2026-12-14T11:00")),
+      cancelled: [...offered.cancelled, again],
+    };
+    const plan = planRun(later, { kind: "sweep" }, CONFIG);
+    expect(plan.freedSlots).toEqual([]);
+    expect(plan.notFreed.map((left) => left.reason)).toEqual(["not-announced"]);
+  });
+
   it("lets a sweep that overlaps the webhook's run repeat only the webhook's own offers", () => {
     const { state, trigger } = clinic();
     const webhook = planRun(state, trigger, CONFIG);
