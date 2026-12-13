@@ -26,7 +26,7 @@ const STATE: Record<OfferState, { label: string; icon: IconName }> = {
 };
 
 export function OfferPreview({ offers }: { offers: OfferChoice[] }) {
-  const { version } = useDemoLive();
+  const { pages: version } = useDemoLive();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const shown = offers.find((o) => o.path === openPath) ?? offers[0];
   const [loaded, setLoaded] = useState<string[]>([]);

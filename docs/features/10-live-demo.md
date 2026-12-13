@@ -82,6 +82,11 @@ and "Zkontrolovat teď" runs the sweep (08).
   five appointments soon after Eva's (soon1–5). The seed now keeps one patient per time across
   request types: the reset's first run booked Karel's follow-up on soon1's time and Medevio
   refused it (`CALENDAR_CAPACITY_EXCEEDED`); fixed with a test, Karel added by `pnpm seed --write`.
+- Review of the auto-refresh: a failed read ended the polling (now it retries every 20 s); the
+  wait after a cancel took its baseline after the action and ended on unrelated changes (now it
+  takes the newest offer before the click and waits for a newer one); "Zkontrolovat teď" stays
+  usable while waiting, and a wait that runs out says so; polling stops after 5 idle minutes and
+  wakes on any use of the page. Timing is pure and tested (`lib/demo/live.ts`).
 - Reset (2026-12-13, Pavel's go): deleted the 10 patients, seeded the 20; Eva's appointment to
   cancel is Tue 15 Dec 9:00.
 

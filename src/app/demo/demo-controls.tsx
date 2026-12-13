@@ -21,11 +21,12 @@ export function DemoControls({
   prepare: Action<DemoNotice>;
   check: Action<CheckState>;
 }) {
-  const { wait, waiting } = useDemoLive();
+  const { mark, wait, waiting } = useDemoLive();
   const [cancelled, cancelAction, cancelling] = useActionState(
     async (previous: DemoNotice) => {
+      const from = mark();
       const next = await cancel(previous);
-      if (next.waiting) wait();
+      if (next.waiting) wait(from);
       return next;
     },
     { notice: null },
@@ -36,19 +37,28 @@ export function DemoControls({
   const [checked, checkAction, checking] = useActionState(check, {
     notice: null,
   });
-  const busy = cancelling || preparing || checking || waiting;
+  // While offers are awaited, the sweep stays at hand: it is what to try when the webhook is late.
+  const busy = cancelling || preparing || checking;
   return (
     <div className="demo-controls">
       <div className="demo-buttons">
         {canCancel ? (
           <form action={cancelAction}>
-            <button type="submit" className="primary" disabled={busy}>
+            <button
+              type="submit"
+              className="primary"
+              disabled={busy || waiting}
+            >
               {cancelling ? "Ruším…" : "Pacient zruší termín"}
             </button>
           </form>
         ) : (
           <form action={prepareAction}>
-            <button type="submit" className="primary" disabled={busy}>
+            <button
+              type="submit"
+              className="primary"
+              disabled={busy || waiting}
+            >
               {preparing ? "Připravuji…" : "Připravit další kolo"}
             </button>
           </form>

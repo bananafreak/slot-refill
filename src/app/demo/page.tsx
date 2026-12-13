@@ -7,6 +7,7 @@ import {
 } from "@/lib/access";
 import type { CalendarEntry } from "@/lib/demo/demo";
 import { demoWrite, refuseDemoWrite } from "@/lib/demo/guard";
+import { demoVersion } from "@/lib/demo/live";
 import { readDemo } from "@/lib/demo/read-demo";
 import {
   createMedevioClient,
@@ -66,19 +67,21 @@ export default async function DemoPage() {
       "Demo: not loaded:",
       error instanceof Error ? error.message : "unknown error",
     );
+    // Keeps reading, less often: one failed read must not end a live demo.
     return (
-      <main>
-        <h1>Ukázku se teď nepodařilo načíst. Zkuste to za chvíli.</h1>
-      </main>
+      <DemoLive arrival="" pages="" failed>
+        <main>
+          <h1>Ukázku se teď nepodařilo načíst. Zkouším to znovu…</h1>
+        </main>
+      </DemoLive>
     );
   }
   const { clinicName, calendarNames, demo, toCancel } = read;
   const rows = displayRows(demo.rows, (id) => calendarNames.get(id) ?? "");
   const days = byDay(demo.calendar);
-  // What a cancel waits for: the steps and the offers, not the calendar the cancel changes itself.
-  const version = `${rows.map((row) => row.steps.length).join(",")}|${demo.offers.length}`;
+  const { arrival, pages } = demoVersion(demo);
   return (
-    <DemoLive version={version}>
+    <DemoLive arrival={arrival} pages={pages}>
       <main className="demo">
         <header className="overview-header">
           <p className="eyebrow">Živá ukázka · testovací klinika</p>

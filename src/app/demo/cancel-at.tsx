@@ -15,11 +15,12 @@ export function CancelAt({
   /** Whose appointment and when, for the button's accessible name. */
   label: string;
 }) {
-  const { wait, waiting } = useDemoLive();
+  const { mark, wait, waiting } = useDemoLive();
   const [state, formAction, pending] = useActionState(
     async (previous: DemoNotice) => {
+      const from = mark();
       const next = await action(previous);
-      if (next.waiting) wait();
+      if (next.waiting) wait(from);
       return next;
     },
     { notice: null },
