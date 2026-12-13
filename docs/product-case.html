@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Náhradníci na uvolněné termíny</title>
+<meta name="claude:search" content="Product case rozšíření pro ordinace: zrušený termín se sám nabídne pacientům s pozdějším termínem stejného typu požadavku a po jejich potvrzení se přeobsadí bez zásahu kliniky. Klikací simulace s kalendářem, voláním API a telefony pacientů, tok řešení, okrajové případy, demo a produkce, měření. Klidná studijní stránka s tyrkysovým a zlatým akcentem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* palette: teal = Medevio, gold = the extension, blue = a person decides, rust = cancelled */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#121617);--raised:light-dark(#ffffff,#1a1f21);--sunk:light-dark(#eef2f1,#0d1112);
+--ink:light-dark(#1d2326,#e6ebea);--ink2:light-dark(#566166,#a5b0b2);--line:light-dark(#dfe5e4,#283033);--line2:light-dark(#c3cdcc,#3a4448);
+--med:light-dark(#0b5d63,#5fb3b0);--medt:light-dark(#0b5d63,#7cc8c4);--medw:light-dark(#dcecea,#16292a);
+--ext:light-dark(#a4883e,#c8a750);--extt:light-dark(#6e5a22,#d9bd6b);--extw:light-dark(#f3ead0,#2a2516);
+--hum:light-dark(#4d6d9c,#8fa9d4);--humw:light-dark(#e3e9f2,#1d2430);--neg:light-dark(#9a4d38,#d08a72);--negw:light-dark(#f4e3dd,#2c1c17);
+--ease-out:cubic-bezier(.23,1,.32,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--medw)}
+.band{padding-block:clamp(28px,4.5vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin-inline:auto}
+.alt{background:var(--sunk);border-block:1px solid var(--line)}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600}
+h1{font-size:clamp(34px,5.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(25px,3.2vw,32px);line-height:1.15;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+h3{font-size:19px;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 10px;max-width:72ch;text-wrap:pretty}
+.lead{color:var(--ink2);margin-bottom:22px;font-size:17.5px}
+ul{margin:0 0 10px;padding-left:20px}li{margin:4px 0}li::marker{color:var(--med)}
+b{font-weight:600;color:var(--extt)}
+a{color:var(--medt);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--med);outline-offset:3px;border-radius:4px}
+.muted{color:var(--ink2)}.small{font-size:14px}
+/* section links */
+nav.sec{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}
+nav.sec .in{display:flex;gap:4px 22px;overflow-x:auto;padding:6px max(5vw,16px);white-space:nowrap;max-width:none;scrollbar-width:none}
+nav.sec .in::-webkit-scrollbar{display:none}
+@media(min-width:1240px){nav.sec .in{padding-inline:calc((100vw - 1180px)/2)}}
+nav.sec a{flex:none;color:var(--ink2);text-decoration:none;padding:10px 0;font-weight:500;position:relative;transition:color 150ms ease}
+nav.sec a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;border-radius:2px;background:var(--med);transform:scaleX(0);transform-origin:left;transition:transform 200ms var(--ease-out)}
+nav.sec a:hover,nav.sec a.on{color:var(--medt)}nav.sec a.on::after{transform:scaleX(1)}
+@media(min-width:900px){nav.sec{position:sticky;top:0}}
+/* chips */
+.chip{display:inline-block;font-size:13px;font-weight:500;line-height:1.3;border-radius:4px;padding:2px 8px;margin:2px 4px 2px 0;white-space:nowrap}
+.c-med{background:var(--medw);color:var(--medt)}.c-ext{background:var(--extw);color:var(--extt)}.c-hum{background:var(--humw);color:var(--hum)}.c-neg{background:var(--negw);color:var(--neg)}
+code{font:500 13px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+/* intro */
+.intro{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);gap:clamp(20px,4vw,52px);align-items:center}
+@media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}}
+.kicker{font-size:14px;color:var(--ink2);margin-bottom:10px}
+/* illustration */
+.ill{margin:0;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px;position:relative;box-shadow:0 1px 2px light-dark(rgba(20,40,40,.05),rgba(0,0,0,.3))}
+.ill>svg{display:block;width:100%;height:auto}
+.replay{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--raised);border:1px solid var(--line);color:var(--ink2);cursor:pointer;z-index:1}
+.replay:hover{color:var(--extt);border-color:var(--ext)}
+.replay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ill text{font:500 12px "IBM Plex Sans",sans-serif;fill:var(--ink2)}
+.ill .t1{font-weight:600;fill:var(--ink)}
+.ill .hd{font:600 13px Literata,Georgia,serif;fill:var(--ink)}
+.ill .slot{fill:var(--sunk);stroke:var(--line2);stroke-width:1}
+.ill .card{fill:var(--raised);stroke:var(--line2);stroke-width:1}
+.ill .wl{fill:var(--humw);stroke:var(--hum);stroke-width:1}
+.ill .freed{fill:var(--extw);stroke:var(--ext);stroke-width:1.6}
+.ill .x{stroke:var(--neg);stroke-width:2.4;stroke-linecap:round;fill:none}
+.ill .ln{stroke:var(--ext);stroke-width:1.8;fill:none;stroke-dasharray:1;stroke-dashoffset:0}
+.ill .ok{fill:var(--med)}.ill .okt{fill:#fff;font-weight:600}
+.ill .gold{fill:var(--ext)}.ill .goldt{fill:light-dark(#2a220c,#1a1608);font-weight:600}
+.ill .late{fill:var(--neg)}
+.ill .ring{fill:none;stroke:var(--ext);stroke-width:2}
+.ill .mv,.ill .pop{transform-box:fill-box;transform-origin:center}
+.ill .fade{transition:opacity .5s var(--d,0s)}
+.ill .pop{transition:transform .5s var(--ease-out) var(--d,0s),opacity .4s var(--d,0s)}
+.ill .draw{stroke-dasharray:1;transition:stroke-dashoffset .8s ease var(--d,0s)}
+.ill .tint{transition:fill .5s var(--d,0s),stroke .5s var(--d,0s)}
+.js .ill:not(.on) .fade{opacity:0}
+.js .ill:not(.on) .pop{opacity:0;transform:scale(.4)}
+.js .ill:not(.on) .draw{stroke-dashoffset:1}
+.js .ill:not(.on) .tint{fill:var(--sunk);stroke:var(--line2)}
+.js .ill:not(.on) .hide-on{opacity:1}
+.ill.on .hide-on{opacity:0}
+.ill.on .fly{animation:fly 1s var(--ease-out) 3.1s both}
+.js .ill:not(.on) .fly{opacity:0}
+@keyframes fly{0%{opacity:0;transform:translate(-230px,160px)}20%{opacity:1;transform:translate(-230px,160px)}100%{opacity:1;transform:none}}
+.ill.on .pulse{animation:pulse 1.6s ease-out 4.7s 3 both}
+@keyframes pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+.ill .pulse{transform-box:fill-box;transform-origin:center;opacity:0}
+.ill.reset *{transition:none!important;animation:none!important}
+.caption{font-size:14px;color:var(--ink2);margin:8px 4px 2px}
+/* problem */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.i-med{background:var(--medw);color:var(--medt)}.i-ext{background:var(--extw);color:var(--extt)}.i-hum{background:var(--humw);color:var(--hum)}.i-neg{background:var(--negw);color:var(--neg)}
+.why-us{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.why-us{grid-template-columns:minmax(0,1fr)}}
+.why-us div{border-left:3px solid var(--ext);padding:2px 0 2px 14px}
+/* route */
+.route{display:grid;margin-top:12px}
+.rs{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:16px;position:relative;padding-bottom:22px}
+.rs::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line2)}
+.rs:last-child::before{display:none}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--ext);background:var(--raised);color:var(--extt)}
+.dot svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rs.hum .dot{background:var(--hum);border-color:var(--hum);color:#fff}
+.rs h3{margin:9px 0 4px;font-size:20px}
+.rs h3 small{font:500 13px "IBM Plex Sans",sans-serif;color:var(--ink2);margin-left:8px}
+.rs .body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px clamp(16px,3vw,36px)}
+@media(max-width:760px){.rs .body{grid-template-columns:minmax(0,1fr)}}
+.api{font-size:14px;color:var(--ink2)}
+.api .chip{white-space:normal}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2);margin:6px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+/* edge cases */
+.edges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin-top:12px}
+@media(max-width:860px){.edges{grid-template-columns:minmax(0,1fr)}}
+.edge{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.edge svg{width:22px;height:22px;fill:none;stroke:var(--neg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.edge p{margin:0}.edge .then{color:var(--ink2);font-size:15px}
+.quote{background:var(--extw);border-radius:8px;padding:10px 14px;margin-top:6px;font-size:15px}
+/* security + metrics */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.checks{list-style:none;padding:0}
+.checks li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;margin:8px 0}
+.checks svg{width:20px;height:20px;fill:none;stroke:var(--med);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-top:3px}
+.metric{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.metric p{margin:0}
+/* trace */
+.ev{display:inline-block;font-size:13px;font-weight:600;border-radius:4px;padding:1px 8px;white-space:nowrap}
+.e-neg{background:var(--negw);color:var(--neg)}.e-ext{background:var(--extw);color:var(--extt)}.e-med{background:var(--medw);color:var(--medt)}.e-hum{background:var(--humw);color:var(--hum)}.e-mute{background:var(--sunk);color:var(--ink2)}
+.sample{font-size:13.5px;color:var(--ink2);margin-top:8px}
+/* demo vs production */
+.dp{display:grid;gap:14px;margin-top:16px}
+.dpc{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(0,1fr);gap:8px 22px}
+@media(max-width:900px){.dpc{grid-template-columns:minmax(0,1fr)}}
+.dpc h3{margin:0;display:flex;gap:10px;align-items:flex-start;font-size:18px}
+.dpc .col h4{margin:0 0 3px;font:600 13px "IBM Plex Sans",sans-serif}
+.dpc .demo h4{color:var(--extt)}.dpc .prod h4{color:var(--medt)}
+.dpc .col p{margin:0;font-size:15px}
+.dpc .foot{grid-column:2 / -1;font-size:14.5px;color:var(--ink2);border-top:1px dashed var(--line2);padding-top:8px;display:grid;gap:4px}
+@media(max-width:900px){.dpc .foot{grid-column:1}}
+.dpc .foot strong{color:var(--ink);font-weight:600}
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+@media(max-width:860px){.road{grid-template-columns:minmax(0,1fr)}}
+.road .card{border-top:3px solid var(--line2)}
+.road .now{border-top-color:var(--ext)}
+.road h3 small{display:block;font:500 13px "IBM Plex Sans",sans-serif;color:var(--ink2)}
+footer p{font-size:14px;color:var(--ink2)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ill *{transition:none!important;animation:none!important}.replay{display:none}nav.sec a::after{transition:none}}
+/* key facts */
+.facts{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 0}
+@media(max-width:760px){.facts{grid-template-columns:minmax(0,1fr)}}
+.fact{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:transform 200ms var(--ease-out),border-color 150ms ease}
+@media(hover:hover){.fact:hover{transform:translateY(-2px);border-color:var(--line2)}}
+.fic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.fic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fnum{margin:0;font-weight:600;line-height:1.2;color:var(--ink)}
+.fnum strong{font:600 40px/1 Literata,Georgia,serif;letter-spacing:-.02em;margin-right:4px;vertical-align:-4px;font-variant-numeric:tabular-nums}
+.fdesc{margin:4px 0 0;font-size:14px;color:var(--ink2);line-height:1.45}
+.f-ext .fic{background:var(--extw);color:var(--extt)}.f-ext strong{color:var(--extt)}
+.f-hum .fic{background:var(--humw);color:var(--hum)}.f-hum strong{color:var(--hum)}
+.f-med .fic{background:var(--medw);color:var(--medt)}.f-med strong{color:var(--medt)}
+.f-ink .fic{background:var(--sunk);color:var(--ink)}.f-ink strong{color:var(--ink)}
+/* simulation */
+.sim{margin-top:18px}
+.sim-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 16px}
+.clock{font-size:15px;color:var(--ink2)}.clock strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.sim-ctl{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--raised);color:var(--ink);font:500 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 120ms var(--ease-out)}
+.btn:hover:not(:disabled){border-color:var(--med)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--med);border-color:var(--med);color:light-dark(#fff,#0d1112)}
+.btn.primary:hover:not(:disabled){background:var(--medt)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.sim-hint{min-height:1.6em;margin:10px 2px 12px;color:var(--extt);font-weight:500;max-width:none}
+.sim-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.2fr);gap:14px;align-items:start}
+@media(max-width:1000px){.sim-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sim-grid .pane:last-child{grid-column:1 / -1}}
+@media(max-width:680px){.sim-grid{grid-template-columns:minmax(0,1fr)}}
+.pane{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:320px}
+.pane h3{display:flex;align-items:center;gap:10px;margin:0;font-size:18px}
+.pane .ic{width:32px;height:32px}.pane .ic svg{width:18px;height:18px}
+.pane-sub{font-size:13.5px;color:var(--ink2);margin:4px 0 10px 42px}
+.cal{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.cal li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:8px 10px;border-radius:8px;background:var(--sunk);border:1px solid transparent;margin:0;font-size:14.5px;transition:background 300ms ease,border-color 300ms ease}
+.cal .cd{font-weight:600;font-variant-numeric:tabular-nums;min-width:9.5em}
+.cal .cs{color:var(--ink2)}
+.cal li.c-free{background:var(--extw);border-color:var(--ext)}.cal li.c-free .cs{color:var(--extt);font-weight:600}
+.cal li.c-moved{background:var(--medw);border-color:var(--med)}.cal li.c-moved .cs{color:var(--medt);font-weight:600}
+.log{list-style:none;padding:0;margin:0;display:grid;gap:6px;max-height:420px;overflow-y:auto;font-size:14px}
+.log li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;margin:0;padding:6px 8px;border-radius:8px;border-left:3px solid var(--line2);background:var(--sunk);animation:slide-in 260ms var(--ease-out) both}
+.log .lt{color:var(--ink2);font-variant-numeric:tabular-nums}
+.log code{display:block;font-size:12.5px;color:var(--medt);margin-bottom:2px}
+.log .l-api{border-left-color:var(--med)}.log .l-ext{border-left-color:var(--ext)}.log .l-neg{border-left-color:var(--neg)}.log .l-mute{border-left-color:var(--line2);color:var(--ink2)}
+@keyframes slide-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.phone{border:1px solid var(--line2);border-radius:16px;padding:12px;background:var(--bg);display:grid;gap:8px;transition:background 300ms ease,border-color 300ms ease}
+.phone.new{animation:slide-in 260ms var(--ease-out) both}
+.ph-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:14px}.ph-top span{color:var(--ink2)}
+.sms{margin:0;background:var(--humw);border-radius:12px 12px 12px 4px;padding:8px 10px;font-size:13.5px;line-height:1.45}
+.ph-act{display:flex;flex-wrap:wrap;gap:6px}
+.taken{margin:0;font-size:13.5px;color:var(--neg)}.taken s{color:var(--ink2)}
+.ph-st{margin:0;font-size:13px;font-weight:600;color:var(--ink2);min-height:1em}
+.p-moved{border-color:var(--med);background:var(--medw)}.p-moved .ph-st{color:var(--medt)}
+.p-late .ph-st{color:var(--hum)}
+.p-declined,.p-optout,.p-paused{opacity:.7}
+.empty{color:var(--ink2);font-size:14.5px;margin:0}
+.trace-h{margin:26px 0 0}
+.ov-lead{color:var(--ink2);margin:4px 0 0}
+.ov{display:grid;gap:12px;margin-top:14px}
+.ov-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.ov-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ov-stat{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ov-stat strong{display:block;font:600 30px/1.15 Literata,Georgia,serif;font-variant-numeric:tabular-nums;color:var(--medt)}
+.ov-stat span{font-size:13.5px;color:var(--ink2)}
+.ov-search{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14.5px;color:var(--ink2)}
+.ov-search input{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--raised);color:var(--ink);font:inherit;width:min(260px,100%)}
+.ov-search input:focus-visible{outline:2px solid var(--med);outline-offset:1px}
+.ov-list{display:grid;gap:8px}
+.ov-row{background:var(--raised);border:1px solid var(--line);border-radius:12px;transition:border-color 150ms ease}
+.ov-row.hit{border-color:var(--hum)}
+.ov-row summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 14px;min-height:44px;cursor:pointer;list-style:none}
+.ov-row summary::-webkit-details-marker{display:none}
+.ov-row summary::before{content:'';flex:none;width:7px;height:7px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(-45deg);transition:transform 150ms ease}
+.ov-row[open] summary::before{transform:rotate(45deg)}
+.ov-row summary:focus-visible{outline:2px solid var(--med);outline-offset:-2px;border-radius:12px}
+.ov-d{font-weight:600;font-variant-numeric:tabular-nums;min-width:9.5em}
+.ov-o,.ov-n{color:var(--ink2);font-size:14.5px}
+.ov-ev{list-style:none;margin:0;padding:0 14px 12px 35px;display:grid;gap:4px;font-size:14.5px}
+.ov-ev li{display:grid;grid-template-columns:3.2em auto minmax(0,1fr);gap:10px;align-items:center;margin:0;padding:3px 6px;border-radius:6px}
+.ov-ev li.hit{background:var(--sunk);box-shadow:inset 3px 0 var(--hum)}
+.ov-ev .t{color:var(--ink2);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.log li,.phone.new{animation:none}.fact,.btn{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-doc" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-nurse" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 13l4 4M14 13l-4 4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+<symbol id="i-tap" viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v6l4 .8a2 2 0 0 1 1.6 2.2l-.6 5A2 2 0 0 1 16 21h-5a2 2 0 0 1-1.6-.8L6 15.5a1.6 1.6 0 0 1 2.4-2.1L9 14"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/><path d="M4 20h16"/></symbol>
+<symbol id="i-chain" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15 15 9"/><path d="M11 6l1-1a5 5 0 0 1 7 7l-1 1M13 18l-1 1a5 5 0 0 1-7-7l1-1"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M5 5v3M12 5v3M19 5v3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+</defs></svg>
+
+<header class="band"><div class="in intro">
+  <div>
+    <p class="kicker">Rozšíření pro Medevio · product case · stav k 11. 12. 2026</p>
+    <h1>Zrušený termín nemusí zůstat prázdný</h1>
+    <p class="lead">Když pacient zruší termín, rozšíření ho samo nabídne pacientům, kteří mají <b>pozdější termín stejného typu požadavku</b>. Kdo první potvrdí, toho přesune. <b>Klinika nic neoznačuje ani nepotvrzuje.</b></p>
+  </div>
+  <figure class="ill" id="hero">
+    <button class="replay" type="button" aria-label="Přehrát animaci znovu" title="Přehrát znovu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg></button>
+    <svg viewBox="0 0 560 330" role="img" aria-label="Pacient zruší úterní termín, rozšíření ho samo nabídne třem pacientům s pozdějším termínem, první potvrdí a jeho pozdější termín se uvolní pro další kolo.">
+      <text class="hd" x="16" y="24">Kalendář ordinace</text>
+      <g>
+        <rect class="slot" x="16" y="38" width="120" height="56" rx="8"/><text class="t1" x="28" y="60">Po 8:00</text><text x="28" y="80">obsazeno</text>
+        <rect class="slot" x="148" y="38" width="120" height="56" rx="8"/><text class="t1" x="160" y="60">Po 9:00</text><text x="160" y="80">obsazeno</text>
+        <rect class="freed tint" style="--d:.9s" x="280" y="38" width="120" height="56" rx="8"/><text class="t1" x="292" y="60">Út 9:00</text>
+        <text class="hide-on fade" style="--d:.9s" x="292" y="80">pacient A</text>
+        <text class="fade" style="--d:1s;fill:var(--extt);font-weight:600" x="292" y="80">uvolněno</text>
+        <path class="x draw" style="--d:.3s" pathLength="1" d="M382 46l12 12M394 46l-12 12"/>
+        <rect class="slot" x="412" y="38" width="132" height="56" rx="8"/><text class="t1" x="424" y="60">Út 10:00</text><text x="424" y="80">obsazeno</text>
+      </g>
+      <g class="fly"><rect class="gold" x="286" y="66" width="108" height="22" rx="5"/><text class="goldt" x="298" y="81">pacient B</text></g>
+      <path class="ln draw" style="--d:1.5s" pathLength="1" d="M340 94C340 150 120 140 110 206"/>
+      <path class="ln draw" style="--d:1.75s" pathLength="1" d="M340 94C340 150 280 150 280 206"/>
+      <path class="ln draw" style="--d:2s" pathLength="1" d="M340 94C350 150 450 150 450 206"/>
+      <text class="fade" style="--d:1.6s;fill:var(--extt)" x="350" y="140">nabídka zprávou</text>
+      <text class="hd" x="16" y="196">Stejný typ požadavku, termín později</text>
+      <g>
+        <rect class="wl" x="40" y="206" width="140" height="62" rx="9"/><text class="t1" x="54" y="230">pacient B</text><text x="54" y="250">má termín 3. 2.</text>
+        <rect class="wl" x="210" y="206" width="140" height="62" rx="9"/><text class="t1" x="224" y="230">pacient C</text><text x="224" y="250">má termín 20. 1.</text>
+        <rect class="wl" x="380" y="206" width="140" height="62" rx="9"/><text class="t1" x="394" y="230">pacient D</text><text x="394" y="250">má termín 12. 1.</text>
+      </g>
+      <g class="pop" style="--d:2.6s"><circle class="ok" cx="172" cy="210" r="13"/><path d="m166 210 4 4 8-8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <text class="fade" style="--d:2.7s;fill:var(--medt);font-weight:600" x="40" y="290">beru · potvrdil první</text>
+      <text class="fade late" style="--d:4.2s" x="210" y="290">pozdě → první ve frontě</text>
+      <text class="fade late" style="--d:4.4s" x="380" y="290">pozdě → první ve frontě</text>
+      <rect class="pulse ring" x="38" y="296" width="184" height="26" rx="6"/>
+      <g class="fade" style="--d:4.6s"><rect class="freed" x="40" y="298" width="180" height="22" rx="5"/><text style="fill:var(--extt);font-weight:600" x="50" y="313">3. 2. uvolněn → další kolo</text></g>
+    </svg>
+    <figcaption class="caption">Jeden průchod bez zásahu kliniky: zrušení, nabídka, potvrzení, přesun. Pozdější termín pacienta B se tím sám uvolní pro další kolo.</figcaption>
+  </figure>
+  <div class="facts" id="facts"></div>
+</div></header>
+
+<nav class="sec" aria-label="Sekce"><div class="in">
+  <a href="#problem">Problém</a><a href="#simulace">Simulace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Demo a produkce</a><a href="#bezpecnost">Bezpečnost</a><a href="#mereni">Měření</a><a href="#dal">Co dál</a>
+</div></nav>
+
+<section class="band alt" id="problem"><div class="in">
+  <h2>Zrušený termín je ztracený čas ordinace i pacientů</h2>
+  <p class="lead">Místo uvolněné zrušením zůstane prázdné, pokud ho někdo aktivně nenabídne. Přitom jiní pacienti na termín čekají týdny.</p>
+  <div class="three" id="who"></div>
+  <h3 style="margin-top:30px">Proč zrovna tohle</h3>
+  <div class="why-us" id="whyus"></div>
+</div></section>
+
+<section class="band" id="simulace"><div class="in">
+  <h2>Vyzkoušej si to</h2>
+  <p class="lead">Klikací simulace celého toku na jednom místě: vlevo kalendář kliniky, uprostřed co rozšíření volá v Medevio API, vpravo telefony pacientů. Zruš termín a pak klikej za pacienty.</p>
+  <div class="sim">
+    <div class="sim-bar">
+      <span class="clock" aria-label="Simulovaný čas">čt 11. 12. · <strong id="sim-time">9:00</strong></span>
+      <div class="sim-ctl">
+        <button type="button" class="btn primary" id="sim-cancel">Pacient A zruší termín</button>
+        <button type="button" class="btn" id="sim-sweep" disabled>Proběhne kontrola</button>
+        <button type="button" class="btn" id="sim-hour" disabled>Uplyne hodina</button>
+        <button type="button" class="btn ghost" id="sim-reset">Od začátku</button>
+      </div>
+    </div>
+    <p class="sim-hint" id="sim-hint" aria-live="polite"></p>
+    <div class="sim-grid">
+      <div class="pane">
+        <h3><span class="ic i-med"><svg aria-hidden="true"><use href="#i-doc"/></svg></span>Kalendář kliniky</h3>
+        <p class="pane-sub">MUDr. Nová · prohlídka znamének</p>
+        <ul class="cal" id="sim-cal"></ul>
+      </div>
+      <div class="pane">
+        <h3><span class="ic i-ext"><svg aria-hidden="true"><use href="#i-plug"/></svg></span>Rozšíření a API</h3>
+        <p class="pane-sub">co se děje na serveru</p>
+        <ol class="log" id="sim-log" aria-live="polite"></ol>
+      </div>
+      <div class="pane">
+        <h3><span class="ic i-hum"><svg aria-hidden="true"><use href="#i-phone"/></svg></span>Telefony pacientů</h3>
+        <p class="pane-sub">nabídka přišla jako SMS s odkazem</p>
+        <div class="phones" id="sim-phones"></div>
+      </div>
+    </div>
+    <h3 class="trace-h">Co vidí klinika v přehledu</h3>
+    <p class="ov-lead">Čísla nahoře, pod nimi jeden řádek na uvolněný termín. Rozkliknutím uvidíš celý průběh, hledáním dohledáš pacienta, který volá na recepci.</p>
+    <div class="ov">
+      <div class="ov-stats" id="ov-stats"></div>
+      <label class="ov-search"><span>Hledat pacienta</span><input id="ov-q" type="search" placeholder="např. B" autocomplete="off"></label>
+      <div class="ov-list" id="ov-list"></div>
+    </div>
+    <p class="sample">Vymyšlení pacienti. Termín do dvou dnů jde vlně pěti, pozdější vlně tří.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="reseni"><div class="in">
+  <h2>Řešení krok za krokem</h2>
+  <p class="lead">Klinika rozšíření jednou nastaví a dál nic nedělá. Bez souhlasu pacienta se ale nic nepřesouvá: nejdřív nabídka, potom přesun. Vpravo je, co na to rozšíření volá v Medevio API.</p>
+  <div class="legend"><span><i style="background:var(--hum)"></i>rozhoduje člověk</span><span><i style="background:var(--ext)"></i>dělá rozšíření</span></div>
+  <div class="route" id="route"></div>
+</div></section>
+
+<section class="band" id="okraje"><div class="in">
+  <h2>Okrajové případy</h2>
+  <p class="lead">Co se stane, když tok nejde podle plánu.</p>
+  <div class="edges" id="edges"></div>
+</div></section>
+
+<section class="band alt" id="demo-prod"><div class="in">
+  <h2>Demo a produkce</h2>
+  <p class="lead">Demo běží na jedné testovací klinice bez databáze. Tady je jen to, co se na produkci řeší jinak, proč a jak se tam dostat.</p>
+  <div class="dp" id="dp"></div>
+</div></section>
+
+<section class="band" id="bezpecnost"><div class="in two">
+  <div>
+    <h2>Bezpečnost a data</h2>
+    <p class="lead">Podle průvodce rozšířeními Medevio. Rozšíření mění data kliniky, proto je všechno zamčené.</p>
+    <ul class="checks" id="checks"></ul>
+  </div>
+  <div id="mereni">
+    <h2>Jak poznáme, že to funguje</h2>
+    <p class="lead">Měříme hodnotu, ne aktivitu. Řetěz přesunů je jeden zachráněný termín, ne pět.</p>
+    <div id="metrics"></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="dal"><div class="in">
+  <h2>Co dál</h2>
+  <p class="lead">Nejdřív nejštíhlejší verze, která dá efekt. Vylepšení až nad hotovým základem.</p>
+  <div class="road" id="road"></div>
+</div></section>
+
+<footer class="band"><div class="in">
+  <p>Běží proti testovací klinice s vymyšlenými pacienty. Žádné skutečné osobní ani zdravotní údaje. Neoficiální rozšíření, nejde o službu Medevio.</p>
+</div></footer>
+
+<script>
+{
+const ic=(id)=>`<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const esc=(t)=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=(id)=>document.getElementById(id);
+
+const facts=[
+ {c:'ext',i:'doc',n:'0',u:'kliknutí kliniky',p:'Po jednorázovém nastavení běží samo. Rozhoduje jen pacient.'},
+ {c:'hum',i:'tap',n:'1',u:'klik pacienta',p:'Potvrzení odkazem ze zprávy, přesun proběhne sám.'},
+ {c:'med',i:'move',n:'1',u:'transakce',p:'Zrušení starého a založení nového termínu najednou.'}
+];
+$('facts').innerHTML=facts.map(f=>`<div class="fact f-${f.c}"><span class="fic">${ic(f.i)}</span><div><p class="fnum"><strong>${f.n}</strong> ${f.u}</p><p class="fdesc">${f.p}</p></div></div>`).join('');
+
+const who=[
+ {c:'i-med',i:'doc',t:'Lékař a klinika',p:'Prázdný termín znamená <b>nevyužitý čas ordinace</b>. Pacient přitom mohl přijít dřív a s menšími obtížemi.'},
+ {c:'i-hum',i:'nurse',t:'Sestra',p:'Aby místo zaplnila, musí zjistit, kdo by chtěl dřív, <b>obvolat ho a ručně přeplánovat</b>. V provozu ordinace na to není čas.'},
+ {c:'i-ext',i:'user',t:'Pacient',p:'Čeká na termín <b>týdny</b>, i když se mezitím uvolňují dřívější. O nich se nedozví.'}
+];
+$('who').innerHTML=who.map(w=>`<div class="card"><div class="who"><span class="ic ${w.c}">${ic(w.i)}</span><h3 style="margin:0">${w.t}</h3></div><p>${w.p}</p></div>`).join('');
+const whyus=[
+ ['Každodenní problém','Řeší ho každá ambulance s objednávkami a efekt je vidět hned: místo prázdného termínu ošetřený pacient.'],
+ ['V Medevio zatím chybí','Ve veřejné nápovědě ani v API Medevio obdobnou funkci není. Po zrušení si náhradní termín může vybrat jen pacient, který rušil, a volný termín jde obsadit ručně.'],
+ ['Stavebnice už existuje','API má štítky, zprávy, hledání volných slotů i přesun termínu za kliniku v jedné transakci. Rozšíření je skládá do toku a data neopouštějí Medevio.']
+];
+$('whyus').innerHTML=whyus.map(([t,p])=>`<div><h3>${t}</h3><p>${p}</p></div>`).join('');
+
+const route=[
+ {h:1,i:'tag',t:'Klinika jednou nastaví rozšíření',w:'klinika, jen jednou',p:'Povolí typy požadavků, u kterých je posun dopředu bezpečný: <b>prohlídka znamének ano, kontrola po zákroku ne</b>. Založí tři štítky a vydá API klíč. Volitelně přidá do formuláře typu otázku „Chcete dřívější termín, když se uvolní?“. Pak už nic nedělá.',a:['POST /patientRequestTypes/search','GET /tags']},
+ {h:1,i:'x',t:'Pacient zruší termín',w:'pacient',p:'Zruší ho v Medevio, jak je zvyklý. Klinika o tom dostane upozornění od Medevio jako dosud.',a:['webhook PatientRequestReservationCanceled']},
+ {i:'search',t:'Rozšíření se o zrušení dozví',p:'Spustí ho <b>událost od Medevio</b>, pojistkou je kontrola každých 15 minut. Uvolněný termín po přesunu nabídne hned. Bere zrušení od zapnutí rozšíření, v nejbližších <b>60 dnech</b>, nejvýš 10 termínů za běh od nejbližšího. Každý ověří proti volným slotům, mezitím ho mohla obsadit recepce.',a:['POST /calendar/reservations/search','POST /calendar/available-slots/search']},
+ {i:'sort',t:'Najde a seřadí kandidáty',p:'Kandidát má <b>pozdější termín stejného povoleného typu požadavku u stejného lékaře</b> (do 6 měsíců), nebo jeho požadavek nese štítek zájmu. Nejdřív <b>fronta</b> se štítkem podle toho, kdo zájem projevil dřív. Potom ostatní od nejpozdějšího termínu: nejvíc získají a jejich přesun uvolní další termín. Přeskočí ty, kdo nabídky nechtějí, kdo poslední nabídku ignorovali, hotové požadavky a série.',a:['POST /calendar/reservations/search','POST /patientRequests/search']},
+ {i:'send',t:'Pošle nabídku první vlně',p:'Nabídka jde <b>pacientovi, ne termínu</b>, jedna zpráva na pacienta. Vlna má <b>pět</b> kandidátů, když termín začíná do dvou dnů, jinak <b>tři</b>, ať je zklamaných co nejméně. Mezi 20:00 a 8:00 zprávy čekají do rána. Opakovaný běh stejnou nabídku znovu nepošle.',a:['POST /patientRequests/{id}/messages','clientMessageId · max. 700 znaků']},
+ {h:1,i:'tap',t:'Pacient rozhodne',w:'pacient',p:'Osobní odkaz (platí 24 hodin) živě ukáže <b>všechny uvolněné termíny, které mu sedí</b>, a volby <b>Beru</b>, <b>Nechci</b>, <b>Neposílat další nabídky</b>. Kdo klikne pozdě nebo po vypršení, nic neztrácí: dostane štítek a je <b>ve frontě</b> na další termín.',a:['podepsaný odkaz s expirací','bez jména a bez zdravotních údajů']},
+ {i:'move',t:'Rozšíření termín přesune',p:'Starý termín se zruší a nový založí <b>v jedné transakci</b>, pacientovi přijde potvrzení od Medevio a rezervace dostane interní poznámku „přesunuto z termínu …; nabídnuto 5, pozdě 3“. Pacient se štítkem a bez termínu dostane termín ke svému požadavku. Když nikdo nepotvrdí do hodiny, další běh nabídne termín další vlně.',a:['POST …/reschedule-by-clinic · rejectOverlap','POST /patientRequests/{id}/reservations','PATCH /patientRequests/{id}']},
+ {i:'chain',t:'Řetěz',p:'Přesunem se uvolní <b>pozdější termín pacienta</b>. Najde ho nejbližší kontrola (přesun vyvolá v Medevio událost „změněn“, ne „zrušen“) a nabídne ho dalším kandidátům. Řetěz končí sám, protože každý další termín je pozdější.',a:['zrušená původní rezervace z přesunu']}
+];
+$('route').innerHTML=route.map(r=>`<div class="rs${r.h?' hum':''}"><span class="dot">${ic(r.i)}</span><div><h3>${r.t}${r.w?`<small>rozhoduje ${r.w}</small>`:''}</h3><div class="body"><p>${r.p}</p><div class="api">${r.a.map(x=>`<span class="chip ${/^(POST|GET|PATCH)/.test(x)?'c-med':'c-ext'}">${x}</span>`).join('')}</div></div></div></div>`).join('');
+
+const edges=[
+ ['Dva pacienti potvrdí ve stejnou chvíli','Přesun jde s kontrolou obsazenosti, takže API pustí jen prvního. Druhému odkaz ukáže jiné volné termíny, nebo ho zařadí do fronty.'],
+ ['Pacient potvrdí pozdě','Jeho termín se nemění, dostane štítek zájmu a je ve frontě na další uvolněný termín. Žádná pauza. Pozdní potvrzení počítáme, a když jich přibývá, vlnu zmenšíme.',`Tento termín už je obsazený. Jste v pořadí na další uvolněný termín a váš termín 20. 1. v 10:00 zatím platí.`],
+ ['Pacient klikne „Beru“ ve dvou záložkách','Po prvním přesunu odkaz už nic nepřesune a ukáže jen „Hotovo“. Totéž platí pro přeposlaný odkaz. Druhý přesun téže rezervace by navíc odmítlo i API.'],
+ ['Přesun projde, ale odpověď se ztratí','Další běh vidí pacienta už na novém termínu a znovu ho nepřesune. Doplní jen chybějící štítky a potvrzení.'],
+ ['Klinika rozšíření zastaví','Jeden vypínač zastaví nové nabídky i přesuny. Kdo klikne „Beru“, uvidí: Nabídky jsou teď pozastavené, váš termín zůstává.'],
+ ['Odkaz otevřený po 24 hodinách','Nabídka vypršela, ale tlačítko „Chci být v pořadí“ ho zařadí do fronty. Ani pomalý zájemce nepřijde zkrátka.'],
+ ['Dva uvolněné termíny v jeden den','Nabídka jde pacientovi, ne termínu. Odkaz ukáže oba časy a pacient si vybere. Kdo nabídku už má, nedostane další zprávu.'],
+ ['Kdo dostane nabídku první','Nejdřív pacienti, kteří o dřívější termín požádali, podle toho, kdy se přihlásili. Pak ti s nejpozdějším termínem: získají nejvíc času a uvolní termín, který jde nabídnout dál. Nemusí to být ti, kdo čekají nejdéle; přehled ukáže, kdo kolik dní získal.'],
+ ['Stejní lidé v každém článku řetězu','Pacient s nejpozdějším termínem je na špičce pokaždé. Má ale jednu otevřenou nabídku a nové termíny vidí v ní, druhou zprávu nedostane.'],
+ ['Pacient nereaguje','Jen on má pauzu 7 dní, aby ho nabídky nezahltily. Jakákoli reakce pauzu ruší.'],
+ ['Pacient nechce další nabídky','Klikne „Neposílat“ a rozšíření mu požadavek označí. Další nabídky už nedostane.'],
+ ['Termín domluvený po telefonu','Když termín naklikne sestra, Medevio požadavek hned označí jako vyřízený, i když návštěva je teprve před ním. Proto stav požadavku ve výběru kandidátů nehraje roli. Naše zpráva ale vyřízený požadavek znovu otevře, takže ho rozšíření hned po odeslání zase označí jako vyřízený. Zatímní řešení: ověříme, jestli si klinika krátkého otevření všimne, a případně ho změníme.'],
+ ['Pacient odpoví do zprávy','Nabídka končí větou „Na zprávu neodpovídejte, volbu udělejte v odkazu“, aby klinice nenaskakovaly nepřečtené zprávy.'],
+ ['Požadavek, který se posouvat nesmí','Kontrola, která má být až za tři měsíce, se nenabízí vůbec: její typ požadavku klinika nepovolí.'],
+ ['Série termínů','Požadavek s více budoucími termíny (třeba rehabilitace) se přeskočí, přesun jednoho by rozbil návaznost.'],
+ ['Termín zrušila klinika, lékař neordinuje','Webhook zrušení klinikou ignoruje. Jinak rozhodne kalendář: když klinika nepřítomného lékaře zablokuje, volný slot neexistuje.'],
+ ['První běh po zapnutí','Bere jen zrušení od zapnutí rozšíření, aby nerozeslal nabídky na dávno zrušené termíny.'],
+ ['Zrušení v noci nebo těsně před termínem','Zprávy mezi 20:00 a 8:00 čekají do rána a termín za méně než 3 hodiny se nenabízí. Občas tím jeden termín propadne, SMS ve dvě ráno je horší.'],
+ ['Požadavek čeká na platbu nebo jde o skupinový termín','Přesun to API nedovolí, proto se takový kandidát nenabízí.']
+];
+$('edges').innerHTML=edges.map(([t,p,q])=>`<div class="edge">${ic('alert')}<div><p><strong>${t}</strong></p><p class="then">${p}</p>${q?`<div class="quote">${q}</div>`:''}</div></div>`).join('');
+
+const dp=[
+ {i:'tag',t:'Nastavení typů požadavků',d:'Seznam povolených typů v konfiguraci na Vercelu. Přehled ho jen ukáže.',r:'Lékař typy zaškrtá přímo v přehledu, nastavení se uloží ke klinice.',w:'Demo je jedna klinika bez databáze.',c:'Malé úložiště nastavení na kliniku a formulář v přehledu.'},
+ {i:'user',t:'Zájem pacienta o dřívější termín',d:'Štítek zájmu dáme testovacím požadavkům přes API. Sám se přidá pozdnímu „Beru“.',r:'Pacient zaškrtne „Chci dřívější termín“ ve formuláři požadavku v Medevio a rozšíření mu dá štítek.',w:'Do pacientské aplikace Medevio vlastní UI přidat neumíme.',c:'Otázka ve formuláři typu požadavku, nebo nativní volba v Medevio.'},
+ {i:'clock',t:'Spouštění běhu',d:'Webhook „Zrušení termínu požadavku“, přesun hned spustí další článek řetězu. Pojistkou je kontrola každých 15 minut a tlačítko „Zkontrolovat teď“.',r:'Totéž, jen kontrola každou minutu.',w:'Bezplatný Vercel pouští plánovanou úlohu nejvýš jednou za 15 minut.',c:'Placený plán Vercelu, beze změny kódu.'},
+ {i:'key',t:'Napojení a přístup',d:'API klíč jedné kliniky na serveru. Přehled za tajným odkazem.',r:'Každá klinika vloží svůj klíč při instalaci. Přehled otevře tlačítko v menu kliniky v Medevio a lékaře ověří přihlášení přes Medevio.',w:'Recenzenti potřebují jen adresu.',c:'Manifest v Connect Console a schválení od Medevio.'},
+ {i:'db',t:'Historie a trace',d:'Skládá se z dat v Medevio při každém otevření přehledu.',r:'Malé úložiště vlastních operací rozšíření: ID, stav, čas, pokusy. Žádné zdravotní údaje. Medevio zůstává zdrojem pravdy o rezervacích, rozšíření o své automatizaci.',w:'Na jedné klinice je to pár volání a opakování po chybě pokryje kontrola nad daty Medevio.',c:'Úložiště operací pomůže s opakováním po chybě, souběhem a delší historií.'}
+];
+$('dp').innerHTML=dp.map(x=>`<div class="dpc"><h3><span class="ic i-ext">${ic(x.i)}</span>${x.t}</h3><div class="col demo"><h4>Demo teď</h4><p>${x.d}</p></div><div class="col prod"><h4>Produkce</h4><p>${x.r}</p></div><div class="foot"><span><strong>Proč:</strong> ${x.w}</span><span><strong>Cesta na produkci:</strong> ${x.c}</span></div></div>`).join('');
+
+const checks=[
+ 'API klíč a všechna volání Medevio jen na serveru, nikdy v prohlížeči ani v logu.',
+ 'Prohlížeč dostane jen pole, která UI zobrazuje.',
+ 'Kliniku a pacienta nikdy nebere z adresy. Přesun ověří, že pacient sedí s rezervací (API to vynucuje).',
+ 'V přehledu je vidět, pod jakou klinikou rozšíření běží.',
+ 'Pacientský odkaz je podepsaný, platí 24 hodin a po přesunu už nic nepřesune. Neukazuje jméno ani zdravotní údaje.',
+ 'Adresa pro webhook a kontrolu je chráněná tajemstvím.',
+ 'Data zůstávají v Medevio, rozšíření nemá vlastní databázi.',
+ 'Testovací klinika s vymyšlenými pacienty bez telefonu a e-mailu.'
+];
+$('checks').innerHTML=checks.map(c=>`<li>${ic('check')}<span>${c}</span></li>`).join('');
+const metrics=[
+ ['i-ext','chart','Obnovená kapacita v hodinách','Hlavní číslo. Řetěz se počítá jednou. Když poslední uvolněný termín zůstane prázdný, čas se jen posunul.'],
+ ['i-med','timer','Podíl a rychlost obsazení','Kolik uvolněných termínů se zaplnilo a za jak dlouho od zrušení.'],
+ ['i-hum','user','Zkrácení čekání','Kolik pacientů přišlo dřív a o kolik dní celkem.'],
+ ['i-neg','mail','Cena pro pacienty','Zpráv na jeden přesun, pozdní potvrzení a odhlášení. Když rostou, vlna je moc velká.']
+];
+$('metrics').innerHTML=metrics.map(([c,i,t,p])=>`<div class="metric"><span class="ic ${c}">${ic(i)}</span><div><p><strong>${t}</strong></p><p class="muted">${p}</p></div></div>`).join('');
+const road=[
+ {n:1,t:'První verze',s:'do odevzdání',p:['Spuštění webhookem, kontrolou a tlačítkem','Kandidáti podle povolených typů a štítku, fronta, vlny','Potvrzení odkazem, automatický přesun, řetěz','Přehled: čísla, řádek na uvolněný termín, hledání pacienta','Živé demo: tahle simulace nad testovací klinikou']},
+ {t:'Pilot nanečisto',s:'první týden u kliniky',p:['Rozšíření týden plánuje nabídky, ale nic neposílá ani nepřesouvá','Klinika uvidí, kolik termínů by šlo zachránit a pro kolik kandidátů','Simulace týdnů provozu: porovnání velikostí vln','Rozbor rušení: kdy a u jakých návštěv vzniká volná kapacita']},
+ {t:'Plná verze',s:'po základu',p:['Nastavení typů a vypínač přímo v přehledu','Zaškrtávátko zájmu ve formuláři požadavku','Vlny, které se přizpůsobí reakcím pacientů','Stránka pacienta jako osobní hlídač dřívějšího termínu','Nabídka i jiným typům stejné délky','Preference pacienta: jen dopoledne či odpoledne, dny, lékař']},
+ {t:'Uvnitř Medevio',s:'s Medevio',p:['Tlačítko v menu kliniky a přihlášení personálu přes Medevio; automatizace dál s klíčem kliniky','Instalace pro víc klinik přes Connect Console','Zájem o dřívější termín jako nativní volba v Medevio']}
+];
+$('road').innerHTML=road.map(r=>`<div class="card${r.n?' now':''}"><h3>${r.t}<small>${r.s}</small></h3><ul>${r.p.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+/* ---------- simulation ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DAYS={1:'pá 12. 12. 9:00',28:'čt 8. 1. 13:00',32:'po 12. 1. 10:00',40:'út 20. 1. 11:00',48:'st 28. 1. 14:30',54:'út 3. 2. 8:30',56:'čt 5. 2. 15:00',61:'út 10. 2. 9:30',68:'út 17. 2. 10:30'};
+const short=(d)=>DAYS[d].split(' ').slice(1,3).join(' ');
+const PEOPLE=[['A',1],['F',28],['D',32],['C',40],['E',48,true],['B',54],['H',56],['G',61],['I',68]];
+let S,busy=false,timers=[];
+const fmt=(m)=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+function init(){
+  timers.forEach(clearTimeout);timers=[];busy=false;
+  S={t:540,pts:{},slots:{},log:[],trace:[],order:[],seen:new Set(),open:new Set()};
+  for(const [id,d,tag] of PEOPLE){S.pts[id]={id,day:d,tag:!!tag,since:tag?-8:null,st:'none',offers:[]};S.slots[d]={day:d,occ:id,freed:false,pending:false,wave:0,offered:[],late:0}}
+  $('sim-log').innerHTML='';render();
+  hint('Začni tlačítkem „Pacient A zruší termín“. Pacient E má štítek zájmu, je ve frontě.');
+}
+const hint=(t)=>{$('sim-hint').textContent=t};
+const tick=(m)=>{S.t+=m};
+function log(kind,text,api){S.log.push({t:S.t,kind,text,api});const li=document.createElement('li');li.className='l-'+kind;li.innerHTML=`<span class="lt">${fmt(S.t)}</span><span class="lx">${api?`<code>${esc(api)}</code>`:''}${esc(text)}</span>`;const ol=$('sim-log');ol.appendChild(li);ol.scrollTop=ol.scrollHeight}
+function tr(day,kind,what,who){S.trace.push({t:S.t,day,kind,what,who})}
+function seq(steps,done){busy=true;render();let i=0;const next=()=>{if(i>=steps.length){busy=false;render();done&&done();return}steps[i++]();render();timers.push(setTimeout(next,reduce?0:380))};next()}
+const pName=(id)=>'Pacient '+id;
+function candidates(slot){
+  return Object.values(S.pts).filter(p=>p.day>slot.day&&!['optout','paused'].includes(p.st)&&!slot.offered.includes(p.id)&&p.id!=='A')
+   .sort((a,b)=>(b.tag-a.tag)||(a.tag&&b.tag?a.since-b.since:0)||(b.day-a.day));
+}
+function sendWave(slot){
+  const size=slot.day<=2?5:3;const pick=candidates(slot).slice(0,size);slot.wave++;
+  const steps=[];
+  steps.push(()=>log('api',`ověření: termín ${short(slot.day)} je pořád volný`,'POST available-slots/search'));
+  steps.push(()=>log('ext',pick.length?`kandidáti: ${pick.map(p=>p.id+(p.tag?' (fronta)':'')).join(', ')} · vlna ${size}, protože termín je ${slot.day<=2?'do dvou dnů':'za víc než dva dny'}`:'žádný další vhodný kandidát','POST patientRequests/search'));
+  for(const p of pick){steps.push(()=>{
+    slot.offered.push(p.id);const open=p.st==='offered';p.offers.push(slot.day);
+    if(!S.order.includes(p.id))S.order.push(p.id);
+    if(open){log('ext',`${pName(p.id)} už má otevřenou nabídku, nový termín uvidí v odkazu`)}
+    else{p.st='offered';p.sms=slot.day;log('api',`nabídka pro ${pName(p.id)} odešla (SMS)`,'POST messages');}
+    tr(slot.day,'ext','nabídka',pName(p.id)+(p.tag?' · fronta':''));
+  })}
+  return steps;
+}
+function onCancel(){
+  const s=S.slots[1];s.occ=null;s.freed=true;S.pts.A.st='cancelled';tick(2);s.freedAt=S.t;s.origin='zrušil Pacient A';
+  tr(1,'neg','zrušil',pName('A'));
+  seq([()=>log('neg','Pacient A zrušil termín v aplikaci Medevio'),()=>{tick(1);log('api','Medevio pošle událost „termín zrušen“','webhook')},...sendWave(s)],()=>hint('Klikej za pacienty v telefonech. Kdo dá „Beru“ první, termín má. Zkus potom „Beru“ i u dalšího.'));
+}
+function onAccept(pid,day){
+  const p=S.pts[pid],s=S.slots[day];tick(3);
+  if(s.occ===null){
+    const old=p.day;s.occ=pid;p.day=day;p.st='moved';p.tag=false;
+    const o=S.slots[old];o.occ=null;o.freed=true;o.pending=true;o.freedAt=S.t;o.origin=`uvolněno přesunem · ${pName(pid)}`;s.filledAt=S.t;
+    seq([
+      ()=>log('api',`přesun ${pName(pid)} z ${short(old)} na ${short(day)} prošel`,'POST reschedule-by-clinic · rejectOverlap'),
+      ()=>{log('ext',`poznámka u rezervace: přesunuto z ${short(old)}; nabídnuto ${s.offered.length}`);tr(day,'med','přesunut',`${pName(pid)} z ${short(old)}`)},
+      ()=>log('api','Medevio pošle pacientovi potvrzení o přesunu','shouldSendNotification'),
+      ()=>log('ext',`termín ${short(old)} se uvolnil; přesun vyvolá „termín změněn“, najde ho až kontrola`)
+    ],()=>hint(`Ostatním odkaz ukáže termín jako obsazený, mohou se zařadit do fronty. Termín ${short(old)} se uvolnil: klikni „Proběhne kontrola“ a řetěz pokračuje.`));
+  }else onQueue(pid,day);
+}
+function onQueue(pid,day){
+  const p=S.pts[pid],s=S.slots[day];s.late++;p.tag=true;p.since=S.t;p.st='late';tick(1);
+  seq([
+    ()=>log('neg',`${pName(pid)} chtěl termín ${short(day)}, ten už má ${pName(s.occ)}`),
+    ()=>{log('ext',`${pName(pid)} dostal štítek zájmu a zprávu „jste v pořadí“, jeho termín ${short(p.day)} platí`,'PATCH addTagIds');tr(day,'hum','pozdě → fronta',pName(pid))}
+  ],()=>hint(`${pName(pid)} je první ve frontě. Další uvolněný termín dostane nabídku jako první.`));
+}
+function onDecline(pid){const p=S.pts[pid];p.st='declined';tick(2);seq([()=>{log('ext',`${pName(pid)} nechce, dostal potvrzení a může dostat jiný čas`,'POST messages');tr(p.offers.at(-1),'hum','odmítl',pName(pid))}])}
+function onOptout(pid){const p=S.pts[pid];p.st='optout';tick(2);seq([()=>{log('ext',`${pName(pid)} už nechce nabídky`,'PATCH addTagIds');tr(p.offers.at(-1),'mute','nechce nabídky',pName(pid))}])}
+function onSweep(){
+  tick(4);const pend=Object.values(S.slots).filter(s=>s.pending).sort((a,b)=>a.day-b.day);
+  const steps=[()=>log('ext',`kontrola: ${pend.length} uvolněný termín čeká`,'POST reservations/search · canceled')];
+  for(const s of pend){s.pending=false;steps.push(()=>tr(s.day,'ext','uvolněno přesunem','řetěz'));steps.push(...sendWave(s))}
+  seq(steps,()=>hint('Další vlna odešla. Pacient ve frontě je první. Klikej dál, nebo zkus „Uplyne hodina“.'));
+}
+function onHour(){
+  tick(60);const open=Object.values(S.slots).filter(s=>s.freed&&s.occ===null&&!s.pending&&s.wave>0);
+  const steps=[];
+  for(const p of Object.values(S.pts))if(p.st==='offered'&&p.offers.some(d=>S.slots[d].occ===null)){steps.push(()=>{p.st='paused';log('mute',`${pName(p.id)} nereagoval, pauza 7 dní`);tr(p.offers.at(-1),'mute','bez reakce · pauza',pName(p.id))})}
+  for(const s of open)steps.push(...sendWave(s));
+  seq(steps.length?steps:[()=>log('ext','nic nečeká na další vlnu')],()=>hint('Hodina uběhla: kdo nereagoval, má pauzu, a termín šel další vlně.'));
+}
+function renderOverview(){
+  const freed=Object.values(S.slots).filter(s=>s.freedAt!=null).sort((a,b)=>a.freedAt-b.freedAt);
+  const filled=freed.filter(s=>s.filledAt!=null);
+  const avg=filled.length?Math.round(filled.reduce((a,s)=>a+s.filledAt-s.freedAt,0)/filled.length):null;
+  const late=freed.reduce((a,s)=>a+s.late,0);
+  $('ov-stats').innerHTML=[['Uvolněno',freed.length],['Znovu obsazeno',filled.length],['Průměrně do obsazení',avg==null?'–':avg+' min'],['Pozdních potvrzení',late]]
+    .map(([l,n])=>`<div class="ov-stat"><strong>${esc(n)}</strong><span>${l}</span></div>`).join('');
+  const q=$('ov-q').value.trim().toUpperCase().replace(/^PACIENT\s*/,'');
+  const who=(e)=>q&&e.who.toUpperCase().includes('PACIENT '+q);
+  const rows=freed.map(s=>({s,ev:S.trace.filter(e=>e.day===s.day&&e.t>=s.freedAt)})).filter(r=>!q||r.ev.some(who));
+  $('ov-list').innerHTML=rows.length?rows.map(({s,ev})=>{
+    const hit=q&&ev.some(who);const open=hit||S.open.has(s.day);
+    const res=s.filledAt!=null?`<span class="ev e-med">obsazeno · ${esc(pName(s.occ))} · za ${s.filledAt-s.freedAt} min</span>`:s.pending?'<span class="ev e-ext">čeká na kontrolu</span>':`<span class="ev e-ext">nabídka · vlna ${s.wave}</span>`;
+    return `<details class="ov-row${hit?' hit':''}" data-d="${s.day}"${open?' open':''}><summary><span class="ov-d">${esc(DAYS[s.day])}</span><span class="ov-o">${esc(s.origin)}</span><span class="ov-n">nabídnuto ${s.offered.length}</span>${res}${s.late?`<span class="ev e-hum">pozdě ${s.late}</span>`:''}</summary>
+      <ol class="ov-ev">${ev.map(e=>`<li class="${who(e)?'hit':''}"><span class="t">${fmt(e.t)}</span><span class="ev e-${e.kind}">${esc(e.what)}</span><span>${esc(e.who)}</span></li>`).join('')}</ol></details>`}).join('')
+    :`<p class="empty">${q?'U tohoto pacienta zatím nic není.':'Přehled se plní, jak simulace běží.'}</p>`;
+}
+function render(){
+  const slots=Object.values(S.slots).sort((a,b)=>a.day-b.day);
+  $('sim-cal').innerHTML=slots.map(s=>{
+    let st,cls;
+    if(s.occ){const moved=S.pts[s.occ].st==='moved'&&S.pts[s.occ].day===s.day;st=moved?`${pName(s.occ)} · přesunut sem`:pName(s.occ);cls=moved?'c-moved':''}
+    else if(s.pending){st='uvolněno · čeká na kontrolu';cls='c-free'}
+    else if(s.freed){st=`uvolněno · nabídka, vlna ${s.wave}`;cls='c-free'}
+    return `<li class="${cls}"><span class="cd">${esc(DAYS[s.day])}</span><span class="cs">${esc(st)}</span>${s.late?`<span class="ev e-hum">pozdě ${s.late}</span>`:''}</li>`}).join('');
+  const label={offered:'nabídka otevřená',declined:'odmítl',optout:'nechce nabídky',moved:'přesunut',late:'pozdě · ve frontě',paused:'pauza 7 dní'};
+  $('sim-phones').innerHTML=S.order.length?S.order.map(id=>{const p=S.pts[id];const act=['offered','late'].includes(p.st);
+    const all=[...new Set(p.offers)].sort((a,b)=>a-b);const offers=all.filter(d=>S.slots[d].occ===null);const taken=p.st==='offered'?all.filter(d=>S.slots[d].occ!==null):[];const dis=busy?'disabled':'';
+    const fresh=!S.seen.has(id);S.seen.add(id);
+    return `<div class="phone p-${p.st}${fresh?' new':''}"><div class="ph-top"><strong>${pName(id)}</strong><span>termín ${esc(short(p.day))}</span>${p.tag?'<span class="ev e-ext">štítek zájmu</span>':''}</div>
+    <p class="sms">Uvolnil se dřívější termín, nejbližší ${esc(DAYS[p.sms])}. Vyberte si v odkazu. Termín dostane ten, kdo potvrdí první. Když nabídku nevezmete, váš termín zůstává.</p>
+    ${taken.length?`<p class="taken">${taken.map(d=>`<s>${esc(short(d))}</s> obsazeno`).join(' · ')}</p>`:''}
+    ${act&&(offers.length||p.st==='offered')?`<div class="ph-act">${offers.map(d=>`<button type="button" class="btn sm primary" data-a="accept" data-p="${id}" data-d="${d}" ${dis}>Beru ${esc(short(d))}</button>`).join('')}${p.st==='offered'&&!offers.length?`<button type="button" class="btn sm primary" data-a="queue" data-p="${id}" data-d="${taken.at(-1)}" ${dis}>Chci být v pořadí</button>`:''}${p.st==='offered'?`<button type="button" class="btn sm" data-a="decline" data-p="${id}" ${dis}>Nechci</button><button type="button" class="btn sm ghost" data-a="optout" data-p="${id}" ${dis}>Neposílat</button>`:''}</div>`:''}
+    <p class="ph-st">${esc(label[p.st]||'')}</p></div>`}).join(''):'<p class="empty">Zatím žádná nabídka. Zruš termín vlevo nahoře.</p>';
+  renderOverview();
+  $('sim-time').textContent=fmt(S.t);
+  $('sim-cancel').disabled=busy||S.pts.A.st==='cancelled';
+  $('sim-sweep').disabled=busy||!Object.values(S.slots).some(s=>s.pending);
+  $('sim-hour').disabled=busy||!Object.values(S.pts).some(p=>p.st==='offered'&&p.offers.some(d=>S.slots[d].occ===null));
+}
+$('sim-cancel').addEventListener('click',()=>!busy&&onCancel());
+$('sim-sweep').addEventListener('click',()=>!busy&&onSweep());
+$('sim-hour').addEventListener('click',()=>!busy&&onHour());
+$('sim-reset').addEventListener('click',()=>{$('ov-q').value='';init()});
+$('ov-q').addEventListener('input',renderOverview);
+$('ov-list').addEventListener('toggle',e=>{const d=+e.target.dataset.d;if(e.target.open)S.open.add(d);else S.open.delete(d)},true);
+$('sim-phones').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||busy)return;const {a,p,d}=b.dataset;if(a==='accept')onAccept(p,+d);if(a==='decline')onDecline(p);if(a==='queue')onQueue(p,+d);if(a==='optout')onOptout(p)});
+init();
+
+/* hero animation: play when visible, replay on click */
+document.documentElement.classList.add('js');
+const hero=$('hero');
+const play=()=>{hero.classList.add('reset');hero.classList.remove('on');void hero.offsetWidth;hero.classList.remove('reset');requestAnimationFrame(()=>requestAnimationFrame(()=>hero.classList.add('on')))};
+const heroObs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){play();heroObs.disconnect()}}},{threshold:.35});
+heroObs.observe(hero);
+hero.querySelector('.replay').addEventListener('click',play);
+
+/* section links: mark the one in view */
+const links=[...document.querySelectorAll('nav.sec a')];
+const secObs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){for(const a of links)a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)}}},{rootMargin:'-40% 0px -55% 0px'});
+for(const a of links){const s=document.querySelector(a.getAttribute('href'));if(s)secObs.observe(s)}
+}
+</script>
+</body>
+</html>
