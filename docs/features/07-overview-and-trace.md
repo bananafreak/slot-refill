@@ -47,6 +47,13 @@ patient search cover it.
   check: it sends real offers.
 - Checked live against the test clinic (read only): cycle 3's slot shows Eva's cancellation, five
   offers, Petr's move after 2 h 56 min, Jana's late accept; Petr's old slot waits for an offer.
+- Review fixes (2026-12-13): a time freed by a move twice now links each freeing to the move that
+  made it (the one closest in time), so a chain counts once (was 90 minutes for 60, in progress
+  doubled); an answer goes under the freeing whose offer it answers, not the first row at that
+  time; "patients moved earlier" counts patients, not moves.
+- Left for the second pass (review): the row does not say where a move freed slot's mover went,
+  an open row shows no wave, and the standards nits (shared time helpers, the period computed in
+  the page, glossary words for trace, booking, history).
 - Known gaps, accepted for the first pass:
   - A patient's cancellation that no candidate fit leaves no trace, so it gets no row and is not
     in the share refilled (ADR-003: the data cannot tell it from the clinic's).

@@ -1,3 +1,5 @@
+import type { Message } from "../planner/snapshot.ts";
+
 // The trace's shapes: a freed slot's row and its steps, shared by the builder, the answers placed
 // under the rows, and the numbers.
 
@@ -26,6 +28,8 @@ export type SlotResult =
   | {
       kind: "moved";
       patient: string | null;
+      /** Counts patients moved earlier; never shown. */
+      patientId: string;
       from: string;
       at: string;
       afterMinutes: number;
@@ -62,6 +66,8 @@ export const ms = (iso: string) => Date.parse(iso);
 /** A row while it is built: steps carry their place in time. */
 export type Draft = Omit<SlotRow, "steps"> & {
   steps: { step: TraceStep; order: number }[];
+  /** Our offer of this freeing: its time, sent before the same time was freed again. */
+  isOffer: (m: Message) => boolean;
 };
 
 /** A step at its own time. */

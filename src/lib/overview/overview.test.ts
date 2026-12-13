@@ -317,3 +317,120 @@ describe("a slot the front desk refilled", () => {
     expect(numbers).toMatchObject({ refilled: 1, recoveredMinutes: 0 });
   });
 });
+
+describe("a time our moves freed twice", () => {
+  /**
+   * Eva cancelled A; Petr moved T → A, Karel K → T. Lea cancelled B; Karel moved on T → B. The
+   * front desk booked Karel's old K and, later, T again.
+   */
+  function freedTwice() {
+    const A = at("2026-12-16T10:00");
+    const B = at("2026-12-18T10:00");
+    const T = at("2027-01-10T10:00");
+    const K = at("2027-02-10T10:00");
+    const eva = canceller("Eva", A, at("2026-12-10T08:00"));
+    const petr = mover("Petr", {
+      from: T,
+      to: A,
+      movedAt: at("2026-12-10T09:00"),
+      messages: [offerAt(A, at("2026-12-10T08:30"))],
+    });
+    const intoT = mover("Karel", {
+      from: K,
+      to: T,
+      movedAt: at("2026-12-10T11:00"),
+      messages: [offerAt(T, at("2026-12-10T10:00"))],
+    });
+    const lea = canceller("Lea", B, at("2026-12-12T08:00"));
+    const onToB = mover("Karel", {
+      from: T,
+      to: B,
+      movedAt: at("2026-12-12T09:00"),
+      messages: [offerAt(B, at("2026-12-12T08:30"))],
+    });
+    const atT = intoT.request.reservations.find((r) => !r.canceledAt);
+    const note = `${atT?.note}\n${onToB.booking.note}`;
+    const karel = {
+      ...intoT.request,
+      messages: [...intoT.request.messages, ...onToB.request.messages],
+      reservations: [
+        ...intoT.request.reservations.map((r) =>
+          r.canceledAt ? r : { ...r, canceledAt: at("2026-12-12T09:00") },
+        ),
+        {
+          ...(onToB.request
+            .reservations[1] as (typeof onToB.request.reservations)[number]),
+          requestId: intoT.request.id,
+          note,
+        },
+      ],
+    };
+    return history({
+      cancelled: [
+        eva.cancelled,
+        petr.cancelled,
+        intoT.cancelled,
+        lea.cancelled,
+        { ...onToB.cancelled, requestId: karel.id, id: "karel-at-T" },
+      ],
+      requests: [eva.request, petr.request, karel, lea.request],
+      bookings: [
+        petr.booking,
+        intoT.booking,
+        { ...onToB.booking, requestId: karel.id, note },
+        booked(K, at("2026-12-11T09:00"), "Rita"),
+        booked(T, at("2026-12-13T09:00"), "Ivo"),
+      ],
+    });
+  }
+
+  it("follows each freeing in its own chain: two chains, each recovered once", () => {
+    // Eva's A ← Petr's T ← Karel's K, refilled by Rita; Lea's B ← Karel's T, refilled by Ivo.
+    expect(buildOverview(freedTwice()).numbers).toMatchObject({
+      recoveredMinutes: 60,
+      chainsInProgress: 0,
+    });
+  });
+
+  it("counts patients moved earlier, not moves", () => {
+    // Three moves: Petr once, Karel twice.
+    expect(buildOverview(freedTwice()).numbers.moved).toBe(2);
+  });
+});
+
+describe("a time refilled and freed again", () => {
+  it("puts an answer under the freeing whose offer it answers", () => {
+    const S = at("2026-12-17T10:00");
+    const eva = canceller("Eva", S, at("2026-12-10T08:00"));
+    const ivo = canceller("Ivo", S, at("2026-12-12T08:00"));
+    const jana = request("Jana", {
+      appointments: [at("2027-01-18T10:00")],
+      messages: [
+        offerAt(S, at("2026-12-10T08:30")),
+        offerAt(S, at("2026-12-12T08:30")),
+        declineAt(at("2026-12-12T08:40")),
+      ],
+    });
+    const { slots } = buildOverview(
+      history({
+        cancelled: [eva.cancelled, ivo.cancelled],
+        requests: [eva.request, ivo.request, jana],
+        bookings: [booked(S, at("2026-12-11T09:00"), "Ivo")],
+      }),
+    );
+    expect(
+      slots.map((row) => row.steps.map((s) => [s.kind, s.patient])),
+    ).toEqual([
+      [
+        ["cancelled", "Ivo"],
+        ["offered", "Jana"],
+        ["declined", "Jana"],
+      ],
+      [
+        ["cancelled", "Eva"],
+        ["offered", "Jana"],
+        ["refilled", "Ivo"],
+      ],
+    ]);
+  });
+});

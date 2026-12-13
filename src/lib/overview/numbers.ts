@@ -38,7 +38,9 @@ export function countNumbers(
     (s) => s.result.kind === "moved" || s.result.kind === "refilled",
   );
   const moves = slots.flatMap((s) =>
-    s.result.kind === "moved" ? [{ to: s.start, from: s.result.from }] : [],
+    s.result.kind === "moved"
+      ? [{ to: s.start, from: s.result.from, patientId: s.result.patientId }]
+      : [],
   );
   const waits = refilled.flatMap((s) =>
     s.result.kind === "moved" || s.result.kind === "refilled"
@@ -63,7 +65,7 @@ export function countNumbers(
     averageRefillMinutes: waits.length
       ? Math.round(waits.reduce((a, b) => a + b, 0) / waits.length)
       : null,
-    moved: moves.length,
+    moved: new Set(moves.map((m) => m.patientId)).size,
     daysGained: oneDecimal(
       moves.reduce((sum, m) => sum + (ms(m.from) - ms(m.to)) / DAY, 0),
     ),
@@ -81,15 +83,20 @@ export function countNumbers(
  * moved. A slot the front desk refilled without a move is no chain of ours.
  */
 function chainsOf(slots: SlotRow[], now: Date) {
-  const linkFreedFrom = ({ result, calendarId }: SlotRow) =>
-    result.kind === "moved"
-      ? slots.find(
-          (s) =>
-            s.freedBy.kind === "move" &&
-            s.calendarId === calendarId &&
-            ms(s.start) === ms(result.from),
-        )
-      : undefined;
+  // The link a move freed: its old time, freed at the move itself. The same time may be freed by
+  // a move more than once; the freeing closest to this move is the one it made.
+  const linkFreedFrom = ({ result, calendarId }: SlotRow) => {
+    if (result.kind !== "moved") return undefined;
+    const distance = (s: SlotRow) => Math.abs(ms(s.freedAt) - ms(result.at));
+    return slots
+      .filter(
+        (s) =>
+          s.freedBy.kind === "move" &&
+          s.calendarId === calendarId &&
+          ms(s.start) === ms(result.from),
+      )
+      .sort((a, b) => distance(a) - distance(b))[0];
+  };
   const linked = new Set(
     slots.map(linkFreedFrom).filter((s): s is SlotRow => !!s),
   );

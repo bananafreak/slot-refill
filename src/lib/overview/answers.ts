@@ -1,5 +1,4 @@
 import { isDeclineMessage, isJoinQueueMessage } from "../planner/marks.ts";
-import { isOfferOf } from "../planner/offer-message.ts";
 import type { PatientRequest } from "../planner/snapshot.ts";
 import type { History } from "./history.ts";
 import { type Draft, ms, stepAt } from "./trace.ts";
@@ -17,7 +16,7 @@ export function placeAnswers(drafts: Draft[], history: History): Set<string> {
     drafts
       .flatMap((d) =>
         request.messages
-          .filter((m) => isOfferOf(m, d.start) && ms(m.createdAt) <= before)
+          .filter((m) => d.isOffer(m) && ms(m.createdAt) <= before)
           .map((m) => ({ draft: d, at: ms(m.createdAt) })),
       )
       .sort((a, b) => b.at - a.at)[0];

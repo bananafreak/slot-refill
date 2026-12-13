@@ -45,7 +45,7 @@ export function buildOverview(history: History): Overview {
   );
   const optedOut = placeAnswers(drafts, history);
   const slots = drafts
-    .map(({ steps, ...row }): SlotRow => {
+    .map(({ steps, isOffer: _, ...row }): SlotRow => {
       const ordered = steps
         .sort((a, b) => a.order - b.order)
         .map(({ step }) => step);
@@ -187,6 +187,7 @@ function draft(
     result,
     late: late.size,
     steps,
+    isOffer,
   };
 }
 
@@ -212,12 +213,12 @@ function resultOf(
   const afterMinutes = Math.round(
     (ms(booking.createdAt) - ms(freed.canceledAt)) / MINUTE,
   );
-  const from = ourMoveFrom(booking, byId);
-  return from
+  const move = ourMove(booking, byId);
+  return move
     ? {
         kind: "moved",
         patient: booking.patientName,
-        from,
+        ...move,
         at: booking.createdAt,
         afterMinutes,
       }
@@ -229,18 +230,20 @@ function resultOf(
       };
 }
 
-/** The old start of the request's appointment our move brought here, if this booking is ours. */
-function ourMoveFrom(
+/** Whose appointment our move brought here and from when, if this booking is ours. */
+function ourMove(
   booking: Booking,
   byId: Map<string, PatientRequest>,
-): string | null {
+): { from: string; patientId: string } | null {
   const request = booking.requestId ? byId.get(booking.requestId) : undefined;
+  if (!request) return null;
   // A patient moved twice carries both marks; the newest one says where this move came from.
-  const left = (request?.reservations ?? []).filter((r) => r.canceledAt);
-  return newestMoveFrom(
+  const left = request.reservations.filter((r) => r.canceledAt);
+  const from = newestMoveFrom(
     booking.note,
     left.map((r) => r.start),
   );
+  return from ? { from, patientId: request.patientId } : null;
 }
 
 /** The earliest message that matches. */
