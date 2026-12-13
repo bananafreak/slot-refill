@@ -7,6 +7,9 @@ A repeatable seed script: invented patients without contacts (one with Pavel's e
 requests of an eligible type with appointments spread over the next weeks, one tagged request
 without an appointment, one request of a non-eligible type (a follow-up).
 
+All in the one shared calendar: the API can only search calendars, not create them, so the
+calendar filter is shown by unit tests (04), not by the seed.
+
 ## Done when
 - [ ] A patient cancellation (`.../cancel`, Pavel's go per run) leaves a freed slot.
 - [ ] At least three candidates fit it; one tagged; the follow-up is not a candidate.

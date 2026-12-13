@@ -15,7 +15,7 @@ they could have.
 ## Solution
 
 An extension that runs on its own after a one-time setup. When a patient cancels, it finds
-patients with a later appointment of the same eligible request type with the same doctor, plus
+patients with a later appointment of the same eligible request type in the same calendar, plus
 patients who asked for an earlier appointment, and sends them an offer. Each offer links to a
 page where the patient sees every freed slot that fits them right now and picks one. The first
 patient to accept is moved in one step; their later slot is freed in turn, so the chain
@@ -48,7 +48,7 @@ Finding freed slots
 
 Choosing candidates
 
-16. As a patient with a later appointment of the same eligible type with the same doctor, I want to be offered an earlier slot, so that I can be seen sooner.
+16. As a patient with a later appointment of the same eligible type in the same calendar, I want to be offered an earlier slot, so that I can be seen sooner.
 17. As a patient who asked for an earlier appointment, I want to be offered first, so that showing interest is rewarded.
 18. As a patient in the queue, I want my place to depend on when I showed interest, so that the order is fair.
 19. As a clinic, I want untagged candidates ranked by their latest appointment first, so that each move gains the most time and frees a later slot for the chain; I accept that this favours the furthest appointment, not the longest wait.
@@ -134,7 +134,7 @@ appointment), 59 (eligible types listed).
 - **Second pure module: the overview builder.** It takes the same snapshot and returns the numbers, one row per freed slot with its steps, and a patient filter. It holds no state of its own.
 - **Medevio adapter.** A thin client builds the snapshot from the API and executes the planner's steps in the order given. It contains no decisions. API facts come from the downloaded OpenAPI spec, never from memory.
 - **No database** (ADR-004). History is derived from Medevio: cancelled reservations, the extension's messages, tags and reservation notes. A decline leaves a trace as the confirmation message sent to the patient.
-- **Candidates by eligible request type**, with the interest tag as a second way in (ADR-002). Appointments up to 6 months ahead with the same doctor, meaning the same primary calendar as the freed slot. Candidate search returns each request's reservations, so a series is seen without extra calls; requests awaiting payment are left out by Medevio, and sister-clinic requests are marked.
+- **Candidates by eligible request type**, with the interest tag as a second way in (ADR-002). Appointments up to 6 months ahead in the freed slot's primary calendar, where free slots are searched too; Medevio knows a doctor only through a calendar, which may be shared. A tagged request without an appointment fits any calendar its type allows. Candidate search returns each request's reservations, so a series is seen without extra calls; requests awaiting payment are left out by Medevio, and sister-clinic requests are marked.
 - **Time of interest.** Medevio does not record when a tag was added. A tagged candidate's place in the queue is the time of our "jste v pořadí" message; for a tag the clinic set by hand, the request's creation time.
 - **Ranking.** Tagged candidates first, by when they showed interest; then untagged candidates, latest appointment first. The goal is the most time gained per move and a later slot freed for the chain. It favours the furthest appointment, not the longest wait; the overview's days gained per patient show who benefits.
 - **Run per freed slot with a sweep** (ADR-003). Two clinic webhooks are the only way a new freed slot enters: "Zrušení termínu požadavku" (`PatientRequestReservationCanceled`, kept for `reservationCancelledByPatient`) and "Změna termínu požadavku" (`PatientRequestReservationChanged`, kept for `reservationChangedByPatient`: the patient's old time is freed). Changes by the clinic, including our own moves, come as `…ByDoctor` and are ignored. A successful move starts the run for the slot it freed right away. A Vercel Schedule every 15 minutes (the Hobby limit, up to 15 minutes of jitter) and the "Zkontrolovat teď" button keep going only with slots already offered and slots freed by our moves (the moved reservation carries our note): the reservation data cannot tell a patient's cancellation from the clinic's (both are `MANUAL`), so the sweep never starts an unknown one. The cost: a lost webhook delivery loses that slot. At most 10 freed slots per run, nearest first. Webhook delivery is at least once, which idempotency covers.
@@ -158,7 +158,7 @@ appointment), 59 (eligible types listed).
 - A good test feeds a snapshot and a trigger to a pure module and checks what comes out: the planner's steps or the overview's rows. Tests do not reach into helpers, do not mock the module's own parts, and do not touch the network.
 - **Planner tests** cover: freed slot detection (window, switch-on date, lead time, still free); eligibility; candidate selection and every skip; queue order by time of interest; ranking of untagged candidates; one offer per patient across several freed slots; wave size by urgency; next-wave timing; quiet hours across midnight and DST changes; pause start and end; the stop switch for offers and for accepts; the "Dřívější termín: nabídka odeslána" tag; a done request offered and marked done again, an open one left open; accept that moves; accept on a taken slot that queues; accept from a link whose reservation has already moved (second tab, forwarded link); accept from a tagged request without an appointment; decline; opt-out; the chain, where a move's freed slot is offered right after the move; a snapshot after a move whose tags and confirmation are missing; and running the same trigger twice, or a cancellation event and a sweep on the same snapshot, producing nothing new.
 - **Overview builder tests** cover: recovered capacity for a chain that ends refilled, one still in progress and one whose last slot passed empty; share refilled and time to refill; patients moved and days gained; messages per move, late accepts and opt-outs; one row per freed slot including slots freed by moves; the steps under a row; and the patient filter.
-- Snapshots are built with small helpers that describe a clinic in domain words (a doctor, a request type, a patient with an appointment on a date, a tag, a message at a time), so each test reads as a scenario.
+- Snapshots are built with small helpers that describe a clinic in domain words (a calendar, a request type, a patient with an appointment on a date, a tag, a message at a time), so each test reads as a scenario.
 - The Medevio adapter, routes and pages are not unit tested. They are verified end to end against the test clinic through the live demo, with invented patients only.
 - There are no tests in the codebase yet; the planner tests set the pattern. Vitest, run by the pre-commit hook and CI.
 

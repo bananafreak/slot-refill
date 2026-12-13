@@ -3,15 +3,17 @@
 Date: 2026-12-11 · Status: accepted
 
 ## Decision
-A candidate is a request with a later active appointment of an eligible request type with the
-same doctor, or a request carrying the interest tag. The clinic chooses eligible types once; the
+A candidate is a request with a later active appointment of the freed slot's eligible request
+type in the same calendar, or a request carrying the interest tag and no appointment in another
+calendar. The clinic chooses eligible types once; the
 tag is set by the clinic or automatically on a late acceptance. Tagged candidates form a queue by
 time of interest (our "jste v pořadí" message, else the request's creation, since Medevio keeps
 no time for a tag) and go first; the rest follow, latest appointment first.
 
-"The same doctor" is the same primary calendar (`calendarId`) as the freed slot (2026-12-13).
-Medevio has no doctor on a request or an appointment, only the calendar, and a calendar may be
-shared with no owner (`userId` null), as in the test clinic.
+"The same calendar" is the freed slot's primary calendar (`calendarId`); additional calendars
+play no part, and free slots are searched in that calendar only. A tagged request with an
+appointment in another calendar is not a candidate; one without an appointment fits any calendar
+its request type allows (2026-12-13).
 
 ## Why
 - The clinic does nothing per patient: no tagging, no confirming. Only the patient decides.
@@ -19,10 +21,15 @@ shared with no owner (`userId` null), as in the test clinic.
 - The tag is the only sign of interest from a patient who has no appointment yet.
 - A late acceptance earns a place in the queue instead of a penalty.
 - Latest-first among the rest gives the biggest gain and frees a later slot for the chain.
+- Medevio has no doctor on a request or an appointment, only the calendar, and a calendar may be
+  shared with no owner (`userId` null), as in the test clinic. Matching by calendar is the same
+  as matching by doctor where each doctor has a calendar, and sensible for a nurse or a room.
 
 ## Rejected
 - **The calendar's owner (`userId`) as the doctor:** a shared calendar has none, so every
-  candidate in it would drop out or match by accident.
+  candidate in it would drop out or match by accident; and one doctor's two calendars (surgery,
+  ultrasound) would trade patients.
+- **The tag overrides the calendar:** a move would hand a tagged patient to another doctor.
 - **Tag only, set by a nurse:** ongoing work for the clinic on every patient.
 - **Every patient with a later appointment, any type:** would move follow-ups that must not come
   earlier; the patient often cannot judge that.
