@@ -1,6 +1,7 @@
 # 06 · Patient page and the move
 
-Status: first pass built (2026-12-13); the live move waits for Pavel's go
+Status: first pass done (2026-12-13); the expired link's queue button and booking a request
+without an appointment are the second pass
 
 ## What to build
 The page behind the offer link: live list of slots that fit, Beru / Nechci / Neposílat, the
@@ -22,9 +23,9 @@ Second pass, after the first end-to-end move: an expired link offering "Chci bý
 request without one.
 
 ## Done when
-- [ ] Two accepts of one slot: one moves, the other is queued.
-- [ ] Beru from a second tab after a move shows "Hotovo" and moves nothing.
-- [ ] The move is visible in the Medevio calendar; the chain's later slot shows up in the next run.
+- [x] Two accepts of one slot: one moves, the other is queued.
+- [x] Beru from a second tab after a move shows "Hotovo" and moves nothing.
+- [x] The move is visible in the Medevio calendar; the chain's later slot shows up in the next run.
 
 ## Blocked by
 05.
@@ -67,6 +68,13 @@ request without one.
   25 Jan appointment and Mon 14 Dec 12:30 with Beru; Ivana's (no appointment) shows no slot,
   and the dry run skips Hana and Ivana as "no-appointment"; a forged token shows "Tento odkaz
   neplatí."
+- Live move (2026-12-13, Pavel clicking Beru on Petr's and Jana's links from 05's send, almost at
+  once, slot Mon 14 Dec 12:30): Petr moved, shown in the Medevio calendar, note "přesunuto z
+  termínu 25. 1. 2027 12:00; nabídnuto 5, pozdě 0", tags gone, Medevio's own message about the
+  new time in the thread, request still done. Jana kept 18 Jan, got the interest tag and "Termín
+  po 14. 12. v 12:30 už je obsazený. Jste v pořadí …", and was marked done again. Petr's link
+  then showed "Hotovo". The next sweep found 25 Jan 12:00 as freed by our move; nobody has a
+  later appointment, so the chain ends there with no offer.
 - Known gaps, accepted for the first pass:
   - "pozdě M" counts late accepts before the move, so it is 0 unless the slot was taken and freed
     again; late accepts come after the move and do not update the winner's note.
