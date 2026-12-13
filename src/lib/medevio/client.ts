@@ -86,6 +86,8 @@ export type MedevioClient = {
   get<T>(path: string): Promise<T>;
   /** POST a JSON body to a path under the clinic, e.g. `/calendar/search`. */
   post<T>(path: string, body: unknown): Promise<T>;
+  /** PATCH a JSON body to a path under the clinic, e.g. a request's tags. */
+  patch<T>(path: string, body: unknown): Promise<T>;
   /** The user the API key belongs to: the cheapest check that the key works. */
   me(): Promise<{ id: string }>;
 };
@@ -98,7 +100,7 @@ export function createMedevioClient(
   const clinic = `${root}/clinics/${encodeURIComponent(config.clinicSlug)}`;
 
   async function call<T>(
-    method: "GET" | "POST",
+    method: "GET" | "POST" | "PATCH",
     base: string,
     path: string,
     body?: unknown,
@@ -131,6 +133,7 @@ export function createMedevioClient(
   return {
     get: (path) => call("GET", clinic, path),
     post: (path, body) => call("POST", clinic, path, body),
+    patch: (path, body) => call("PATCH", clinic, path, body),
     me: () => call("GET", root, "/user/me"),
   };
 }

@@ -16,7 +16,9 @@
     "test": "vitest run",
     "verify": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
     "prepare": "test -d .git || exit 0; lefthook install",
-    "clinic-context": "node --conditions=react-server --env-file=.env.local scripts/clinic-context.ts"
+    "clinic-context": "node --conditions=react-server --env-file=.env.local scripts/clinic-context.ts",
+    "seed": "node --conditions=react-server --env-file=.env.local scripts/seed.ts",
+    "seed:cancel": "node --conditions=react-server --env-file=.env.local scripts/seed-cancel.ts"
   },
   "dependencies": {
     "next": "16.5.1",

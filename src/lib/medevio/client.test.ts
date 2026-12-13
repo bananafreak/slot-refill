@@ -83,6 +83,24 @@ describe("Medevio client", () => {
     });
   });
 
+  it("patches a clinic path with a JSON body", async () => {
+    const { fetch, calls } = fakeFetch(200, { data: { id: "req-1" } });
+    const medevio = createMedevioClient(config, fetch);
+
+    const request = await medevio.patch("/patientRequests/req-1", {
+      addTagIds: ["tag-1"],
+    });
+
+    expect(request).toEqual({ id: "req-1" });
+    expect(calls[0]?.url).toBe(
+      "https://api.medevio.dev/external/v1/clinics/test-clinic/patientRequests/req-1",
+    );
+    expect(calls[0]?.init.method).toBe("PATCH");
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
+      addTagIds: ["tag-1"],
+    });
+  });
+
   it("reads the key's user outside the clinic path", async () => {
     const { fetch, calls } = fakeFetch(200, { data: { id: "user-1" } });
     const medevio = createMedevioClient(config, fetch);
