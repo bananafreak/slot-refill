@@ -43,7 +43,7 @@ main.demo {
 
 .demo-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 16px;
   align-items: start;
 }
@@ -83,7 +83,14 @@ main.demo {
   stroke-linejoin: round;
 }
 
-/* Calendar: a day heading, then each time first and large, the patient under it. */
+/* Calendar: a day heading, then each time first and large, the patient under it. It scrolls on
+   its own, so the three panes stay on one screen. */
+.demo-calendar {
+  max-height: 72vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
 .demo-calendar section + section {
   margin-top: 10px;
 }
@@ -108,7 +115,7 @@ main.demo {
 
 .demo-calendar li {
   display: grid;
-  grid-template-columns: 3.2rem 18px 1fr;
+  grid-template-columns: 3.2rem 18px 1fr auto;
   align-items: start;
   gap: 10px;
   padding: 6px 10px;
@@ -262,6 +269,43 @@ main.demo {
   color: inherit;
 }
 
+.offer-group h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-plex), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+
+.offer-group.quiet .offer-picker button:not([aria-pressed="true"]) {
+  opacity: 0.7;
+}
+
+.demo .offer-picker button small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.demo .offer-picker .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.demo .offer-picker .state-waiting:not([aria-pressed="true"]) small {
+  color: var(--ext);
+}
+
+.demo .offer-picker .state-moved:not([aria-pressed="true"]) small {
+  color: var(--med);
+}
+
+.offer-frames iframe[hidden] {
+  display: none;
+}
+
 .offer-preview iframe {
   display: block;
   width: 100%;
@@ -340,4 +384,34 @@ main.demo {
   .demo-calendar .freed {
     animation: none;
   }
+}
+
+/* "Zrušit" at a test patient's appointment: quiet until hovered or focused. */
+.cancel-at {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.demo .cancel-at button {
+  padding: 2px 10px;
+  min-height: 32px;
+  border-color: var(--line);
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.demo .cancel-at button:hover:not(:disabled),
+.demo .cancel-at button:focus-visible {
+  border-color: var(--ext);
+  color: var(--ext);
+}
+
+.cancel-at small {
+  color: var(--ext);
+}
+
+.offer-group + .offer-group {
+  margin-top: 8px;
 }

@@ -1,6 +1,12 @@
 import type { Booking, History } from "../overview/history.ts";
 import { buildOverview, type SlotRow } from "../overview/overview.ts";
+import {
+  isDeclineMessage,
+  isQueueMessage,
+  noteMarksMoveFrom,
+} from "../planner/marks.ts";
 import { isOffer } from "../planner/offer-message.ts";
+import type { Message, PatientRequest } from "../planner/snapshot.ts";
 
 // The live demo (ticket 10): the three panes of the product case's simulation, built from the same
 // history the overview reads, so the demo has no logic of its own. Pure.
@@ -12,10 +18,41 @@ export type CalendarEntry = {
   patient: string | null;
   /** Patients offered a freed time; 0 otherwise. */
   offered: number;
+  /** A seeded test patient's appointment: the demo may cancel it on their behalf. */
+  cancellable: boolean;
 };
 
+/** An appointment ahead; `patientId` decides whether the demo may cancel it. */
+export type Appointment = Booking & { patientId?: string | null };
+
+/**
+ * Where an offer stands, read from Medevio as the overview reads it: still to answer, or what the
+ * patient did. `changed`: their appointment went another way (their own change, the front desk).
+ */
+export type OfferState =
+  | "waiting"
+  | "moved"
+  | "changed"
+  | "queued"
+  | "declined"
+  | "opted-out";
+
 /** The page behind an offer link still valid: the patient pane opens it as the patient would. */
-export type LiveOffer = { patient: string; path: string; sentAt: string };
+export type LiveOffer = {
+  patient: string;
+  path: string;
+  sentAt: string;
+  state: OfferState;
+};
+
+/** Decided offers after the waiting ones, in this order. */
+const DECIDED: OfferState[] = [
+  "moved",
+  "changed",
+  "queued",
+  "declined",
+  "opted-out",
+];
 
 export type Demo = {
   calendar: CalendarEntry[];
@@ -31,21 +68,28 @@ const LINK_PATH = /\/nabidka\/[A-Za-z0-9._-]+/;
 const ms = (iso: string) => Date.parse(iso);
 
 /**
- * `appointments`: the eligible types' appointments ahead in the clinic calendar, active only.
+ * `appointments`: the eligible types' appointments ahead in the clinic calendar, active only;
+ * `seededPatientIds`: the test patients whose appointments the demo may cancel.
  */
-export function buildDemo(history: History, appointments: Booking[]): Demo {
+export function buildDemo(
+  history: History,
+  appointments: Appointment[],
+  seededPatientIds: string[] = [],
+): Demo {
   const { slots: rows } = buildOverview(history);
+  const seeded = new Set(seededPatientIds);
   return {
-    calendar: calendar(appointments, rows, history.now),
+    calendar: calendar(appointments, rows, history.now, seeded),
     rows,
     offers: liveOffers(history, history.now),
   };
 }
 
 function calendar(
-  appointments: Booking[],
+  appointments: Appointment[],
   rows: SlotRow[],
   now: Date,
+  seeded: Set<string>,
 ): CalendarEntry[] {
   const sameTime = (row: SlotRow, b: { calendarId: string; start: string }) =>
     row.calendarId === b.calendarId && ms(row.start) === ms(b.start);
@@ -60,6 +104,7 @@ function calendar(
         kind: moved ? "moved-here" : "booked",
         patient: b.patientName,
         offered: 0,
+        cancellable: b.patientId ? seeded.has(b.patientId) : false,
       };
     });
   const freed = rows
@@ -70,6 +115,7 @@ function calendar(
         kind: "freed",
         patient: null,
         offered: row.offered,
+        cancellable: false,
       }),
     );
   return [...booked, ...freed].sort((a, b) => ms(a.start) - ms(b.start));
@@ -89,7 +135,35 @@ function liveOffers(history: History, now: Date): LiveOffer[] {
       patient: request.patientName,
       path,
       sentAt: newest.createdAt,
+      state: stateOf(request, newest.createdAt, history),
     });
   }
-  return offers.sort((a, b) => ms(b.sentAt) - ms(a.sentAt));
+  const rank = (o: LiveOffer) =>
+    o.state === "waiting" ? -1 : DECIDED.indexOf(o.state);
+  return offers.sort(
+    (a, b) => rank(a) - rank(b) || ms(b.sentAt) - ms(a.sentAt),
+  );
+}
+
+function stateOf(
+  request: PatientRequest,
+  sentAt: string,
+  history: History,
+): OfferState {
+  const after = (iso: string | null) => iso !== null && ms(iso) >= ms(sentAt);
+  const left = request.reservations.filter((r) => after(r.canceledAt));
+  if (left.length > 0) {
+    const ours = left.some((old) =>
+      request.reservations.some(
+        (r) => !r.canceledAt && noteMarksMoveFrom(r.note, old.start),
+      ),
+    );
+    return ours ? "moved" : "changed";
+  }
+  if (request.tagIds.includes(history.tags.optOut)) return "opted-out";
+  const answered = (match: (m: Message) => boolean) =>
+    request.messages.some((m) => match(m) && after(m.createdAt));
+  if (answered(isDeclineMessage)) return "declined";
+  if (answered(isQueueMessage)) return "queued";
+  return "waiting";
 }

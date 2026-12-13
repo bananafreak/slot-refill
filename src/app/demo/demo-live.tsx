@@ -26,9 +26,15 @@ const WEBHOOK_MS = 3_000;
 
 type Waiting = { from: string; since: number };
 
-const Live = createContext<{ wait: () => void; waiting: boolean }>({
+const Live = createContext<{
+  wait: () => void;
+  waiting: boolean;
+  /** Changes when the steps or the offers do; open patient pages reload then. */
+  version: string;
+}>({
   wait: () => {},
   waiting: false,
+  version: "",
 });
 
 export const useDemoLive = () => useContext(Live);
@@ -68,7 +74,7 @@ export function DemoLive({
   }, [router, waiting]);
 
   return (
-    <Live.Provider value={{ wait, waiting: waiting !== null }}>
+    <Live.Provider value={{ wait, waiting: waiting !== null, version }}>
       {children}
     </Live.Provider>
   );

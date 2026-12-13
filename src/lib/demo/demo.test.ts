@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { booked, canceller, history, mover } from "../overview/test-history.ts";
+import { DECLINE_TEXT, queueText } from "../planner/marks.ts";
 import { offerText } from "../planner/offer-message.ts";
 import type { Message } from "../planner/snapshot.ts";
-import { at, request } from "../planner/test-clinic.ts";
+import { at, request, TAGS } from "../planner/test-clinic.ts";
 import { buildDemo } from "./demo.ts";
 
 // The live demo (ticket 10): the clinic calendar, the run's steps and the offered patients' pages,
@@ -35,8 +36,20 @@ describe("the calendar pane", () => {
       [booked(JANA_AT, at("2026-12-01T09:00"), "Jana")],
     );
     expect(demo.calendar).toEqual([
-      { start: SLOT, kind: "freed", patient: null, offered: 1 },
-      { start: JANA_AT, kind: "booked", patient: "Jana", offered: 0 },
+      {
+        start: SLOT,
+        kind: "freed",
+        patient: null,
+        offered: 1,
+        cancellable: false,
+      },
+      {
+        start: JANA_AT,
+        kind: "booked",
+        patient: "Jana",
+        offered: 0,
+        cancellable: false,
+      },
     ]);
   });
 
@@ -57,8 +70,41 @@ describe("the calendar pane", () => {
       [petr.booking],
     );
     expect(demo.calendar).toEqual([
-      { start: SLOT, kind: "moved-here", patient: "Petr", offered: 0 },
-      { start: PETR_OLD, kind: "freed", patient: null, offered: 0 },
+      {
+        start: SLOT,
+        kind: "moved-here",
+        patient: "Petr",
+        offered: 0,
+        cancellable: false,
+      },
+      {
+        start: PETR_OLD,
+        kind: "freed",
+        patient: null,
+        offered: 0,
+        cancellable: false,
+      },
+    ]);
+  });
+
+  it("lets the demo cancel only a seeded test patient's appointment", () => {
+    const demo = buildDemo(
+      history(),
+      [
+        {
+          ...booked(JANA_AT, at("2026-12-01T09:00"), "Jana"),
+          patientId: "seeded-jana",
+        },
+        {
+          ...booked(PETR_OLD, at("2026-12-01T09:00"), "Real"),
+          patientId: "real-patient",
+        },
+      ],
+      ["seeded-jana"],
+    );
+    expect(demo.calendar.map((e) => [e.patient, e.cancellable])).toEqual([
+      ["Jana", true],
+      ["Real", false],
     ]);
   });
 });
@@ -91,12 +137,72 @@ describe("the offered patients pane", () => {
         patient: "Tomáš",
         path: "/nabidka/tomas-token",
         sentAt: at("2026-12-14T09:00"),
+        state: "waiting",
       },
       {
         patient: "Jana",
         path: "/nabidka/jana-token",
         sentAt: at("2026-12-14T08:30"),
+        state: "waiting",
       },
+    ]);
+  });
+});
+
+describe("where each offer stands", () => {
+  const ours = (createdAt: string, text: string): Message => ({
+    createdAt,
+    senderType: "STAFF",
+    origin: "API",
+    text,
+  });
+
+  it("puts the patients still to answer first, then the ones who decided, by what they did", () => {
+    const sent = at("2026-12-14T08:30");
+    const eva = canceller("Eva", SLOT, at("2026-12-14T08:00"));
+    const petr = mover("Petr", {
+      from: PETR_OLD,
+      to: SLOT,
+      movedAt: at("2026-12-14T08:45"),
+      messages: [offer(sent, "petr")],
+    });
+    const jana = request("Jana", {
+      appointments: [JANA_AT],
+      messages: [
+        offer(sent, "jana"),
+        ours(at("2026-12-14T08:50"), queueText(SLOT)),
+      ],
+    });
+    const tomas = request("Tomáš", {
+      appointments: [at("2027-01-11T10:00")],
+      messages: [
+        offer(sent, "tomas"),
+        ours(at("2026-12-14T08:40"), DECLINE_TEXT),
+      ],
+    });
+    const alena = request("Alena", {
+      appointments: [at("2027-01-04T10:00")],
+      messages: [offer(sent, "alena")],
+      tags: [TAGS.optOut],
+    });
+    const martin = request("Martin", {
+      appointments: [at("2027-01-12T10:00")],
+      messages: [offer(at("2026-12-14T09:00"), "martin")],
+    });
+    const demo = buildDemo(
+      history({
+        cancelled: [eva.cancelled, petr.cancelled],
+        requests: [eva.request, petr.request, jana, tomas, alena, martin],
+        bookings: [petr.booking],
+      }),
+      [],
+    );
+    expect(demo.offers.map((o) => [o.patient, o.state])).toEqual([
+      ["Martin", "waiting"],
+      ["Petr", "moved"],
+      ["Jana", "queued"],
+      ["Tomáš", "declined"],
+      ["Alena", "opted-out"],
     ]);
   });
 });

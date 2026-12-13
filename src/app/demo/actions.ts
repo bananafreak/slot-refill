@@ -18,9 +18,11 @@ import {
   medevioConfigFromEnv,
 } from "@/lib/medevio/client";
 import { formatPragueSlot } from "@/lib/prague-time";
+import { runConfigFromEnv } from "@/lib/run-config";
 import {
   cancelOnPatientsBehalf,
   findAppointmentToCancel,
+  findSeededAppointmentAt,
 } from "@/lib/seed/cancel";
 import { bookNextToCancel } from "@/lib/seed/seed";
 
@@ -83,6 +85,44 @@ export async function cancelAppointment(
       error instanceof Error ? error.message : "unknown error",
     );
     return { notice: "Zrušení se teď nepovedlo. Zkuste to za chvíli." };
+  }
+}
+
+/** "Zrušit" at an appointment in the calendar: any seeded patient's, on their behalf. */
+export async function cancelAt(
+  start: string,
+  _previous: DemoNotice,
+): Promise<DemoNotice> {
+  if (!(await allowed())) return { notice: "Tato stránka je soukromá." };
+  if (Number.isNaN(Date.parse(start))) return { notice: null };
+  try {
+    const { client, write } = medevio();
+    const writeRefusal = refuseDemoWrite(write);
+    if (writeRefusal) return { notice: REFUSED[writeRefusal] };
+    const appointment = await findSeededAppointmentAt(
+      client,
+      start,
+      runConfigFromEnv().eligibleTypeIds,
+    );
+    if (!appointment) return { notice: REFUSED["not-seeded"] };
+    const refusal = refuseDemoCancel({
+      ...write,
+      seededPatientIds: appointment.seededPatientIds,
+      patientId: appointment.patientId,
+    });
+    if (refusal) return { notice: REFUSED[refusal] };
+    await cancelOnPatientsBehalf(client, appointment);
+    console.log(
+      "Demo: cancelled a seeded appointment on the patient's behalf.",
+    );
+    refresh();
+    return { notice: "Zrušeno.", waiting: true };
+  } catch (error) {
+    console.error(
+      "Demo cancel failed:",
+      error instanceof Error ? error.message : "unknown error",
+    );
+    return { notice: "Nepovedlo se." };
   }
 }
 

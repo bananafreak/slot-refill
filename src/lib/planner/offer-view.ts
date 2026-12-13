@@ -35,8 +35,13 @@ export type OfferView =
       appointmentStart: string | null;
       /** Every freed slot that fits now, nearest first, and offered ones someone else took. */
       slots: { start: string; end: string; taken: boolean }[];
-      /** A late Beru put the patient in the queue. */
+      /** A late Beru, or "Chci být v pořadí", put the patient in the queue. */
       queued: boolean;
+      /**
+       * "Chci být v pořadí": nothing free is left for the patient and they are not in the queue
+       * yet. Any time, not only on an expired link: missing a slot never costs the place.
+       */
+      joinQueue: boolean;
     };
 
 export function viewOffer(
@@ -77,10 +82,13 @@ export function viewOffer(
         patientsOffered(snapshot, slot.start).includes(request.patientId),
     )
     .map((slot) => ({ start: slot.start, end: slot.end, taken: true }));
+  const queued = answered(request, link, isQueueMessage);
   return {
     kind: "open",
     appointmentStart,
     slots: [...free, ...taken].sort((a, b) => ms(a.start) - ms(b.start)),
-    queued: answered(request, link, isQueueMessage),
+    queued,
+    // A request without an appointment gets nothing from the queue (ADR-002).
+    joinQueue: appointmentStart !== null && free.length === 0 && !queued,
   };
 }

@@ -69,6 +69,7 @@ function display(page: OfferPage): OfferDisplay {
     kind: "open",
     current,
     queued: page.queued,
+    joinQueue: page.joinQueue,
     slots: page.slots.map((slot) => ({
       value: slot.start,
       label: formatPragueSlot(slot.start),

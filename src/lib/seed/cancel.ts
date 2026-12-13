@@ -1,5 +1,6 @@
 import "server-only";
 import type { MedevioClient } from "../medevio/client.ts";
+import type { ReservationSearchRow } from "../run/read-snapshot.ts";
 import { findSeededPatients, minLeadHours, readRequests } from "./clinic.ts";
 import { nextAppointment } from "./plan.ts";
 import { SEED_TYPES } from "./roster.ts";
@@ -43,6 +44,45 @@ export async function findAppointmentToCancel(
     // Whose request the API says holds the appointment, not the id we searched by.
     patientId: appointment.owner,
     seededPatientIds: Object.values(seeded).map((patient) => patient.id),
+  };
+}
+
+/**
+ * A seeded patient's active appointment of an eligible type starting at `start`, for the demo's
+ * cancel button on any test appointment (ticket 10). Null when no seeded patient holds that time.
+ */
+export async function findSeededAppointmentAt(
+  medevio: MedevioClient,
+  start: string,
+  eligibleTypeIds: string[],
+): Promise<AppointmentToCancel | null> {
+  const seeded = await findSeededPatients(medevio);
+  const seededPatientIds = Object.values(seeded).map((patient) => patient.id);
+  const at = Date.parse(start);
+  const rows = await medevio.post<ReservationSearchRow[]>(
+    "/calendar/reservations/search",
+    {
+      filter: {
+        since: new Date(at).toISOString(),
+        until: new Date(at + 60_000).toISOString(),
+        canceled: false,
+        patientRequestFilter: { userECRFIds: eligibleTypeIds },
+      },
+      pagination: { limit: 100 },
+    },
+  );
+  const row = rows.find(
+    (r) =>
+      Date.parse(r.start) === at &&
+      r.patientRequest !== null &&
+      seededPatientIds.includes(r.patientRequest.patientId),
+  );
+  if (!row?.patientRequest) return null;
+  return {
+    id: row.id,
+    start: row.start,
+    patientId: row.patientRequest.patientId,
+    seededPatientIds,
   };
 }
 

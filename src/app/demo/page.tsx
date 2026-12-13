@@ -23,7 +23,8 @@ import { SEED_PATIENTS } from "@/lib/seed/roster";
 import { checkNow } from "../actions";
 import { displayRows } from "../overview-display";
 import { Private } from "../private";
-import { cancelAppointment, prepareCycle } from "./actions";
+import { cancelAppointment, cancelAt, prepareCycle } from "./actions";
+import { CancelAt } from "./cancel-at";
 import { DemoControls } from "./demo-controls";
 import { DemoLive, WaveLoader } from "./demo-live";
 import { Icon, type IconName } from "./line-icon";
@@ -123,6 +124,12 @@ export default async function DemoPage() {
                               <small>{label(entry)}</small>
                             )}
                           </span>
+                          {entry.cancellable ? (
+                            <CancelAt
+                              action={cancelAt.bind(null, entry.start)}
+                              label={`${entry.patient ?? ""}, ${formatPragueSlot(entry.start)}`}
+                            />
+                          ) : null}
                         </li>
                       ))}
                     </ul>
@@ -188,7 +195,8 @@ export default async function DemoPage() {
               offers={demo.offers.map((offer) => ({
                 patient: offer.patient,
                 path: offer.path,
-                sent: `nabídka ${formatPragueTime(offer.sentAt)}`,
+                sent: formatPragueTime(offer.sentAt),
+                state: offer.state,
               }))}
             />
           </section>

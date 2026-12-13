@@ -72,6 +72,19 @@ and "Zkontrolovat teď" runs the sweep (08).
   opens the page and the link, another slug shows "Živá ukázka běží jen nad testovací klinikou"
   and no link.
 
+- Second round (2026-12-13, Pavel's go): a patient page once opened stays loaded (going back is
+  instant) and reloads in the background when the demo changes; each offered patient shows where
+  the offer stands (waiting, Beru and moved, appointment changed, in the queue, Nechci,
+  Neposílat), the ones still to answer first; any seeded patient's appointment in the calendar has
+  "Zrušit" (the server finds the appointment by its time and checks its patient is seeded; no id
+  reaches the browser); "Chci být v pořadí" shows on a valid link too once nothing free is left
+  (glossary, spec story 41); the roster has 20 patients: five more candidates (later7–11) and
+  five appointments soon after Eva's (soon1–5). The seed now keeps one patient per time across
+  request types: the reset's first run booked Karel's follow-up on soon1's time and Medevio
+  refused it (`CALENDAR_CAPACITY_EXCEEDED`); fixed with a test, Karel added by `pnpm seed --write`.
+- Reset (2026-12-13, Pavel's go): deleted the 10 patients, seeded the 20; Eva's appointment to
+  cancel is Tue 15 Dec 9:00.
+
 ## Next
 1. On the deployed `/demo`: Připravit další kolo → Pacient zruší termín → Obnovit → Beru on one
    page → Obnovit; three cycles without a reset. Each cancel is Pavel's go for that run.

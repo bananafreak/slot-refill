@@ -79,7 +79,7 @@ The patient's page
 38. As a patient, I want "Nechci" to keep my appointment, confirm my choice and still allow future offers, so that saying no costs me nothing.
 39. As a patient, I want "Neposílat" to stop all further offers, so that I can opt out in one click.
 40. As a patient who accepts a slot that was just taken, I want my current appointment kept and a place at the front of the queue, so that being a little late is not a penalty.
-41. As a patient who opens the link after 24 hours, I want a "Chci být v pořadí" button, so that I can still join the queue.
+41. As a patient who opens the link after 24 hours, or finds every slot already taken, I want a "Chci být v pořadí" button, so that I can still join the queue.
 42. As a patient, I want the page to show no name and no health details, so that a forwarded link reveals nothing.
 43. As a patient, I want a slot taken by someone else to show as taken, so that I do not click on something I cannot have.
 44. As a patient who already accepted, I want the link to show only "Hotovo" from then on, so that a second tab or a forwarded link cannot move me again.

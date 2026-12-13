@@ -27,7 +27,8 @@ _Avoid_: doctor (as what slots and candidates match by), schedule
 
 **Interest tag**:
 The "Dřívější termín: chce" tag on a request, set by the clinic, by a late acceptance or by
-"Chci být v pořadí" on an expired link; it puts the request first in the queue.
+"Chci být v pořadí", which the offer page shows once nothing free is left for the patient or the
+link has expired; it puts the request first in the queue.
 _Avoid_: waitlist, waitlist tag
 
 **Queue**:

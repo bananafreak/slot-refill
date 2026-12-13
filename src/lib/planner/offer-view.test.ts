@@ -50,6 +50,7 @@ describe("the offer page", () => {
       kind: "open",
       appointmentStart: PETR_APPOINTMENT,
       queued: false,
+      joinQueue: false,
       slots: [
         { start: earlier, end: plusMinutes(earlier, 30), taken: false },
         { start: SLOT, end: plusMinutes(SLOT, 30), taken: false },
@@ -69,8 +70,19 @@ describe("the offer page", () => {
       kind: "open",
       appointmentStart: JANA_APPOINTMENT,
       queued: false,
+      joinQueue: true,
       slots: [{ start: SLOT, end: plusMinutes(SLOT, 30), taken: true }],
     });
+  });
+
+  it("offers the queue on a valid link once nothing free is left, not only after 24 hours", () => {
+    const j = jana();
+    const view = viewOffer(
+      afterPetrMoved().state([j]),
+      linkOf(j, JANA_APPOINTMENT),
+      CONFIG,
+    );
+    expect(view.kind === "open" && view.joinQueue).toBe(true);
   });
 
   it("says the patient is in the queue after a late Beru", () => {
@@ -92,6 +104,8 @@ describe("the offer page", () => {
       CONFIG,
     );
     expect(view.kind === "open" && view.queued).toBe(true);
+    // Already in the queue: nothing more to join.
+    expect(view.kind === "open" && view.joinQueue).toBe(false);
   });
 
   it("shows only Hotovo once the link's appointment has moved", () => {

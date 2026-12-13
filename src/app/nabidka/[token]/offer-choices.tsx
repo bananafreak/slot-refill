@@ -14,6 +14,8 @@ export type OfferDisplay =
       kind: "open";
       current: string | null;
       queued: boolean;
+      /** Nothing free is left: "Chci být v pořadí" keeps the patient's chance. */
+      joinQueue: boolean;
       /** `value` is the slot's start, sent back with Beru; the server checks it again. */
       slots: { value: string; label: string; taken: boolean }[];
     };
@@ -119,6 +121,18 @@ function Body({
             </p>
           ) : null}
           {free ? null : <p>Teď pro vás žádný volný termín nemáme.</p>}
+          {view.joinQueue ? (
+            <form action={formAction} className="offer-other">
+              <button
+                type="submit"
+                name="choice"
+                value="join-queue"
+                disabled={pending}
+              >
+                Chci být v pořadí
+              </button>
+            </form>
+          ) : null}
           <ul className="offer-slots">
             {view.slots.map((slot) => (
               <li key={slot.value}>

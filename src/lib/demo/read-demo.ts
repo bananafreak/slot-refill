@@ -7,6 +7,7 @@ import { readHistory, toBooking } from "../run/read-history.ts";
 import { searchAll } from "../run/read-pages.ts";
 import type { ReservationSearchRow } from "../run/read-snapshot.ts";
 import { findAppointmentToCancel } from "../seed/cancel.ts";
+import { findSeededPatients } from "../seed/clinic.ts";
 import { buildDemo, type Demo } from "./demo.ts";
 
 // The live demo's reads (ticket 10): the overview's history of the last day, the eligible types'
@@ -37,7 +38,7 @@ export async function readDemo(
     Math.max(now.getTime() - DAY, config.activeSince.getTime()),
   );
   const until = new Date(now.getTime() + WINDOW_DAYS * DAY);
-  const [history, rows, toCancel] = await Promise.all([
+  const [history, rows, toCancel, seeded] = await Promise.all([
     readHistory(medevio, context, clinic.id, config, since, now),
     searchAll<ReservationSearchRow>(medevio, "/calendar/reservations/search", {
       filter: {
@@ -48,11 +49,20 @@ export async function readDemo(
       },
     }),
     findAppointmentToCancel(medevio),
+    findSeededPatients(medevio),
   ]);
+  const appointments = rows.map((row) => ({
+    ...toBooking(row),
+    patientId: row.patientRequest?.patientId ?? null,
+  }));
   return {
     clinicName: clinic.name,
     calendarNames: new Map(context.calendars.map((c) => [c.id, c.name])),
-    demo: buildDemo(history, rows.map(toBooking)),
+    demo: buildDemo(
+      history,
+      appointments,
+      Object.values(seeded).map((patient) => patient.id),
+    ),
     toCancel: toCancel ? { start: toCancel.start } : null,
   };
 }

@@ -16,7 +16,10 @@ export type SeededRequest = {
   appointmentStarts: string[];
 };
 
-/** Candidates with a later appointment, booked one to six weeks after the first freed slot. */
+/**
+ * Candidates with a later appointment: the first six one to six weeks after the first freed slot,
+ * the next five two days after each of the first five weeks (ticket 10: more to offer to).
+ */
 const LATER_ROLES = [
   "later1",
   "later2",
@@ -24,7 +27,14 @@ const LATER_ROLES = [
   "later4",
   "later5",
   "later6",
+  "later7",
+  "later8",
+  "later9",
+  "later10",
+  "later11",
 ] as const;
+/** Appointments soon after the freed slot, for the demo to cancel any of (ticket 10). */
+const SOON_ROLES = ["soon1", "soon2", "soon3", "soon4", "soon5"] as const;
 /** Candidates with the interest tag and no appointment. */
 const TAGGED_ROLES = ["tagged1", "tagged2"] as const;
 
@@ -32,6 +42,7 @@ export type SeedRole =
   | "freed"
   | (typeof LATER_ROLES)[number]
   | (typeof TAGGED_ROLES)[number]
+  | (typeof SOON_ROLES)[number]
   | "followUp";
 
 export type SeedStep =
@@ -65,7 +76,8 @@ export type SeedPlan = { freedStart: string; steps: SeedStep[] };
 const HOUR = 60 * 60_000;
 /** How far ahead a new appointment to cancel is booked, to leave time before cancelling it. */
 const FREED_BOOKING_LEAD = 24 * HOUR;
-const WEEK = 7 * 24 * HOUR;
+const DAY = 24 * HOUR;
+const WEEK = 7 * DAY;
 
 const toMs = (iso: string) => new Date(iso).getTime();
 
@@ -88,13 +100,25 @@ export function nextAppointment<T extends { start: string }>(
 export function planSeed(input: SeedInput): SeedPlan {
   const { existing, eligibleTypeId, followUpTypeId } = input;
   const steps: SeedStep[] = [];
+  // One patient per time: the request types share the calendar, so a slot overlapping one booked
+  // here is gone for the next role, whatever its type.
+  const used: { start: number; end: number }[] = [];
   const book = (role: SeedRole, typeId: string, slot: Slot | undefined) => {
     if (!slot) {
       throw new Error(`No available slot for the seeded ${role} appointment`);
     }
+    used.push({ start: toMs(slot.start), end: toMs(slot.end) });
     steps.push({ role, kind: "book", typeId, slot });
     return slot.start;
   };
+  const unused = (slots: Slot[]) =>
+    slots.filter(
+      (slot) =>
+        !used.some(
+          (taken) =>
+            toMs(slot.start) < taken.end && taken.start < toMs(slot.end),
+        ),
+    );
   const hasRequest = (role: SeedRole, typeId: string) =>
     existing[role]?.some((request) => request.typeId === typeId) ?? false;
 
@@ -127,10 +151,22 @@ export function planSeed(input: SeedInput): SeedPlan {
   if (input.cycleOnly) return { freedStart, steps };
 
   // The rest only for a patient who has never had their request.
+  // An appointment to cancel already in place holds its time too.
+  if (!steps.some((step) => step.role === "freed")) {
+    const start = toMs(freedStart);
+    used.push({ start, end: start + 1 });
+  }
   for (const [index, role] of LATER_ROLES.entries()) {
     if (hasRequest(role, eligibleTypeId)) continue;
-    const from = toMs(freedStart) + (index + 1) * WEEK;
-    book(role, eligibleTypeId, firstFrom(input.eligibleSlots, from));
+    const from =
+      toMs(freedStart) +
+      (index < 6 ? (index + 1) * WEEK : (index - 5) * WEEK + 2 * DAY);
+    book(role, eligibleTypeId, firstFrom(unused(input.eligibleSlots), from));
+  }
+  for (const role of SOON_ROLES) {
+    if (hasRequest(role, eligibleTypeId)) continue;
+    const after = toMs(freedStart) + 1;
+    book(role, eligibleTypeId, firstFrom(unused(input.eligibleSlots), after));
   }
   for (const role of TAGGED_ROLES) {
     if (hasRequest(role, eligibleTypeId)) continue;
@@ -146,7 +182,7 @@ export function planSeed(input: SeedInput): SeedPlan {
     book(
       "followUp",
       followUpTypeId,
-      firstFrom(input.followUpSlots, afterFreed),
+      firstFrom(unused(input.followUpSlots), afterFreed),
     );
   }
   return { freedStart, steps };

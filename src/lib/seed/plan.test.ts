@@ -28,10 +28,13 @@ const slot = (start: string): Slot => ({
   windowId: "window-1",
 });
 
-/** Tuesdays and Thursdays at 10:00 Prague for eight weeks from 15 Dec 2026. */
-const CALENDAR_SLOTS: Slot[] = Array.from({ length: 16 }, (_, index) => {
-  const day = Math.floor(index / 2) * 7 + (index % 2) * 2;
-  return slot(new Date(Date.UTC(2026, 11, 15 + day, 9)).toISOString());
+/** Tuesdays and Thursdays at 10:00 and 11:00 Prague for eight weeks from 15 Dec 2026. */
+const CALENDAR_SLOTS: Slot[] = Array.from({ length: 32 }, (_, index) => {
+  const pair = Math.floor(index / 2);
+  const day = Math.floor(pair / 2) * 7 + (pair % 2) * 2;
+  return slot(
+    new Date(Date.UTC(2026, 11, 15 + day, 9 + (index % 2))).toISOString(),
+  );
 });
 
 /** A request of the type with these active appointments. */
@@ -39,6 +42,30 @@ const request = (typeId: string, ...appointmentStarts: string[]) => ({
   typeId,
   appointmentStarts,
 });
+
+const ALL_ROLES = [
+  "later1",
+  "later2",
+  "later3",
+  "later4",
+  "later5",
+  "later6",
+  "later7",
+  "later8",
+  "later9",
+  "later10",
+  "later11",
+  "soon1",
+  "soon2",
+  "soon3",
+  "soon4",
+  "soon5",
+] as const;
+
+/** Every patient but the one who cancels, with a request whose appointment is long past. */
+const everyoneServed = Object.fromEntries(
+  ALL_ROLES.map((role) => [role, [request(ELIGIBLE)]]),
+);
 
 const bookedAt = (plan: { steps: SeedStep[] }) =>
   plan.steps.map((step) => [
@@ -82,7 +109,9 @@ describe("planSeed", () => {
 
   it("books six later appointments of the eligible type, a week apart after the freed slot", () => {
     const later = bookedAt(planSeed(input())).filter(([role]) =>
-      String(role).startsWith("later"),
+      ["later1", "later2", "later3", "later4", "later5", "later6"].includes(
+        String(role),
+      ),
     );
     expect(later).toEqual([
       ["later1", "2026-12-22T09:00:00.000Z"],
@@ -91,6 +120,34 @@ describe("planSeed", () => {
       ["later4", "2027-01-12T09:00:00.000Z"],
       ["later5", "2027-01-19T09:00:00.000Z"],
       ["later6", "2027-01-26T09:00:00.000Z"],
+    ]);
+  });
+
+  it("books five more later candidates, on the Thursdays between the weekly ones", () => {
+    const booked = Object.fromEntries(bookedAt(planSeed(input())));
+    expect(
+      ["later7", "later8", "later9", "later10", "later11"].map(
+        (r) => booked[r],
+      ),
+    ).toEqual([
+      "2026-12-24T09:00:00.000Z",
+      "2026-12-31T09:00:00.000Z",
+      "2027-01-07T09:00:00.000Z",
+      "2027-01-14T09:00:00.000Z",
+      "2027-01-21T09:00:00.000Z",
+    ]);
+  });
+
+  it("books five appointments to cancel on the next slots after the freed one nobody else took", () => {
+    const booked = Object.fromEntries(bookedAt(planSeed(input())));
+    expect(
+      ["soon1", "soon2", "soon3", "soon4", "soon5"].map((r) => booked[r]),
+    ).toEqual([
+      "2026-12-15T10:00:00.000Z",
+      "2026-12-17T09:00:00.000Z",
+      "2026-12-17T10:00:00.000Z",
+      "2026-12-22T10:00:00.000Z",
+      "2026-12-24T10:00:00.000Z",
     ]);
   });
 
@@ -111,7 +168,7 @@ describe("planSeed", () => {
       input({
         followUpSlots: [
           slot("2026-12-15T08:00:00.000Z"),
-          slot("2026-12-15T10:00:00.000Z"),
+          slot("2026-12-15T12:00:00.000Z"),
         ],
       }),
     );
@@ -119,8 +176,27 @@ describe("planSeed", () => {
       role: "followUp",
       kind: "book",
       typeId: FOLLOW_UP,
-      slot: slot("2026-12-15T10:00:00.000Z"),
+      slot: slot("2026-12-15T12:00:00.000Z"),
     });
+  });
+
+  it("books the follow-up past a time another seeded patient took, in the shared calendar", () => {
+    // Medevio refused the follow-up on soon1's time (overlapping reservation).
+    const booked = Object.fromEntries(
+      bookedAt(
+        planSeed(
+          input({
+            followUpSlots: [
+              slot("2026-12-15T10:00:00.000Z"),
+              slot("2026-12-15T10:15:00.000Z"),
+              slot("2026-12-15T11:00:00.000Z"),
+            ],
+          }),
+        ),
+      ),
+    );
+    expect(booked.soon1).toBe("2026-12-15T10:00:00.000Z");
+    expect(booked.followUp).toBe("2026-12-15T11:00:00.000Z");
   });
 
   it("plans nothing when every patient has their request and the appointment to cancel is ahead", () => {
@@ -128,6 +204,7 @@ describe("planSeed", () => {
       input({
         existing: {
           freed: [request(ELIGIBLE, "2026-12-17T09:00:00.000Z")],
+          ...everyoneServed,
           later1: [request(ELIGIBLE, "2026-12-29T09:00:00.000Z")],
           later2: [request(ELIGIBLE, "2027-01-05T09:00:00.000Z")],
           later3: [request(ELIGIBLE, "2027-01-12T09:00:00.000Z")],
@@ -163,6 +240,12 @@ describe("planSeed", () => {
           tagged1: [request(ELIGIBLE, "2026-12-16T13:30:00.000Z")],
           tagged2: [request(ELIGIBLE)],
           followUp: [request(FOLLOW_UP)],
+          ...Object.fromEntries(
+            ALL_ROLES.filter((r) => !r.match(/^later[1-6]$/)).map((r) => [
+              r,
+              [request(ELIGIBLE)],
+            ]),
+          ),
         },
       }),
     );
@@ -177,9 +260,11 @@ describe("planSeed", () => {
         now: new Date("2026-12-15T09:00:00Z"),
         existing: { freed: [request(ELIGIBLE)] },
         freedInPlay: [freedTime("2026-12-17T09:00:00.000Z")],
+        cycleOnly: true,
       }),
     );
-    expect(plan.freedStart).toBe("2026-12-22T09:00:00.000Z");
+    // The 9:00 slot is in play; the next free one starts after it ends.
+    expect(plan.freedStart).toBe("2026-12-17T10:00:00.000Z");
   });
 
   it("skips a slot that overlaps a freed time still in play, not only one starting with it", () => {
