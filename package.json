@@ -15,12 +15,14 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "verify": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
-    "prepare": "test -d .git || exit 0; lefthook install"
+    "prepare": "test -d .git || exit 0; lefthook install",
+    "clinic-context": "node --conditions=react-server --env-file=.env.local scripts/clinic-context.ts"
   },
   "dependencies": {
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",

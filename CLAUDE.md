@@ -45,6 +45,7 @@ pnpm install            # also installs the lefthook pre-commit hook
 pnpm dev                # local server, reads .env.local (see .env.example)
 pnpm verify             # lint + typecheck + test + build; the pre-commit hook runs it
 pnpm format             # biome autofix
+pnpm clinic-context     # read-only: checks the key, prints calendars, request types, tags
 ```
 
 ## Reports
