@@ -151,6 +151,7 @@ appointment), 59 (eligible types listed).
 - **Configuration** lives in environment variables on Vercel: eligible request type ids, the stop switch, the switch-on date, quiet hours, minimum lead time, wave sizes and the urgency threshold.
 - **Time** is Europe/Prague throughout, including daylight saving changes.
 - **Live demo** reuses the planner, the adapter and the patient page; its only addition is a cancel button that the server allows only for the test clinic and the seeded test patients.
+- **Test data** comes from one repeatable seed over a fixed roster of invented patients: it adds only missing patients and the next appointment to cancel, and never restores used appointments or tags, so patients' answers carry over between demo cycles. A clean reset deletes every patient of the test clinic and seeds again, on Pavel's go.
 - **Product case page** is served by the app as a static page with a noindex header.
 
 ## Testing Decisions

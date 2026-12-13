@@ -1,44 +1,69 @@
 # 02 · Test data
 
-Status: in progress (seeded; the cancel waits for Pavel's go)
+Status: in progress (first seed in the clinic; reshaped 2026-12-13 for cycles and reset)
 
 ## What to build
-A repeatable seed script: invented patients without contacts (one with Pavel's e-mail, approved),
-requests of an eligible type with appointments spread over the next weeks, one tagged request
-without an appointment, one request of a non-eligible type (a follow-up).
+Test data that carries at least three demo cycles over the same invented patients without a
+reset, and a clean reset for when it should start over. A cycle is: the seed books the next
+appointment to cancel, Pavel gives his go, it is cancelled on the patient's behalf, the extension
+offers the freed slot. ("Cycle" in code: the glossary keeps "round" away from waves, and "run" is
+the extension's.)
 
-All in the one shared calendar: the API can only search calendars, not create them, so the
-calendar filter is shown by unit tests (04), not by the seed.
+**One seed command, repeatable, two rules:**
+- A roster patient missing from the clinic is imported with their request. An existing patient is
+  left alone; they get their request only if they have no request of its type at all (a seed cut
+  short). Used appointments, moves and tags are never restored.
+- The patient who cancels gets a new appointment a day ahead when she has none beyond the lead
+  time (`MIN_LEAD_HOURS`). That is the whole "next cycle".
+
+So the state between cycles lives in Medevio: whoever opted out gets nothing more, a late
+acceptance carries the interest tag into the next cycle's queue, a moved patient is no longer a
+candidate for a slot after their new time.
+
+**Roster, 10 invented patients without contacts** (one with Pavel's approved e-mail, read from
+`SEED_CONTACT_EMAIL`, never the repo), all in the one shared calendar:
+- the patient who cancels, the same one every cycle, outside the candidates;
+- 6 candidates with an appointment of the eligible type 1 to 6 weeks after the first freed slot;
+  Pavel's e-mail on the latest, the first untagged candidate in every wave;
+- 2 requests of the eligible type with the interest tag and no appointment;
+- 1 follow-up: a request of a non-eligible type after the freed slot, never a candidate.
+
+No patient starts with an answer (opt-out, late acceptance): behaviour comes from Pavel's clicks.
+Time thins the pool: a candidate whose appointment the freed slot passes drops out, so three
+cycles fit a day or two; then reset.
+
+**Clean reset:** deletes every patient of the test clinic (`DELETE /patientRecords`, also
+patients added by hand in the app), then seeds. Only with `--go`, Pavel's go per run (CLAUDE.md
+rule 5), only against `api.medevio.dev`. Afterwards it checks the three "Dřívější termín: …"
+request tags still exist (the delete reports deleted tags without saying which; the API cannot
+create tags, so a missing one is recreated in the app).
+
+**Cancel:** `.../cancel` on the patient's behalf, only with `--go`, Pavel's go per run.
+
+The API can only search calendars, not create them, so the calendar filter is shown by unit tests
+(04), not by the seed.
 
 ## Done when
-- [ ] A patient cancellation (`.../cancel`, Pavel's go per run) leaves a freed slot.
-- [ ] At least three candidates fit it; one tagged; the follow-up is not a candidate.
+- [ ] The seed on an empty clinic creates the roster; a second run creates nothing.
+- [ ] Three cancel cycles without a reset each leave a freed slot with at least three candidates
+      (counted by the seed's printout until 04's dry run exists); the follow-up is never one.
+- [ ] A reset brings the clinic back to the roster, with the three tags in place.
+- [x] Noted: a request of a type that requires a reservation can exist without one.
 - [ ] Noted: does the cancellation reason text differ between a patient's and the clinic's cancel?
-      Can a request of a type that requires a reservation exist without one? Does marking a
-      request done again right after a message leave any trace for the clinic?
+      Does marking a request done again right after a message leave any trace for the clinic?
+
+That answers carry over between cycles (opt-out, late acceptance) is checked in 10, once offers
+and the patient page exist.
 
 ## Blocked by
 01.
 
-## Result (2026-12-13)
-`pnpm seed` prints what is missing, `pnpm seed --write` creates it; a second run creates nothing.
-It compares what the seeded patients already have (found by external id under
-`slot-refill-seed`) with the available slots, so after a demo it rebooks only the cancelled
-appointment and any candidate who moved before it. The appointment to cancel counts as in place
-while it starts beyond `MIN_LEAD_HOURS`, the same rule `seed:cancel` picks it by; a new one is
-booked a day ahead. Runs only against `api.medevio.dev`.
+## First seed (2026-12-13)
+Before the reshape, `pnpm seed --write` imported six of the roster (external ids under
+`slot-refill-seed`): Eva Pokusná (cancels; appointment Mon 14 Dec 11:30), Lucie Ukázková, Tomáš
+Smyšlený, Petr Vzorový (eligible appointments 21 Dec, 28 Dec, 4 Jan; Petr has Pavel's e-mail),
+Hana Zájemná (tagged, no appointment), Karel Odběrový (follow-up Tue 15 Dec). The reshaped seed
+adds the four missing patients; no reset needed.
 
-Seeded in the shared calendar, all requests created without notifications:
-- Eva Pokusná: eligible appointment a day ahead, the one to cancel.
-- Lucie Ukázková, Tomáš Smyšlený, Petr Vzorový: eligible appointments one, two and three weeks
-  later. Petr carries Pavel's e-mail (`SEED_CONTACT_EMAIL`, not in the repo).
-- Hana Zájemná: eligible request with the interest tag and no appointment.
-- Karel Odběrový: "Objednání na odběr" (not eligible) on its first slot after the freed slot.
-
-`pnpm seed:cancel` shows the appointment it would cancel; `pnpm seed:cancel --go` cancels it on
-the patient's behalf and prints the reason the API returns.
-
-Answered: a request of a type that requires a reservation can exist without one (the API
-created Hana's request of "Objednání vyšetření", `requiresReservation: true` per
-`pnpm clinic-context`, with no `timeSlotInput`). Open: the reason text after each cancel, and
-the trace of marking a request done again after a message; both need writes with Pavel's go.
+Answered: the API created Hana's request of "Objednání vyšetření" (`requiresReservation: true`
+per `pnpm clinic-context`) with no `timeSlotInput`.

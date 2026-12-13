@@ -22,6 +22,11 @@ and "Zkontrolovat teď" runs the sweep (08).
 ## Done when
 - [ ] Cancel → offers → Beru → move → chain shows on one screen against the test clinic.
 - [ ] The cancel button refuses any patient outside the seeded test set.
+- [ ] Three cycles without a reset (02): answers carry over, so an opted-out patient gets no
+      later offer and a late acceptance leads the next cycle's queue.
+
+## Later
+- Choose whose appointment to cancel in a cycle, not always the seeded one who cancels (02).
 
 ## Blocked by
 06, 07, 08.
