@@ -17,6 +17,7 @@
     "verify": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
     "prepare": "test -d .git || exit 0; lefthook install",
     "clinic-context": "node --conditions=react-server --env-file=.env.local scripts/clinic-context.ts",
+    "dry-run": "node --conditions=react-server --env-file=.env.local scripts/dry-run.ts",
     "seed": "node --conditions=react-server --env-file=.env.local scripts/seed.ts",
     "seed:cancel": "node --conditions=react-server --env-file=.env.local scripts/seed-cancel.ts",
     "seed:reset": "node --conditions=react-server --env-file=.env.local scripts/seed-reset.ts"

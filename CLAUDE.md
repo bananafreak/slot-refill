@@ -46,6 +46,7 @@ pnpm dev                # local server, reads .env.local (see .env.example)
 pnpm verify             # lint + typecheck + test + build; the pre-commit hook runs it
 pnpm format             # biome autofix
 pnpm clinic-context     # read-only: checks the key, prints calendars, request types, tags
+pnpm dry-run [id]       # read-only: what a run would offer; with a reservation id, as if announced
 pnpm seed               # test data plan and roster; --write adds what is missing (ticket 02)
 pnpm seed:cancel        # shows the seeded appointment to cancel; --go cancels it (Pavel's go)
 pnpm seed:reset         # shows what a reset deletes; --go wipes the test clinic and seeds (Pavel's go)

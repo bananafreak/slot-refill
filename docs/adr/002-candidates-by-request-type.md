@@ -15,6 +15,9 @@ play no part, and free slots are searched in that calendar only. A tagged reques
 appointment in another calendar is not a candidate; one without an appointment fits any calendar
 its request type allows (2026-12-13).
 
+The time of interest is our first "jste v pořadí" message on the request (2026-12-13), so a
+second late acceptance keeps the patient's place.
+
 ## Why
 - The clinic does nothing per patient: no tagging, no confirming. Only the patient decides.
 - Eligibility per request type keeps follow-ups that must wait (a 3-month check) out entirely.
@@ -36,5 +39,7 @@ its request type allows (2026-12-13).
 - **Tagged patients only (opt-in):** no unsolicited message, but a small pool that fills slots
   slowly until patients start ticking the box; kept as a later per-clinic switch. "Neposílat"
   protects those who do not want offers.
+- **The latest "jste v pořadí" message as the time of interest:** a patient who late-accepts
+  twice would drop to the back of the queue, which punishes interest.
 - **Open requests without an appointment as candidates:** often exactly the patient who just
   cancelled; interest cannot be read from the data.

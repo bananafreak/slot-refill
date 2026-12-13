@@ -16,14 +16,8 @@ export function assertTestApi(config: MedevioConfig): void {
   }
 }
 
-/** MIN_LEAD_HOURS as the extension reads it (.env.example), 3 when unset. */
-export function minLeadHours(env = process.env): number {
-  const hours = Number(env.MIN_LEAD_HOURS ?? 3);
-  if (!Number.isFinite(hours) || hours < 0) {
-    throw new Error("MIN_LEAD_HOURS must be a number of hours");
-  }
-  return hours;
-}
+/** MIN_LEAD_HOURS as the extension reads it, so the seed and a run agree on what is spent. */
+export { minLeadHours } from "../run-config.ts";
 
 export const inPrague = (iso: string) =>
   new Date(iso).toLocaleString("cs-CZ", {

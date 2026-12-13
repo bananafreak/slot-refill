@@ -13,6 +13,8 @@ The link carries the request and the start of the reservation it was made for; o
 reservation has moved, the page shows only "Hotovo" (second tab, forwarded link). With the stop
 switch on, Beru answers "Nabídky jsou teď pozastavené, váš termín zůstává." Steps run move first,
 then tags, then the confirmation; a run after a lost answer completes only what is missing.
+The note opens with `movedFromNote` and the late-accept message carries
+`QUEUE_MESSAGE_MARK` (`src/lib/planner/marks.ts`): 04's runs read both back.
 A successful move starts the run for the slot it freed right away (a move fires no cancellation
 webhook), so the chain does not wait for the sweep.
 
