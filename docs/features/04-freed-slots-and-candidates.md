@@ -69,4 +69,9 @@ Second pass, after the first end-to-end move: the 7-day pause skip.
   behind the clinic link.
 - Needed in `.env.local` and on Vercel: `ELIGIBLE_REQUEST_TYPE_IDS` and `ACTIVE_SINCE`; the run
   refuses to start without them.
+- `ACTIVE_SINCE` stays required (Pavel, 2026-12-13). Since ADR-003 the sweep never starts an
+  unknown cancellation, so today it catches only a late or replayed webhook. It becomes the main
+  guard once anything reads history: the sweep starting cancellations again (spec's open question
+  on the reason text) or a dry-run pilot in a real clinic. A missing value would mean no limit, a
+  worse production default than one line at install.
 - For 05: the sweep also has to keep going with slots already offered (from our offer messages).
