@@ -6,7 +6,7 @@ earlier. These are the words the clinic, the patient and the code use for the sa
 ## Language
 
 **Freed slot**:
-A cancelled appointment in the near future whose time is still free in the calendar.
+An appointment in the near future that the patient cancelled or moved away from, whose time is still free in the calendar.
 _Avoid_: free slot, empty slot, cancellation
 
 **Eligible request type**:

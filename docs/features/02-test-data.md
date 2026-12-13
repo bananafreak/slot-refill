@@ -10,9 +10,9 @@ without an appointment, one request of a non-eligible type (a follow-up).
 ## Done when
 - [ ] A patient cancellation (`.../cancel`, Pavel's go per run) leaves a freed slot.
 - [ ] At least three candidates fit it; one tagged; the follow-up is not a candidate.
-- [ ] Noted: can a request of a type that requires a reservation exist without one? Can patient
-      and clinic cancellations be told apart in the data? Does marking a request done again right after
-      a message leave any trace for the clinic?
+- [ ] Noted: does the cancellation reason text differ between a patient's and the clinic's cancel?
+      Can a request of a type that requires a reservation exist without one? Does marking a
+      request done again right after a message leave any trace for the clinic?
 
 ## Blocked by
 01.

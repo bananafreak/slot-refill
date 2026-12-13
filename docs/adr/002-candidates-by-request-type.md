@@ -6,7 +6,8 @@ Date: 2026-12-11 · Status: accepted
 A candidate is a request with a later active appointment of an eligible request type with the
 same doctor, or a request carrying the interest tag. The clinic chooses eligible types once; the
 tag is set by the clinic or automatically on a late acceptance. Tagged candidates form a queue by
-time of interest and go first; the rest follow, latest appointment first.
+time of interest (our "jste v pořadí" message, else the request's creation, since Medevio keeps
+no time for a tag) and go first; the rest follow, latest appointment first.
 
 ## Why
 - The clinic does nothing per patient: no tagging, no confirming. Only the patient decides.
