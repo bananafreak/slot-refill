@@ -18,8 +18,10 @@ offered and slots freed by our moves; it never starts an unknown cancellation (A
 ## Done when
 - [x] A patient cancellation leads to offers without anyone opening the app (2026-12-13, see
       Live).
-- [ ] A clinic cancellation sends nothing.
-- [ ] A patient moving their own appointment frees the old time and it gets offered.
+- [x] A clinic cancellation sends nothing (2026-12-13: webhook ignored it; no offer of the time
+      since, the sweep fix deployed).
+- [ ] A patient moving their own appointment frees the old time and it gets offered (2026-12-13:
+      freed; not offered, every candidate held an open offer from that day).
 - [ ] The schedule's execution history shows sweeps every 15 minutes.
 
 ## Blocked by
@@ -89,3 +91,9 @@ offered and slots freed by our moves; it never starts an unknown cancellation (A
 - Known gap: when the clinic cancels the appointment our move brought a patient to, the time that
   move freed (Petr's 25 Jan) is no longer offered: his request has no active appointment left, so
   the run never reads it. Needs the run to read the requests of freed times; second pass.
+- A patient's change of time (Lucie, 21 Dec 12:00 → 28 Dec 12:30, 15:27:30 UTC, `pnpm
+  seed:reschedule --go`): `PatientRequestReservationChanged`, the same shape as the
+  cancellation with `originalStart` set, no signature. The run took the old time as announced
+  (`freed slots 2`: it and the 15 Dec slot already offered) and sent nothing: the four candidates
+  all held an open offer from the same day. Which reservation `reservationId` names on a change
+  stays unknown (the log hides values); `changedFrom` covers either.
