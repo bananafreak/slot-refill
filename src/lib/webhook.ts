@@ -2,19 +2,18 @@ import type { Trigger } from "./planner/snapshot.ts";
 
 // The Medevio webhook's delivery, read into a run (ADR-003, ticket 08). Two clinic webhooks feed
 // it: "Zrušení termínu požadavku" and "Změna termínu požadavku". Only a patient's own change starts
-// a run; the clinic's (`…ByDoctor`, our moves included) is ignored. Medevio documents the
-// `changeType` values but not the payload, so the reader looks for one `changeType` anywhere in the
-// body and for reservation ids under the names the API uses (`reservationId`, `reservation.id`,
-// `previousReservationId`, `previousReservation.id`). A cancellation announces the reservation it
-// cancelled, a change of time only the old one; never the one a cancelled reservation replaced,
-// which the clinic may have moved. A body that fits none of this runs nothing: losing a slot is the
-// smaller harm (ADR-003), and the logged shape shows what to read instead.
+// a run; the clinic's (`…ByDoctor`, our moves included) is ignored. The shape is the one Medevio
+// sent on 2026-12-13 (ticket 08, Live): `{ event, clinicId, timestamp, data: { patientRequestId,
+// reservationId, changeType, originalStart, … } }`, no signature. A cancellation names the
+// cancelled reservation. A change of time is read as the request's appointment at `originalStart`
+// as well as `reservationId`, since which of the two reservations that id names is not known yet;
+// only a cancelled one frees a slot.
 
-/** The patient's own changes, and which reservation each leaves free. */
-const PATIENT_CHANGES: Record<string, "current" | "previous"> = {
-  reservationCancelledByPatient: "current",
-  reservationChangedByPatient: "previous",
-};
+/** The patient's own changes; each leaves their old time free. */
+const PATIENT_CHANGES = [
+  "reservationCancelledByPatient",
+  "reservationChangedByPatient",
+];
 
 export type WebhookDelivery =
   | { run: true; changeType: string; trigger: Trigger }
@@ -23,65 +22,51 @@ export type WebhookDelivery =
 export type IgnoreReason = "not-the-patient" | "no-change-type" | "no-ids";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
 export function readWebhook(body: unknown): WebhookDelivery {
-  const changeTypes = new Set<string>();
-  const ids = { current: new Set<string>(), previous: new Set<string>() };
-  walk(body, [], (path, value) => {
-    if (typeof value !== "string") return;
-    const key = path.at(-1);
-    if (key === "changeType") changeTypes.add(value);
-    else if (UUID.test(value)) {
-      const named = reservationNamed(path);
-      if (named) ids[named].add(value);
-    }
-  });
-  const changeType = changeTypes.size === 1 ? [...changeTypes][0] : undefined;
+  const data = field(body, "data");
+  const changeType = text(field(data, "changeType"));
   if (!changeType)
     return { run: false, changeType: null, reason: "no-change-type" };
-  const freed = PATIENT_CHANGES[changeType];
-  if (!freed) return { run: false, changeType, reason: "not-the-patient" };
-  if (ids[freed].size === 0)
+  if (!PATIENT_CHANGES.includes(changeType)) {
+    return { run: false, changeType, reason: "not-the-patient" };
+  }
+  const reservationId = id(field(data, "reservationId"));
+  const requestId = id(field(data, "patientRequestId"));
+  const originalStart = text(field(data, "originalStart"));
+  const changedFrom =
+    changeType === "reservationChangedByPatient" &&
+    requestId &&
+    originalStart &&
+    TIME.test(originalStart)
+      ? { requestId, start: originalStart }
+      : undefined;
+  if (!reservationId && !changedFrom) {
     return { run: false, changeType, reason: "no-ids" };
+  }
   return {
     run: true,
     changeType,
-    trigger: { kind: "announced", reservationIds: [...ids[freed]] },
+    trigger: {
+      kind: "announced",
+      reservationIds: reservationId ? [reservationId] : [],
+      ...(changedFrom ? { changedFrom } : {}),
+    },
   };
 }
 
-/** Which reservation an id at this key path names, if any: one "previous" on the path at most. */
-function reservationNamed(path: string[]): "current" | "previous" | null {
-  const key = path.at(-1);
-  const parent = path.at(-2);
-  const previous = path.filter((k) => /^previous/i.test(k)).length;
-  if (key === "reservationId" || (key === "id" && parent === "reservation")) {
-    return previous === 0 ? "current" : null;
-  }
-  if (
-    key === "previousReservationId" ||
-    (key === "id" && parent === "previousReservation")
-  ) {
-    return previous === 1 ? "previous" : null;
-  }
-  return null;
-}
-
-/** Visits every key path and value a few levels deep; a delivery is small and flat. */
-function walk(
-  value: unknown,
-  path: string[],
-  visit: (path: string[], value: unknown) => void,
-): void {
-  if (path.length > 5 || value === null || typeof value !== "object") return;
-  for (const [key, child] of Object.entries(value)) {
-    visit([...path, key], child);
-    walk(child, [...path, key], visit);
-  }
-}
+const field = (value: unknown, key: string): unknown =>
+  value !== null && typeof value === "object"
+    ? (value as Record<string, unknown>)[key]
+    : undefined;
+const text = (value: unknown) => (typeof value === "string" ? value : null);
+const id = (value: unknown) => {
+  const s = text(value);
+  return s && UUID.test(s) ? s : null;
+};
 
 const EVENT_NAME = /^PatientRequest[A-Za-z]*$/;
-const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
 /**
  * The delivery without its values, for the log: keys, the event name and `changeType` stay, ids,

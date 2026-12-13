@@ -65,6 +65,7 @@ export async function findSeededPatients(
 
 type ReservationRow = {
   id: string;
+  calendarId: string;
   start: string;
   canceledAt: string | null;
 };

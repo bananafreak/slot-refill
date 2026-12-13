@@ -169,12 +169,7 @@ function sourceOf(
   snapshot: Snapshot,
   trigger: Trigger,
 ): FreedSlotSource | null {
-  if (
-    trigger.kind === "announced" &&
-    cancelled.some((reservation) =>
-      trigger.reservationIds.includes(reservation.id),
-    )
-  ) {
+  if (trigger.kind === "announced" && cancelled.some(isAnnounced(trigger))) {
     return "announced";
   }
   // The time's current freeing: an earlier one was booked again since, so its offers and moves
@@ -191,6 +186,14 @@ function sourceOf(
     ? "offered"
     : null;
 }
+
+/** The webhook named this cancellation, by its id or as the old time of a patient's change. */
+const isAnnounced =
+  (trigger: Extract<Trigger, { kind: "announced" }>) =>
+  (reservation: CancelledReservation) =>
+    trigger.reservationIds.includes(reservation.id) ||
+    (trigger.changedFrom?.requestId === reservation.requestId &&
+      ms(trigger.changedFrom.start) === ms(reservation.start));
 
 /** The cancellation of a time freed last. */
 const latest = (group: CancelledReservation[]) =>

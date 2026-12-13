@@ -50,6 +50,7 @@ pnpm dry-run [id]       # read-only: what a run would offer; with a reservation 
 pnpm offers [id]        # a real run: sends the offers dry-run shows (test clinic only)
 pnpm seed               # test data plan and roster; --write adds what is missing (ticket 02)
 pnpm seed:cancel        # shows the seeded appointment to cancel; --go cancels it (Pavel's go)
+pnpm seed:reschedule    # shows Lucie's move a week later as the patient; --go moves it (Pavel's go)
 pnpm seed:reset         # shows what a reset deletes; --go wipes the test clinic and seeds (Pavel's go)
 ```
 

@@ -77,5 +77,15 @@ offered and slots freed by our moves; it never starts an unknown cancellation (A
   ```
 - No signature: the headers are Vercel's, Sentry's and standard ones only. The secret path is the
   only check; the HMAC requirement is void unless Medevio adds one.
-- Open: the change event carries no `previousReservationId`; its old time is likely in
-  `originalStart`, so the reader finds no old reservation in it yet.
+- The reader now reads that shape (`data.changeType`, `data.reservationId`). A patient's change
+  of time also announces the request's appointment at `data.originalStart` (`changedFrom`): which
+  reservation `reservationId` names on a change is not known until the first one arrives. Only a
+  cancelled reservation frees a slot either way. `pnpm seed:reschedule [--go]` moves Lucie's
+  appointment a week or more later on her behalf to fire it.
+- A clinic's cancellation (Petr, 14 Dec 12:30, 15:16 UTC): the webhook ignored it, nothing was
+  sent. But the sweep would have offered it: that time had offers from an earlier freeing, and
+  the sweep took any offer of the time as "already offered". Fixed: offers and our moves count only
+  from the time's last freeing (`freedAt`), and so does the wave's "offered before".
+- Known gap: when the clinic cancels the appointment our move brought a patient to, the time that
+  move freed (Petr's 25 Jan) is no longer offered: his request has no active appointment left, so
+  the run never reads it. Needs the run to read the requests of freed times; second pass.
