@@ -34,6 +34,23 @@ export function noteMarksMoveFrom(note: string | null, start: string): boolean {
 }
 
 /**
+ * Which of `starts` our newest move came from: a reservation moved twice carries both marks, the
+ * newest last. Null when the note marks none of them.
+ */
+export function newestMoveFrom(
+  note: string | null,
+  starts: string[],
+): string | null {
+  let newest: { start: string; at: number } | null = null;
+  for (const start of starts) {
+    if (!note || !noteMarksMoveFrom(note, start)) continue;
+    const at = note.lastIndexOf(movedFromNote(start));
+    if (!newest || at > newest.at) newest = { start, at };
+  }
+  return newest?.start ?? null;
+}
+
+/**
  * The words that put a patient in the queue, in our late-acceptance and "Chci být v pořadí"
  * messages (ticket 06). Its time is the patient's place in the queue, since Medevio keeps no time
  * for a tag (ADR-002).
@@ -52,6 +69,10 @@ export const queueText = (slotStart: string) =>
 
 /** "Chci být v pořadí" from an expired link: the patient joins the queue, the appointment stays. */
 export const JOIN_QUEUE_TEXT = `${QUEUE_MESSAGE_MARK} na další uvolněný termín. Váš současný termín zůstává.`;
+
+/** Our "Chci být v pořadí" confirmation from an expired link. */
+export const isJoinQueueMessage = (message: Message) =>
+  isQueueMessage(message) && message.text.startsWith(JOIN_QUEUE_TEXT);
 
 /** True when this is our late-acceptance message for the slot starting at `slotStart`. */
 export const isQueueMessageFor = (message: Message, slotStart: string) =>

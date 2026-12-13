@@ -67,7 +67,8 @@ _Avoid_: cascade, domino
 
 **Recovered capacity**:
 Surgery time a chain filled for good: the cancelled slot counts once, and only when every slot the
-chain freed is refilled; if the last one passes empty, the time only moved.
+chain freed is refilled; if the last one passes empty, the time only moved. A slot refilled without
+any move of ours is refilled, not recovered.
 _Avoid_: filled slots, saved appointments
 
 **Move**:

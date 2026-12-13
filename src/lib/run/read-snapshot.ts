@@ -23,6 +23,7 @@ export type ReservationRow = {
   calendarId: string;
   start: string;
   end: string;
+  createdAt: string;
   canceledAt: string | null;
   note: string | null;
   patientRequestId: string | null;
@@ -40,11 +41,11 @@ export type RequestFields = {
   patient: { name: string; surname: string };
 };
 
-type ReservationSearchRow = ReservationRow & {
+export type ReservationSearchRow = ReservationRow & {
   patientRequest: RequestFields | null;
 };
 
-type RequestSearchRow = RequestFields & {
+export type RequestSearchRow = RequestFields & {
   isInClinic: boolean;
   reservations: ReservationRow[];
 };

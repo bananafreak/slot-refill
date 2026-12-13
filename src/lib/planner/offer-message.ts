@@ -34,7 +34,7 @@ const DAY = 24 * 60 * 60_000;
  * without a year, so the offer must also come before the slot and within the window that offers
  * it; a slot at the same time in another calendar counts as the same offer.
  */
-function isOfferOf(message: Message, start: string): boolean {
+export function isOfferOf(message: Message, start: string): boolean {
   if (!isOffer(message)) return false;
   const named = `${OFFER_OPENING} ${formatPragueSlot(start)}`;
   if (!message.text.includes(named)) return false;

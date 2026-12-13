@@ -127,3 +127,215 @@ main.offer {
   border-left: 3px solid var(--ext);
   background: light-dark(#f6f1e3, #1f1c14);
 }
+
+/* The clinic overview: status, the numbers, one row per freed slot. */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0 0 16px;
+}
+
+.status dt {
+  color: var(--ink2);
+  font-size: 14px;
+}
+
+.status dd {
+  margin: 0;
+}
+
+.status-running {
+  color: var(--med);
+  font-weight: 600;
+}
+
+.status-stopped {
+  color: var(--ext);
+  font-weight: 600;
+}
+
+.check-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.overview button {
+  font: inherit;
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--med);
+  background: var(--med);
+  color: var(--bg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.overview button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.periods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 16px;
+  color: var(--ink2);
+}
+
+.periods a {
+  color: var(--ink2);
+}
+
+.periods a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.tile strong {
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-label,
+.tile small {
+  color: var(--ink2);
+}
+
+.tiles-burden .tile strong {
+  font-size: 22px;
+}
+
+.slots-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.patient-search {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink2);
+  font-size: 14px;
+}
+
+.patient-search input {
+  font: inherit;
+  font-size: 16px;
+  padding: 8px 12px;
+  min-width: 260px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.slots {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+
+.slots-columns,
+.slots summary {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr 3fr 1fr;
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px 8px;
+}
+
+.slots-columns {
+  color: var(--ink2);
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.slots > li:not(.slots-columns) {
+  border-bottom: 1px solid var(--line);
+}
+
+.slots summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.slots summary::-webkit-details-marker {
+  display: none;
+}
+
+.slots summary small {
+  display: block;
+  color: var(--ink2);
+}
+
+.result-open {
+  color: var(--ext);
+}
+
+.steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0 8px 0 24px;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 10rem 12rem 1fr;
+  gap: 16px;
+  padding: 4px 8px;
+  color: var(--ink2);
+  font-size: 15px;
+}
+
+.steps time {
+  font-variant-numeric: tabular-nums;
+}
+
+.steps .step-marked {
+  color: var(--ink);
+  background: light-dark(#f6f1e3, #1f1c14);
+  border-left: 3px solid var(--ext);
+}
+
+.slots-empty {
+  color: var(--ink2);
+}
+
+@media (max-width: 720px) {
+  .slots-columns {
+    display: none;
+  }
+
+  .slots summary,
+  .steps li {
+    grid-template-columns: 1fr 1fr;
+  }
+}

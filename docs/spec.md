@@ -98,7 +98,7 @@ Moving
 
 Clinic overview
 
-54. As a clinic, I want numbers for the period on top: recovered capacity in hours, share of freed slots refilled, average time to refill, patients moved earlier and the days they gained, and the cost to patients (messages per move, late accepts, opt-outs), so that I see what the extension brings and what it asks of patients.
+54. As a clinic, I want numbers for the period on top: recovered capacity in hours, share of freed slots refilled, average time to refill, patients moved earlier and the days they gained, and the burden on patients (messages per move, late accepts, opt-outs), so that I see what the extension brings and what it asks of patients.
 55. As a clinic, I want one row per freed slot with who cancelled, how many were offered, the result and late accepts, so that I see each slot's story at a glance.
 56. As a clinic, I want to expand a row into its steps, so that I can follow offers, declines, opt-outs, the move and queue joins.
 57. As a front desk nurse, I want to search by patient, so that I can answer a patient who asks why they missed a slot or got no offer.
@@ -146,7 +146,7 @@ After the first end-to-end move: 6 and 34 (quiet hours), 21–22 (pause), 28 (co
 - **Patient links** are signed with a server secret, carry the patient's request, the start of the reservation the offer was made for and an expiry of 24 hours, and are the only thing the patient page trusts. Once that reservation has moved, the link shows only "Hotovo"; this covers a second tab and a forwarded link. The page shows no names or health data and never takes the clinic or a patient from URL parameters.
 - **Patient copy.** The offer and the page both say that declining or missing the offer keeps the current appointment.
 - **Clinic access** is a secret link whose token sets an HTTP-only cookie and redirects to a clean URL.
-- **Overview numbers.** Recovered capacity counts each chain once: the cancelled slot's minutes count when every slot the chain freed is refilled. While the chain's last freed slot is still ahead, the chain is in progress. If that slot's start passes empty, the time only moved and counts as nothing. Days gained are the sum of old start minus new start over moved patients. Messages per move, late accepts and opt-outs are the cost side.
+- **Overview numbers.** Recovered capacity counts each chain once: the cancelled slot's minutes count when every slot the chain freed is refilled. While the chain's last freed slot is still ahead, the chain is in progress. If that slot's start passes empty, the time only moved and counts as nothing. A slot the front desk refilled without any move of ours is refilled, not recovered. Days gained are the sum of old start minus new start over moved patients. Messages per move, late accepts and opt-outs are the burden on patients.
 - **Configuration** lives in environment variables on Vercel: eligible request type ids, the stop switch, the switch-on date, quiet hours, minimum lead time, wave sizes and the urgency threshold.
 - **Time** is Europe/Prague throughout, including daylight saving changes.
 - **Live demo** reuses the planner, the adapter and the patient page; its only addition is a cancel button that the server allows only for the test clinic and the seeded test patients.

@@ -18,6 +18,12 @@ and a late "Beru" our "jste v pořadí" message, both after the offer the link w
 late message names the slot ("Termín … už je obsazený. Jste v pořadí …"), so late accepts count per
 slot; the note on a moved reservation counts the patients offered and the late accepts so far.
 
+The overview reads it back (2026-12-13, ticket 07): each cancellation the extension took up is a
+row; the first appointment booked at that time after it is the refill, ours when its note carries
+our mark, and its creation time is when the slot was refilled. Medevio keeps no time for a tag, so
+an opt-out sits under the patient's last offer without one; and no run leaves a trace by itself, so
+the overview shows the extension's last step, not its last run.
+
 ## Why
 - Data stays in Medevio; the extension holds no patient data and no infrastructure to run.
 - Every step except a decline already leaves a timestamped trace in Medevio.
