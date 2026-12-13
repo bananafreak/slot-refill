@@ -16,7 +16,8 @@ _Avoid_: allowed type, enabled service
 
 **Candidate**:
 A patient request that may take a freed slot: it has a later active appointment of an eligible
-type with the same doctor, or it carries the interest tag.
+type with the same doctor, or it carries the interest tag. "The same doctor" means the same
+primary calendar as the freed slot: Medevio knows a doctor only through the calendar.
 _Avoid_: waitlister, náhradník, čekatel, substitute
 
 **Interest tag**:

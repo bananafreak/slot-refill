@@ -24,5 +24,5 @@ Nothing. The key works (checked read-only 2026-12-13) and the three tags exist.
   `52bc8315-efa6-4db6-80ac-c2ed1c1ed33b`, opt-out `aad9ec66-b6a5-46aa-b70d-61d5d251e439`,
   offer sent `4369738a-0daa-4eab-b056-7975f8e93664`.
 
-Open for 04: the only calendar is shared (`userId` null), so "the same doctor" (ADR-002) cannot
-come from the calendar's owner here.
+The only calendar is shared (`userId` null), so "the same doctor" cannot come from the
+calendar's owner; ADR-002 now says it is the same primary calendar.

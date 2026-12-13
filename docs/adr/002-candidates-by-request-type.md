@@ -9,6 +9,10 @@ tag is set by the clinic or automatically on a late acceptance. Tagged candidate
 time of interest (our "jste v pořadí" message, else the request's creation, since Medevio keeps
 no time for a tag) and go first; the rest follow, latest appointment first.
 
+"The same doctor" is the same primary calendar (`calendarId`) as the freed slot (2026-12-13).
+Medevio has no doctor on a request or an appointment, only the calendar, and a calendar may be
+shared with no owner (`userId` null), as in the test clinic.
+
 ## Why
 - The clinic does nothing per patient: no tagging, no confirming. Only the patient decides.
 - Eligibility per request type keeps follow-ups that must wait (a 3-month check) out entirely.
@@ -17,6 +21,8 @@ no time for a tag) and go first; the rest follow, latest appointment first.
 - Latest-first among the rest gives the biggest gain and frees a later slot for the chain.
 
 ## Rejected
+- **The calendar's owner (`userId`) as the doctor:** a shared calendar has none, so every
+  candidate in it would drop out or match by accident.
 - **Tag only, set by a nurse:** ongoing work for the clinic on every patient.
 - **Every patient with a later appointment, any type:** would move follow-ups that must not come
   earlier; the patient often cannot judge that.
