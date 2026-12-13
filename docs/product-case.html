@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Náhradníci na uvolněné termíny</title>
 <meta name="claude:search" content="Product case rozšíření pro ordinace: zrušený termín se sám nabídne pacientům s pozdějším termínem stejného typu požadavku a po jejich potvrzení se přeobsadí bez zásahu kliniky. Klikací simulace s kalendářem, voláním API a telefony pacientů, tok řešení, okrajové případy, demo a produkce, měření. Klidná studijní stránka s tyrkysovým a zlatým akcentem.">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -16,7 +17,7 @@
 --med:light-dark(#0b5d63,#5fb3b0);--medt:light-dark(#0b5d63,#7cc8c4);--medw:light-dark(#dcecea,#16292a);
 --ext:light-dark(#a4883e,#c8a750);--extt:light-dark(#6e5a22,#d9bd6b);--extw:light-dark(#f3ead0,#2a2516);
 --hum:light-dark(#4d6d9c,#8fa9d4);--humw:light-dark(#e3e9f2,#1d2430);--neg:light-dark(#9a4d38,#d08a72);--negw:light-dark(#f4e3dd,#2c1c17);
---ease-out:cubic-bezier(.23,1,.32,1)}
+--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -56,41 +57,44 @@ code{font:500 13px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap
 /* illustration */
 .ill{margin:0;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px;position:relative;box-shadow:0 1px 2px light-dark(rgba(20,40,40,.05),rgba(0,0,0,.3))}
 .ill>svg{display:block;width:100%;height:auto}
-.replay{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--raised);border:1px solid var(--line);color:var(--ink2);cursor:pointer;z-index:1}
-.replay:hover{color:var(--extt);border-color:var(--ext)}
+.replay{position:absolute;bottom:8px;right:8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--raised);border:1px solid var(--line);color:var(--ink2);cursor:pointer;z-index:1;transition:color 150ms ease,border-color 150ms ease,transform 120ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.replay:hover{color:var(--extt);border-color:var(--ext)}}
+.replay:active{transform:scale(.95)}
 .replay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.js .ill:not(.on) .replay{opacity:0;visibility:hidden}
+.ill.on .replay{transition:opacity .3s ease 4.4s,visibility 0s 4.4s,color 150ms ease,border-color 150ms ease,transform 120ms var(--ease-out)}
 .ill text{font:500 12px "IBM Plex Sans",sans-serif;fill:var(--ink2)}
 .ill .t1{font-weight:600;fill:var(--ink)}
 .ill .hd{font:600 13px Literata,Georgia,serif;fill:var(--ink)}
 .ill .slot{fill:var(--sunk);stroke:var(--line2);stroke-width:1}
-.ill .card{fill:var(--raised);stroke:var(--line2);stroke-width:1}
 .ill .wl{fill:var(--humw);stroke:var(--hum);stroke-width:1}
 .ill .freed{fill:var(--extw);stroke:var(--ext);stroke-width:1.6}
+.ill .moved{fill:var(--medw);stroke:var(--med);stroke-width:1.6}
+.ill .dash{stroke-dasharray:5 4}
 .ill .x{stroke:var(--neg);stroke-width:2.4;stroke-linecap:round;fill:none}
-.ill .ln{stroke:var(--ext);stroke-width:1.8;fill:none;stroke-dasharray:1;stroke-dashoffset:0}
-.ill .ok{fill:var(--med)}.ill .okt{fill:#fff;font-weight:600}
+.ill .ln{stroke:var(--ext);stroke-width:1.8;fill:none}
+.ill .ok{fill:var(--med)}
 .ill .gold{fill:var(--ext)}.ill .goldt{fill:light-dark(#2a220c,#1a1608);font-weight:600}
-.ill .late{fill:var(--neg)}
-.ill .ring{fill:none;stroke:var(--ext);stroke-width:2}
-.ill .mv,.ill .pop{transform-box:fill-box;transform-origin:center}
-.ill .fade{transition:opacity .5s var(--d,0s)}
-.ill .pop{transition:transform .5s var(--ease-out) var(--d,0s),opacity .4s var(--d,0s)}
-.ill .draw{stroke-dasharray:1;transition:stroke-dashoffset .8s ease var(--d,0s)}
-.ill .tint{transition:fill .5s var(--d,0s),stroke .5s var(--d,0s)}
+.ill .medf{fill:var(--med)}.ill .medt{fill:light-dark(#fff,#0d1112);font-weight:600}
+/* hero timeline: --d = when a part appears, --o = when it fades out or dims */
+.ill .rise,.ill .pop{transform-box:fill-box;transform-origin:center}
+.ill .fade{transition:opacity .5s ease var(--d,0s)}
+.ill .chipw{transition-duration:.15s}
+.ill .rise{transition:opacity .4s ease var(--d,0s),transform .45s var(--ease-out) var(--d,0s)}
+.ill .pop{transition:opacity .25s ease var(--d,0s),transform .35s var(--ease-out) var(--d,0s)}
+.ill .draw{stroke-dasharray:1;transition:stroke-dashoffset .6s var(--ease-in-out) var(--d,0s)}
+.ill .tint{transition:fill .4s ease var(--d,0s),stroke .4s ease var(--d,0s)}
+.ill .dim,.ill .out{transition:opacity .35s ease var(--o,0s)}
+.ill.on .dim{opacity:.25}.ill.on .out{opacity:0}
 .js .ill:not(.on) .fade{opacity:0}
-.js .ill:not(.on) .pop{opacity:0;transform:scale(.4)}
+.js .ill:not(.on) .rise{opacity:0;transform:translateY(6px)}
+.js .ill:not(.on) .pop{opacity:0;transform:scale(.85)}
 .js .ill:not(.on) .draw{stroke-dashoffset:1}
 .js .ill:not(.on) .tint{fill:var(--sunk);stroke:var(--line2)}
-.js .ill:not(.on) .hide-on{opacity:1}
-.ill.on .hide-on{opacity:0}
-.ill.on .fly{animation:fly 1s var(--ease-out) 3.1s both}
-.js .ill:not(.on) .fly{opacity:0}
-@keyframes fly{0%{opacity:0;transform:translate(-230px,160px)}20%{opacity:1;transform:translate(-230px,160px)}100%{opacity:1;transform:none}}
-.ill.on .pulse{animation:pulse 1.6s ease-out 4.7s 3 both}
-@keyframes pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
-.ill .pulse{transform-box:fill-box;transform-origin:center;opacity:0}
 .ill.reset *{transition:none!important;animation:none!important}
-.caption{font-size:14px;color:var(--ink2);margin:8px 4px 2px}
+@media(max-width:600px){.ill .opt{display:none}.ill text{font-size:13px}.ill .hd{font-size:14px}.ill{padding:6px}}
+.cta{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.cta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* problem */
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
 @media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}}
@@ -103,7 +107,10 @@ code{font:500 13px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap
 @media(max-width:860px){.why-us{grid-template-columns:minmax(0,1fr)}}
 .why-us div{border-left:3px solid var(--ext);padding:2px 0 2px 14px}
 /* route */
-.route{display:grid;margin-top:12px}
+.route{display:grid;margin-top:12px;position:relative}
+.loop{position:absolute;left:-26px;width:16px;border:2px dashed var(--ext);border-right:0;border-radius:14px 0 0 14px;pointer-events:none}
+.loop::after{content:"";position:absolute;right:-6px;top:-7px;border:6px solid transparent;border-left:8px solid var(--ext);border-right:0}
+@media(max-width:520px){.loop{display:none}}
 .rs{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:16px;position:relative;padding-bottom:22px}
 .rs::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line2)}
 .rs:last-child::before{display:none}
@@ -120,12 +127,18 @@ code{font:500 13px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
 /* edge cases */
-.edges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin-top:12px}
-@media(max-width:860px){.edges{grid-template-columns:minmax(0,1fr)}}
+.edges{display:grid;gap:30px;margin-top:20px}
+.eg h3{margin:0;padding-bottom:10px;border-bottom:2px solid var(--line2);font-size:19px}
+.eg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+@media(max-width:860px){.eg-list{grid-template-columns:minmax(0,1fr)}}
 .edge{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.edge svg{width:22px;height:22px;fill:none;stroke:var(--neg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.edge>svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
 .edge p{margin:0}.edge .then{color:var(--ink2);font-size:15px}
 .quote{background:var(--extw);border-radius:8px;padding:10px 14px;margin-top:6px;font-size:15px}
+.eg-ext .edge>svg{color:var(--extt)}
+.eg-hum .edge>svg{color:var(--hum)}
+.eg-med .edge>svg{color:var(--medt)}
+.eg-ink .edge>svg{color:var(--ink2)}
 /* security + metrics */
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -160,8 +173,7 @@ footer p{font-size:14px;color:var(--ink2)}
 /* key facts */
 .facts{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 0}
 @media(max-width:760px){.facts{grid-template-columns:minmax(0,1fr)}}
-.fact{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:transform 200ms var(--ease-out),border-color 150ms ease}
-@media(hover:hover){.fact:hover{transform:translateY(-2px);border-color:var(--line2)}}
+.fact{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .fic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
 .fic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fnum{margin:0;font-weight:600;line-height:1.2;color:var(--ink)}
@@ -176,7 +188,7 @@ footer p{font-size:14px;color:var(--ink2)}
 .sim-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 16px}
 .clock{font-size:15px;color:var(--ink2)}.clock strong{color:var(--ink);font-variant-numeric:tabular-nums}
 .sim-ctl{display:flex;flex-wrap:wrap;gap:8px}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--raised);color:var(--ink);font:500 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;transition:background 150ms ease,border-color 150ms ease,transform 120ms var(--ease-out)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--raised);color:var(--ink);font:500 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;transition:background 200ms ease,border-color 200ms ease,color 200ms ease,transform 120ms var(--ease-out)}
 .btn:hover:not(:disabled){border-color:var(--med)}
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -216,6 +228,11 @@ footer p{font-size:14px;color:var(--ink2)}
 .p-late .ph-st{color:var(--hum)}
 .p-declined,.p-optout,.p-paused{opacity:.7}
 .empty{color:var(--ink2);font-size:14.5px;margin:0}
+.cal li,.phone{position:relative}
+.flash::after{content:"";position:absolute;inset:-1px;border-radius:inherit;background:var(--ext);opacity:0;pointer-events:none;animation:flash 900ms ease-out}
+@keyframes flash{from{opacity:.25}to{opacity:0}}
+.phone:focus-visible{outline:2px solid var(--med);outline-offset:2px}
+.sim.busy .ph-act .btn,.sim.busy .sim-ctl .btn:not(:disabled){cursor:progress}
 .trace-h{margin:26px 0 0}
 .ov-lead{color:var(--ink2);margin:4px 0 0}
 .ov{display:grid;gap:12px;margin-top:14px}
@@ -241,7 +258,7 @@ footer p{font-size:14px;color:var(--ink2)}
 .ov-ev li{display:grid;grid-template-columns:3.2em auto minmax(0,1fr);gap:10px;align-items:center;margin:0;padding:3px 6px;border-radius:6px}
 .ov-ev li.hit{background:var(--sunk);box-shadow:inset 3px 0 var(--hum)}
 .ov-ev .t{color:var(--ink2);font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:reduce){.log li,.phone.new{animation:none}.fact,.btn{transition:none}}
+@media(prefers-reduced-motion:reduce){.log li,.phone.new{animation:none}.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -264,6 +281,7 @@ footer p{font-size:14px;color:var(--ink2)}
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
 <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
@@ -278,39 +296,49 @@ footer p{font-size:14px;color:var(--ink2)}
     <p class="kicker">Rozšíření pro Medevio · product case · stav k 11. 12. 2026</p>
     <h1>Zrušený termín nemusí zůstat prázdný</h1>
     <p class="lead">Když pacient zruší termín, rozšíření ho samo nabídne pacientům, kteří mají <b>pozdější termín stejného typu požadavku</b>. Kdo první potvrdí, toho přesune. <b>Klinika nic neoznačuje ani nepotvrzuje.</b></p>
+    <a class="btn primary cta" href="#simulace">Vyzkoušej simulaci<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
   </div>
   <figure class="ill" id="hero">
     <button class="replay" type="button" aria-label="Přehrát animaci znovu" title="Přehrát znovu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg></button>
-    <svg viewBox="0 0 560 330" role="img" aria-label="Pacient zruší úterní termín, rozšíření ho samo nabídne třem pacientům s pozdějším termínem, první potvrdí a jeho pozdější termín se uvolní pro další kolo.">
+    <svg viewBox="0 0 560 318" role="img" aria-label="Pacient A zruší páteční termín. Rozšíření ho nabídne pacientům s pozdějším termínem, první, kdo potvrdí, se přesune a jeho pozdější termín se nabídne dalším.">
       <text class="hd" x="16" y="24">Kalendář ordinace</text>
-      <g>
-        <rect class="slot" x="16" y="38" width="120" height="56" rx="8"/><text class="t1" x="28" y="60">Po 8:00</text><text x="28" y="80">obsazeno</text>
-        <rect class="slot" x="148" y="38" width="120" height="56" rx="8"/><text class="t1" x="160" y="60">Po 9:00</text><text x="160" y="80">obsazeno</text>
-        <rect class="freed tint" style="--d:.9s" x="280" y="38" width="120" height="56" rx="8"/><text class="t1" x="292" y="60">Út 9:00</text>
-        <text class="hide-on fade" style="--d:.9s" x="292" y="80">pacient A</text>
-        <text class="fade" style="--d:1s;fill:var(--extt);font-weight:600" x="292" y="80">uvolněno</text>
-        <path class="x draw" style="--d:.3s" pathLength="1" d="M382 46l12 12M394 46l-12 12"/>
-        <rect class="slot" x="412" y="38" width="132" height="56" rx="8"/><text class="t1" x="424" y="60">Út 10:00</text><text x="424" y="80">obsazeno</text>
+      <rect class="slot" x="16" y="38" width="120" height="56" rx="8"/><text class="t1" x="28" y="60">Čt 15:00</text><text x="28" y="80">obsazeno</text>
+      <rect class="slot" x="148" y="38" width="120" height="56" rx="8"/><text class="t1" x="160" y="60">Pá 8:00</text><text x="160" y="80">obsazeno</text>
+      <rect class="freed tint" style="--d:.5s" x="280" y="38" width="120" height="56" rx="8"/>
+      <rect class="moved fade" style="--d:3.45s" x="280" y="38" width="120" height="56" rx="8"/>
+      <text class="t1" x="292" y="60">Pá 9:00</text>
+      <g class="out" style="--o:.5s"><text x="292" y="80">pacient A</text></g>
+      <g class="out" style="--o:3.45s"><text class="fade" style="--d:.85s;fill:var(--extt);font-weight:600" x="292" y="80">uvolněno</text></g>
+      <g class="out" style="--o:3.45s"><path class="x draw" style="--d:.3s" pathLength="1" d="M382 46l12 12M394 46l-12 12"/></g>
+      <g class="opt"><rect class="slot" x="412" y="38" width="132" height="56" rx="8"/><text class="t1" x="424" y="60">Pá 10:00</text><text x="424" y="80">obsazeno</text></g>
+
+      <g class="dim" style="--o:3.4s"><path class="ln draw" style="--d:1.35s" pathLength="1" d="M340 94C340 150 110 140 98 190"/></g>
+      <g class="dim" style="--o:2.3s"><path class="ln draw" style="--d:1.47s" pathLength="1" d="M340 94C340 140 280 145 280 190"/></g>
+      <g class="dim opt" style="--o:2.3s"><path class="ln draw" style="--d:1.59s" pathLength="1" d="M340 94C350 140 462 145 462 190"/></g>
+      <text class="fade opt" style="--d:1.7s;fill:var(--extt)" x="402" y="126">zpráva s odkazem</text>
+
+      <g class="rise" style="--d:1s">
+        <g class="out" style="--o:3.5s"><rect class="wl" x="20" y="190" width="156" height="58" rx="9"/></g>
+        <g class="out" style="--o:2.65s"><text class="t1" x="34" y="213">pacient B</text><text x="34" y="233">pozdější termín 3. 2.</text></g>
+        <g class="fade" style="--d:3.5s"><rect class="freed dash" x="20" y="190" width="156" height="58" rx="9"/><text class="t1" style="fill:var(--extt)" x="34" y="213">3. 2. uvolněno</text><text x="34" y="233">nabídka jde dál</text></g>
       </g>
-      <g class="fly"><rect class="gold" x="286" y="66" width="108" height="22" rx="5"/><text class="goldt" x="298" y="81">pacient B</text></g>
-      <path class="ln draw" style="--d:1.5s" pathLength="1" d="M340 94C340 150 120 140 110 206"/>
-      <path class="ln draw" style="--d:1.75s" pathLength="1" d="M340 94C340 150 280 150 280 206"/>
-      <path class="ln draw" style="--d:2s" pathLength="1" d="M340 94C350 150 450 150 450 206"/>
-      <text class="fade" style="--d:1.6s;fill:var(--extt)" x="350" y="140">nabídka zprávou</text>
-      <text class="hd" x="16" y="196">Stejný typ požadavku, termín později</text>
-      <g>
-        <rect class="wl" x="40" y="206" width="140" height="62" rx="9"/><text class="t1" x="54" y="230">pacient B</text><text x="54" y="250">má termín 3. 2.</text>
-        <rect class="wl" x="210" y="206" width="140" height="62" rx="9"/><text class="t1" x="224" y="230">pacient C</text><text x="224" y="250">má termín 20. 1.</text>
-        <rect class="wl" x="380" y="206" width="140" height="62" rx="9"/><text class="t1" x="394" y="230">pacient D</text><text x="394" y="250">má termín 12. 1.</text>
-      </g>
-      <g class="pop" style="--d:2.6s"><circle class="ok" cx="172" cy="210" r="13"/><path d="m166 210 4 4 8-8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <text class="fade" style="--d:2.7s;fill:var(--medt);font-weight:600" x="40" y="290">beru · potvrdil první</text>
-      <text class="fade late" style="--d:4.2s" x="210" y="290">pozdě → první ve frontě</text>
-      <text class="fade late" style="--d:4.4s" x="380" y="290">pozdě → první ve frontě</text>
-      <rect class="pulse ring" x="38" y="296" width="184" height="26" rx="6"/>
-      <g class="fade" style="--d:4.6s"><rect class="freed" x="40" y="298" width="180" height="22" rx="5"/><text style="fill:var(--extt);font-weight:600" x="50" y="313">3. 2. uvolněn → další kolo</text></g>
+      <g class="rise" style="--d:1.06s"><rect class="wl" x="202" y="190" width="156" height="58" rx="9"/><text class="t1" x="216" y="213">pacient C</text><text x="216" y="233">pozdější termín 20. 1.</text></g>
+      <g class="rise opt" style="--d:1.12s"><rect class="wl" x="384" y="190" width="156" height="58" rx="9"/><text class="t1" x="398" y="213">pacient D</text><text x="398" y="233">pozdější termín 12. 1.</text></g>
+      <g class="out" style="--o:3.5s"><g class="pop" style="--d:2.3s"><circle class="ok" cx="168" cy="194" r="12"/><path d="m162 194 4 4 8-8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+      <text class="fade" style="--d:2.4s;fill:var(--medt);font-weight:600" x="20" y="270">Beru · první</text>
+      <text class="fade" style="--d:3.6s;fill:var(--hum);font-weight:600" x="202" y="270">pozdě → ve frontě</text>
+      <text class="fade opt" style="--d:3.7s;fill:var(--hum);font-weight:600" x="384" y="270">pozdě → ve frontě</text>
+
+      <g class="fade chipw" style="--d:2.6s"><g>
+        <animateMotion id="hero-fly" begin="indefinite" dur=".9s" fill="freeze" keyPoints="1;1;0" keyTimes="0;.15;1" calcMode="spline" keySplines="0 0 1 1;.77 0 .175 1" path="M340 77C340 150 100 140 86 213"/>
+        <rect class="gold" x="-54" y="-11" width="108" height="22" rx="5"/>
+        <rect class="medf fade" style="--d:3.45s" x="-54" y="-11" width="108" height="22" rx="5"/>
+        <g class="out" style="--o:3.45s"><text class="goldt" x="-42" y="4">pacient B</text></g>
+        <text class="medt fade" style="--d:3.45s" x="-42" y="4">pacient B</text>
+      </g></g>
+
+      <text class="fade" style="--d:3.9s" x="20" y="306">Přesunem se uvolnil termín 3. 2. a nabídka jde dalším.</text>
     </svg>
-    <figcaption class="caption">Jeden průchod bez zásahu kliniky: zrušení, nabídka, potvrzení, přesun. Pozdější termín pacienta B se tím sám uvolní pro další kolo.</figcaption>
   </figure>
   <div class="facts" id="facts"></div>
 </div></header>
@@ -330,7 +358,7 @@ footer p{font-size:14px;color:var(--ink2)}
 <section class="band" id="simulace"><div class="in">
   <h2>Vyzkoušej si to</h2>
   <p class="lead">Klikací simulace celého toku na jednom místě: vlevo kalendář kliniky, uprostřed co rozšíření volá v Medevio API, vpravo telefony pacientů. Zruš termín a pak klikej za pacienty.</p>
-  <div class="sim">
+  <div class="sim" id="sim">
     <div class="sim-bar">
       <span class="clock" aria-label="Simulovaný čas">čt 11. 12. · <strong id="sim-time">9:00</strong></span>
       <div class="sim-ctl">
@@ -354,7 +382,7 @@ footer p{font-size:14px;color:var(--ink2)}
       </div>
       <div class="pane">
         <h3><span class="ic i-hum"><svg aria-hidden="true"><use href="#i-phone"/></svg></span>Telefony pacientů</h3>
-        <p class="pane-sub">nabídka přišla jako SMS s odkazem</p>
+        <p class="pane-sub">zpráva v Medevio: notifikace v aplikaci, bez aplikace SMS</p>
         <div class="phones" id="sim-phones"></div>
       </div>
     </div>
@@ -445,9 +473,15 @@ const route=[
  {i:'send',t:'Pošle nabídku první vlně',p:'Nabídka jde <b>pacientovi, ne termínu</b>, jedna zpráva na pacienta. Vlna má <b>pět</b> kandidátů, když termín začíná do dvou dnů, jinak <b>tři</b>, ať je zklamaných co nejméně. Mezi 20:00 a 8:00 zprávy čekají do rána. Opakovaný běh stejnou nabídku znovu nepošle.',a:['POST /patientRequests/{id}/messages','clientMessageId · max. 700 znaků']},
  {h:1,i:'tap',t:'Pacient rozhodne',w:'pacient',p:'Osobní odkaz (platí 24 hodin) živě ukáže <b>všechny uvolněné termíny, které mu sedí</b>, a volby <b>Beru</b>, <b>Nechci</b>, <b>Neposílat další nabídky</b>. Kdo klikne pozdě nebo po vypršení, nic neztrácí: dostane štítek a je <b>ve frontě</b> na další termín.',a:['podepsaný odkaz s expirací','bez jména a bez zdravotních údajů']},
  {i:'move',t:'Rozšíření termín přesune',p:'Starý termín se zruší a nový založí <b>v jedné transakci</b>, pacientovi přijde potvrzení od Medevio a rezervace dostane interní poznámku „přesunuto z termínu …; nabídnuto 5, pozdě 3“. Pacient se štítkem a bez termínu dostane termín ke svému požadavku. Když nikdo nepotvrdí do hodiny, další běh nabídne termín další vlně.',a:['POST …/reschedule-by-clinic · rejectOverlap','POST /patientRequests/{id}/reservations','PATCH /patientRequests/{id}']},
- {i:'chain',t:'Řetěz',p:'Přesunem se uvolní <b>pozdější termín pacienta</b>. Najde ho nejbližší kontrola (přesun vyvolá v Medevio událost „změněn“, ne „zrušen“) a nabídne ho dalším kandidátům. Řetěz končí sám, protože každý další termín je pozdější.',a:['zrušená původní rezervace z přesunu']}
+ {i:'chain',t:'Řetěz',n:'a znovu od hledání kandidátů',p:'Přesunem se uvolní <b>pozdější termín pacienta</b>. Najde ho nejbližší kontrola (přesun vyvolá v Medevio událost „změněn“, ne „zrušen“) a nabídne ho dalším kandidátům. Řetěz končí sám, protože každý další termín je pozdější.',a:['zrušená původní rezervace z přesunu']}
 ];
-$('route').innerHTML=route.map(r=>`<div class="rs${r.h?' hum':''}"><span class="dot">${ic(r.i)}</span><div><h3>${r.t}${r.w?`<small>rozhoduje ${r.w}</small>`:''}</h3><div class="body"><p>${r.p}</p><div class="api">${r.a.map(x=>`<span class="chip ${/^(POST|GET|PATCH)/.test(x)?'c-med':'c-ext'}">${x}</span>`).join('')}</div></div></div></div>`).join('');
+$('route').innerHTML=route.map(r=>`<div class="rs${r.h?' hum':''}"><span class="dot">${ic(r.i)}</span><div><h3>${r.t}${r.w?`<small>rozhoduje ${r.w}</small>`:r.n?`<small>${r.n}</small>`:''}</h3><div class="body"><p>${r.p}</p><div class="api">${r.a.map(x=>`<span class="chip ${/^(POST|GET|PATCH)/.test(x)?'c-med':'c-ext'}">${x}</span>`).join('')}</div></div></div></div>`).join('');
+
+/* dashed loop: the chain step goes back to finding candidates */
+{const rt=$('route'),st=rt.querySelectorAll('.rs'),loop=document.createElement('span');loop.className='loop';loop.setAttribute('aria-hidden','true');rt.append(loop);
+ const place=()=>{const r=rt.getBoundingClientRect(),a=st[3].querySelector('.dot').getBoundingClientRect(),b=st[7].querySelector('.dot').getBoundingClientRect();
+  loop.style.top=(a.top+a.height/2-r.top)+'px';loop.style.height=(b.top-a.top)+'px'};
+ new ResizeObserver(place).observe(rt);}
 
 const edges=[
  ['Dva pacienti potvrdí ve stejnou chvíli','Přesun jde s kontrolou obsazenosti, takže API pustí jen prvního. Druhému odkaz ukáže jiné volné termíny, nebo ho zařadí do fronty.'],
@@ -468,10 +502,12 @@ const edges=[
  ['Termín zrušila klinika, lékař neordinuje','Medevio v události rozliší pacienta od kliniky a zrušení klinikou rozšíření ignoruje. V datech rezervace to poznat nejde, proto pravidelná kontrola nový uvolněný termín sama nezačne, jen pokračuje v těch rozběhnutých. Ztracená událost tak znamená propadlý termín, nikdy nabídku za nepřítomného lékaře.'],
  ['Pacient si termín přesune sám','Jeho původní čas se uvolní stejně jako při zrušení a rozšíření ho nabídne dalším.'],
  ['První běh po zapnutí','Bere jen zrušení od zapnutí rozšíření, aby nerozeslal nabídky na dávno zrušené termíny.'],
- ['Zrušení v noci nebo těsně před termínem','Zprávy mezi 20:00 a 8:00 čekají do rána a termín za méně než 3 hodiny se nenabízí. Občas tím jeden termín propadne, SMS ve dvě ráno je horší.'],
+ ['Zrušení v noci nebo těsně před termínem','Zprávy mezi 20:00 a 8:00 čekají do rána a termín za méně než 3 hodiny se nenabízí. Občas tím jeden termín propadne, zpráva ve dvě ráno je horší.'],
  ['Požadavek čeká na platbu nebo jde o skupinový termín','Přesun to API nedovolí, proto se takový kandidát nenabízí.']
 ];
-$('edges').innerHTML=edges.map(([t,p,q])=>`<div class="edge">${ic('alert')}<div><p><strong>${t}</strong></p><p class="then">${p}</p>${q?`<div class="quote">${q}</div>`:''}</div></div>`).join('');
+const edgeGroups=[['Souběh a pořadí','sync','ext',['Dva pacienti potvrdí ve stejnou chvíli','Pacient klikne „Beru“ ve dvou záložkách','Přesun projde, ale odpověď se ztratí','Dva uvolněné termíny v jeden den','Kdo dostane nabídku první','Stejní lidé v každém článku řetězu']],['Pacient','user','hum',['Pacient potvrdí pozdě','Pacient nereaguje','Pacient nechce další nabídky','Pacient odpoví do zprávy','Pacient si termín přesune sám']],['Klinika a požadavky','doc','med',['Klinika rozšíření zastaví','Termín domluvený po telefonu','Požadavek, který se posouvat nesmí','Série termínů','Termín zrušila klinika, lékař neordinuje','Požadavek čeká na platbu nebo jde o skupinový termín']],['Čas','clock','ink',['Odkaz otevřený po 24 hodinách','První běh po zapnutí','Zrušení v noci nebo těsně před termínem']]];
+const edgeBy=Object.fromEntries(edges.map(e=>[e[0],e]));
+$('edges').innerHTML=edgeGroups.map(([g,i,c,ts])=>`<section class="eg eg-${c}"><h3>${g}</h3><div class="eg-list">${ts.map(t=>{const [,p,q]=edgeBy[t];return `<div class="edge">${ic(i)}<div><p><strong>${t}</strong></p><p class="then">${p}</p>${q?`<div class="quote">${q}</div>`:''}</div></div>`}).join('')}</div></section>`).join('');
 
 const dp=[
  {i:'tag',t:'Nastavení typů požadavků',d:'Seznam povolených typů v konfiguraci na Vercelu. Přehled ho jen ukáže.',r:'Lékař typy zaškrtá přímo v přehledu, nastavení se uloží ke klinice.',w:'Demo je jedna klinika bez databáze.',c:'Malé úložiště nastavení na kliniku a formulář v přehledu.'},
@@ -497,7 +533,7 @@ const metrics=[
  ['i-ext','chart','Obnovená kapacita v hodinách','Hlavní číslo. Řetěz se počítá jednou. Když poslední uvolněný termín zůstane prázdný, čas se jen posunul.'],
  ['i-med','timer','Podíl a rychlost obsazení','Kolik uvolněných termínů se zaplnilo a za jak dlouho od zrušení.'],
  ['i-hum','user','Zkrácení čekání','Kolik pacientů přišlo dřív a o kolik dní celkem.'],
- ['i-neg','mail','Cena pro pacienty','Zpráv na jeden přesun, pozdní potvrzení a odhlášení. Když rostou, vlna je moc velká.']
+ ['i-neg','mail','Zbytečně obtěžovaní pacienti','Kolik zpráv odejde na jeden přesun, kolik pacientů potvrdí pozdě a kolik nabídky odhlásí. Když čísla rostou, vlny jsou moc velké.']
 ];
 $('metrics').innerHTML=metrics.map(([c,i,t,p])=>`<div class="metric"><span class="ic ${c}">${ic(i)}</span><div><p><strong>${t}</strong></p><p class="muted">${p}</p></div></div>`).join('');
 const road=[
@@ -517,7 +553,8 @@ let S,busy=false,timers=[];
 const fmt=(m)=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
 function init(){
   timers.forEach(clearTimeout);timers=[];busy=false;
-  S={t:540,pts:{},slots:{},log:[],trace:[],order:[],seen:new Set(),open:new Set()};
+  S={t:540,pts:{},slots:{},log:[],trace:[],order:[],open:new Set()};
+  cache.cal.clear();cache.phones.clear();$('sim-cal').innerHTML='';delete $('sim-phones').dataset.enter;
   for(const [id,d,tag] of PEOPLE){S.pts[id]={id,day:d,tag:!!tag,since:tag?-8:null,st:'none',offers:[]};S.slots[d]={day:d,occ:id,freed:false,pending:false,wave:0,offered:[],late:0}}
   $('sim-log').innerHTML='';render();
   hint('Začni tlačítkem „Pacient A zruší termín“. Pacient E má štítek zájmu, je ve frontě.');
@@ -541,7 +578,7 @@ function sendWave(slot){
     slot.offered.push(p.id);const open=p.st==='offered';p.offers.push(slot.day);
     if(!S.order.includes(p.id))S.order.push(p.id);
     if(open){log('ext',`${pName(p.id)} už má otevřenou nabídku, nový termín uvidí v odkazu`)}
-    else{p.st='offered';p.sms=slot.day;log('api',`nabídka pro ${pName(p.id)} odešla (SMS)`,'POST messages');}
+    else{p.st='offered';p.sms=slot.day;log('api',`nabídka pro ${pName(p.id)} odešla (zpráva)`,'POST messages');}
     tr(slot.day,'ext','nabídka',pName(p.id)+(p.tag?' · fronta':''));
   })}
   return steps;
@@ -603,28 +640,63 @@ function renderOverview(){
       <ol class="ov-ev">${ev.map(e=>`<li class="${who(e)?'hit':''}"><span class="t">${fmt(e.t)}</span><span class="ev e-${e.kind}">${esc(e.what)}</span><span>${esc(e.who)}</span></li>`).join('')}</ol></details>`}).join('')
     :`<p class="empty">${q?'U tohoto pacienta zatím nic není.':'Přehled se plní, jak simulace běží.'}</p>`;
 }
+/* keyed update: only rows whose markup changed are replaced, and they flash once */
+const cache={cal:new Map(),phones:new Map()};
+function patch(root,store,items){
+  root.querySelector(':scope>.empty')?.remove();
+  const keys=new Set(items.map(([k])=>k));
+  for(const [k,c] of store)if(!keys.has(k)){c.node.remove();store.delete(k)}
+  let prev=null;
+  for(const [k,html] of items){
+    let c=store.get(k);
+    if(!c||c.html!==html){
+      const t=document.createElement('template');t.innerHTML=html.trim();const node=t.content.firstElementChild;
+      if(c){node.classList.add('flash');c.node.replaceWith(node)}else if(root.dataset.enter)node.classList.add('new');
+      store.set(k,c={html,node});
+    }
+    const want=prev?prev.nextElementSibling:root.firstElementChild;
+    if(want!==c.node)root.insertBefore(c.node,want);
+    prev=c.node;
+  }
+}
+const label={offered:'nabídka otevřená',declined:'odmítl',optout:'nechce nabídky',moved:'přesunut',late:'pozdě · ve frontě',paused:'pauza 7 dní'};
+function phoneView(id){
+  const p=S.pts[id];const all=[...new Set(p.offers)].sort((a,b)=>a-b);
+  const offers=all.filter(d=>S.slots[d].occ===null);const taken=p.st==='offered'?all.filter(d=>S.slots[d].occ!==null):[];
+  const act=(p.st==='offered')||(p.st==='late'&&offers.length>0);
+  const html=`<div class="phone p-${p.st}" data-ph="${id}"><div class="ph-top"><strong>${pName(id)}</strong><span>termín ${esc(short(p.day))}</span>${p.tag?'<span class="ev e-ext">štítek zájmu</span>':''}</div>
+    <p class="sms">Uvolnil se dřívější termín, nejbližší ${esc(DAYS[p.sms])}. Vyberte si v odkazu. Termín dostane ten, kdo potvrdí první. Když nabídku nevezmete, váš termín zůstává.</p>
+    ${taken.length?`<p class="taken">${taken.map(d=>`<s>${esc(short(d))}</s> obsazeno`).join(' · ')}</p>`:''}
+    ${act?`<div class="ph-act">${offers.map(d=>`<button type="button" class="btn sm primary" data-a="accept" data-p="${id}" data-d="${d}">Beru ${esc(short(d))}</button>`).join('')}${p.st==='offered'&&!offers.length?`<button type="button" class="btn sm primary" data-a="queue" data-p="${id}" data-d="${taken.at(-1)}">Chci být v pořadí</button>`:''}${p.st==='offered'?`<button type="button" class="btn sm" data-a="decline" data-p="${id}">Nechci</button><button type="button" class="btn sm ghost" data-a="optout" data-p="${id}">Neposílat</button>`:''}</div>`:''}
+    <p class="ph-st">${esc(label[p.st]||'')}</p></div>`;
+  return {html,act};
+}
 function render(){
   const slots=Object.values(S.slots).sort((a,b)=>a.day-b.day);
-  $('sim-cal').innerHTML=slots.map(s=>{
+  patch($('sim-cal'),cache.cal,slots.map(s=>{
     let st,cls;
     if(s.occ){const moved=S.pts[s.occ].st==='moved'&&S.pts[s.occ].day===s.day;st=moved?`${pName(s.occ)} · přesunut sem`:pName(s.occ);cls=moved?'c-moved':''}
     else if(s.pending){st='uvolněno · čeká na kontrolu';cls='c-free'}
     else if(s.freed){st=`uvolněno · nabídka, vlna ${s.wave}`;cls='c-free'}
-    return `<li class="${cls}"><span class="cd">${esc(DAYS[s.day])}</span><span class="cs">${esc(st)}</span>${s.late?`<span class="ev e-hum">pozdě ${s.late}</span>`:''}</li>`}).join('');
-  const label={offered:'nabídka otevřená',declined:'odmítl',optout:'nechce nabídky',moved:'přesunut',late:'pozdě · ve frontě',paused:'pauza 7 dní'};
-  $('sim-phones').innerHTML=S.order.length?S.order.map(id=>{const p=S.pts[id];const act=['offered','late'].includes(p.st);
-    const all=[...new Set(p.offers)].sort((a,b)=>a-b);const offers=all.filter(d=>S.slots[d].occ===null);const taken=p.st==='offered'?all.filter(d=>S.slots[d].occ!==null):[];const dis=busy?'disabled':'';
-    const fresh=!S.seen.has(id);S.seen.add(id);
-    return `<div class="phone p-${p.st}${fresh?' new':''}"><div class="ph-top"><strong>${pName(id)}</strong><span>termín ${esc(short(p.day))}</span>${p.tag?'<span class="ev e-ext">štítek zájmu</span>':''}</div>
-    <p class="sms">Uvolnil se dřívější termín, nejbližší ${esc(DAYS[p.sms])}. Vyberte si v odkazu. Termín dostane ten, kdo potvrdí první. Když nabídku nevezmete, váš termín zůstává.</p>
-    ${taken.length?`<p class="taken">${taken.map(d=>`<s>${esc(short(d))}</s> obsazeno`).join(' · ')}</p>`:''}
-    ${act&&(offers.length||p.st==='offered')?`<div class="ph-act">${offers.map(d=>`<button type="button" class="btn sm primary" data-a="accept" data-p="${id}" data-d="${d}" ${dis}>Beru ${esc(short(d))}</button>`).join('')}${p.st==='offered'&&!offers.length?`<button type="button" class="btn sm primary" data-a="queue" data-p="${id}" data-d="${taken.at(-1)}" ${dis}>Chci být v pořadí</button>`:''}${p.st==='offered'?`<button type="button" class="btn sm" data-a="decline" data-p="${id}" ${dis}>Nechci</button><button type="button" class="btn sm ghost" data-a="optout" data-p="${id}" ${dis}>Neposílat</button>`:''}</div>`:''}
-    <p class="ph-st">${esc(label[p.st]||'')}</p></div>`}).join(''):'<p class="empty">Zatím žádná nabídka. Zruš termín vlevo nahoře.</p>';
+    return [s.day,`<li class="${cls}"><span class="cd">${esc(DAYS[s.day])}</span><span class="cs">${esc(st)}</span>${s.late?`<span class="ev e-hum">pozdě ${s.late}</span>`:''}</li>`]}));
+  const ph=$('sim-phones');const f=document.activeElement;const fb=ph.contains(f)&&f.dataset.a?f.dataset:null;
+  const views=S.order.map(id=>[id,phoneView(id)]);
+  if(views.length)patch(ph,cache.phones,views.map(([id,v])=>[id,v.html]));
+  else{cache.phones.clear();ph.innerHTML='<p class="empty">Zatím žádná nabídka. Zruš termín vlevo nahoře.</p>'}
+  ph.dataset.enter='1';
+  if(fb&&!document.contains(f)){
+    const same=ph.querySelector(`button[data-a="${fb.a}"][data-p="${fb.p}"]${fb.d?`[data-d="${fb.d}"]`:''}`);
+    const to=same||ph.querySelector(`[data-ph="${fb.p}"]`);if(to){if(!same)to.tabIndex=-1;to.focus({preventScroll:true})}
+  }
   renderOverview();
   $('sim-time').textContent=fmt(S.t);
-  $('sim-cancel').disabled=busy||S.pts.A.st==='cancelled';
-  $('sim-sweep').disabled=busy||!Object.values(S.slots).some(s=>s.pending);
-  $('sim-hour').disabled=busy||!Object.values(S.pts).some(p=>p.st==='offered'&&p.offers.some(d=>S.slots[d].occ===null));
+  $('sim').classList.toggle('busy',busy);
+  const cancelled=S.pts.A.st==='cancelled',pending=Object.values(S.slots).some(s=>s.pending);
+  const hourOk=Object.values(S.pts).some(p=>p.st==='offered'&&p.offers.some(d=>S.slots[d].occ===null));
+  const phoneOk=views.some(([,v])=>v.act);
+  $('sim-cancel').disabled=cancelled;$('sim-sweep').disabled=!pending;$('sim-hour').disabled=!hourOk;
+  const next=!cancelled?'sim-cancel':pending?'sim-sweep':phoneOk?null:hourOk?'sim-hour':'sim-reset';
+  for(const id of ['sim-cancel','sim-sweep','sim-hour','sim-reset']){$(id).classList.toggle('primary',id===next);$(id).classList.toggle('ghost',id==='sim-reset'&&id!==next)}
 }
 $('sim-cancel').addEventListener('click',()=>!busy&&onCancel());
 $('sim-sweep').addEventListener('click',()=>!busy&&onSweep());
@@ -635,10 +707,17 @@ $('ov-list').addEventListener('toggle',e=>{const d=+e.target.dataset.d;if(e.targ
 $('sim-phones').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||busy)return;const {a,p,d}=b.dataset;if(a==='accept')onAccept(p,+d);if(a==='decline')onDecline(p);if(a==='queue')onQueue(p,+d);if(a==='optout')onOptout(p)});
 init();
 
-/* hero animation: play when visible, replay on click */
-document.documentElement.classList.add('js');
-const hero=$('hero');
-const play=()=>{hero.classList.add('reset');hero.classList.remove('on');void hero.offsetWidth;hero.classList.remove('reset');requestAnimationFrame(()=>requestAnimationFrame(()=>hero.classList.add('on')))};
+/* hero animation: play when visible, replay on click; narrow screens crop to two candidates */
+const hero=$('hero'),heroSvg=hero.querySelector(':scope>svg'),fly=$('hero-fly');
+const narrow=matchMedia('(max-width:600px)');
+const fit=()=>heroSvg.setAttribute('viewBox',narrow.matches?'0 0 424 318':'0 0 560 318');
+fit();narrow.addEventListener('change',fit);
+if(reduce)fly.setAttribute('dur','0.01s');
+const play=()=>{
+  hero.classList.add('reset');hero.classList.remove('on');try{fly.endElement()}catch{}
+  void hero.offsetWidth;hero.classList.remove('reset');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{hero.classList.add('on');fly.beginElementAt(reduce?0:2.6)}));
+};
 const heroObs=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){play();heroObs.disconnect()}}},{threshold:.35});
 heroObs.observe(hero);
 hero.querySelector('.replay').addEventListener('click',play);
