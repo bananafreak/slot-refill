@@ -6,7 +6,7 @@ import {
   cookieGrantsAccess,
 } from "@/lib/access";
 import { readClinicContext } from "@/lib/clinic-context";
-import { demoWriteFromEnv, refuseDemoWrite } from "@/lib/demo/guard";
+import { demoWrite, refuseDemoWrite } from "@/lib/demo/guard";
 import {
   createMedevioClient,
   medevioConfigFromEnv,
@@ -142,7 +142,7 @@ async function load(days: number, now: Date) {
     lastActionAt: overview.lastActionAt,
     display: displayOverview(overview, (id) => calendars.get(id) ?? ""),
     // The live demo exists only over the test clinic (ticket 10).
-    demo: refuseDemoWrite(demoWriteFromEnv(medevioConfig)) === null,
+    demo: refuseDemoWrite(demoWrite(medevioConfig)) === null,
   };
 }
 

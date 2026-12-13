@@ -26,12 +26,6 @@ describe("refuseDemoCancel", () => {
     );
   });
 
-  it("refuses when no test clinic is configured", () => {
-    expect(refuseDemoCancel({ ...allowed, testClinicSlug: undefined })).toBe(
-      "not-test-clinic",
-    );
-  });
-
   it("refuses the production API", () => {
     expect(
       refuseDemoCancel({ ...allowed, apiBaseUrl: "https://api.medevio.cz" }),

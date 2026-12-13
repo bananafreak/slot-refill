@@ -6,7 +6,7 @@ import {
   cookieGrantsAccess,
 } from "@/lib/access";
 import type { CalendarEntry } from "@/lib/demo/demo";
-import { demoWriteFromEnv, refuseDemoWrite } from "@/lib/demo/guard";
+import { demoWrite, refuseDemoWrite } from "@/lib/demo/guard";
 import { readDemo } from "@/lib/demo/read-demo";
 import {
   createMedevioClient,
@@ -41,7 +41,7 @@ export default async function DemoPage() {
   try {
     const config = medevioConfigFromEnv();
     // The panes open patients' offer links: never outside the test clinic.
-    if (refuseDemoWrite(demoWriteFromEnv(config))) {
+    if (refuseDemoWrite(demoWrite(config))) {
       return (
         <main>
           <h1>Živá ukázka běží jen nad testovací klinikou.</h1>

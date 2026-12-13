@@ -7,6 +7,9 @@ import type { SeedRole } from "./plan.ts";
 
 export const SEED_SOURCE = "slot-refill-seed";
 
+/** The test clinic (ticket 01); the live demo runs over it and nowhere else (ticket 10). */
+export const TEST_CLINIC_SLUG = "connect-test-pavel-bukartyk";
+
 /** The test clinic's request types (ticket 01): eligible, and one that must not be moved. */
 export const SEED_TYPES = {
   eligible: "a62ea4f5-4f75-427f-8f0e-d93b66aa7d23", // Objednání vyšetření

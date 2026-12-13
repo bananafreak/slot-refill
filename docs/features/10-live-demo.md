@@ -47,7 +47,8 @@ and "Zkontrolovat teď" runs the sweep (08).
   shared with `pnpm seed:cancel`). Medevio's webhook then starts the run on the deployed app, as
   for a real patient. The server picks the appointment; nothing comes from the browser.
 - The guard (`src/lib/demo/guard.ts`, tests in `guard.test.ts`): only `api.medevio.dev`, only when
-  `MEDEVIO_CLINIC_SLUG` equals `DEMO_TEST_CLINIC_SLUG` (unset turns the buttons off), and a cancel
+  `MEDEVIO_CLINIC_SLUG` is the test clinic (`TEST_CLINIC_SLUG` in the roster, next to its request
+  types; no variable to set), and a cancel
   only for a patient among the seeded ones found by external id.
 - "Připravit další kolo" books the next appointment to cancel through the seed's plan
   (`bookNextToCancel`): only the cancelling patient's step, nothing imported. The seed now skips
@@ -69,6 +70,5 @@ and "Zkontrolovat teď" runs the sweep (08).
   and no link.
 
 ## Next
-1. Set `DEMO_TEST_CLINIC_SLUG` in `.env.local` and on Vercel (production) to the test clinic's slug.
-2. On the deployed `/demo`: Připravit další kolo → Pacient zruší termín → Obnovit → Beru on one
+1. On the deployed `/demo`: Připravit další kolo → Pacient zruší termín → Obnovit → Beru on one
    page → Obnovit; three cycles without a reset. Each cancel is Pavel's go for that run.

@@ -9,7 +9,7 @@ import {
 } from "@/lib/access";
 import {
   type DemoRefusal,
-  demoWriteFromEnv,
+  demoWrite,
   refuseDemoCancel,
   refuseDemoWrite,
 } from "@/lib/demo/guard";
@@ -44,7 +44,7 @@ function medevio() {
   const config = medevioConfigFromEnv();
   return {
     client: createMedevioClient(config),
-    write: demoWriteFromEnv(config),
+    write: demoWrite(config),
   };
 }
 

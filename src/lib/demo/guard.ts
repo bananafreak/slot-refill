@@ -1,3 +1,5 @@
+import { TEST_CLINIC_SLUG } from "../seed/roster.ts";
+
 // The live demo (ticket 10) runs only on the test API, in the configured test clinic: the page
 // opens patients' offer links, so a real clinic never gets it. Its writes of its own, booking the
 // next appointment to cancel and cancelling it on the patient's behalf, check the same; a cancel only for a seeded invented patient (ticket 02). The API refuses a patient id
@@ -6,8 +8,8 @@
 export type DemoWrite = {
   apiBaseUrl: string;
   clinicSlug: string;
-  /** DEMO_TEST_CLINIC_SLUG: unset turns the demo's buttons off. */
-  testClinicSlug: string | undefined;
+  /** The seeded test clinic (ticket 02). */
+  testClinicSlug: string;
 };
 
 export type DemoCancel = DemoWrite & {
@@ -16,15 +18,15 @@ export type DemoCancel = DemoWrite & {
   patientId: string;
 };
 
-/** The deployment's side of the check: its Medevio API and clinic, and DEMO_TEST_CLINIC_SLUG. */
-export function demoWriteFromEnv(
-  medevio: { baseUrl: string; clinicSlug: string },
-  env: Record<string, string | undefined> = process.env,
-): DemoWrite {
+/** The deployment's side of the check: its Medevio API and clinic, against the test clinic. */
+export function demoWrite(medevio: {
+  baseUrl: string;
+  clinicSlug: string;
+}): DemoWrite {
   return {
     apiBaseUrl: medevio.baseUrl,
     clinicSlug: medevio.clinicSlug,
-    testClinicSlug: env.DEMO_TEST_CLINIC_SLUG?.trim() || undefined,
+    testClinicSlug: TEST_CLINIC_SLUG,
   };
 }
 
@@ -34,7 +36,7 @@ export function refuseDemoWrite(write: DemoWrite): DemoRefusal | null {
   if (new URL(write.apiBaseUrl).hostname !== "api.medevio.dev") {
     return "not-test-api";
   }
-  if (!write.testClinicSlug || write.clinicSlug !== write.testClinicSlug) {
+  if (write.clinicSlug !== write.testClinicSlug) {
     return "not-test-clinic";
   }
   return null;
