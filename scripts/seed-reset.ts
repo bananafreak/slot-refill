@@ -11,6 +11,7 @@ import {
   medevioConfigFromEnv,
 } from "../src/lib/medevio/client.ts";
 import { assertTestApi } from "../src/lib/seed/clinic.ts";
+import { checkFlush, type FlushResult } from "../src/lib/seed/reset.ts";
 import { runSeed } from "../src/lib/seed/seed.ts";
 
 const PAGE = 100;
@@ -32,10 +33,13 @@ try {
     );
     console.log("Irreversible. Reset with: pnpm seed:reset --go");
   } else {
-    const deleted =
-      await medevio.delete<Record<string, unknown>>("/patientRecords");
+    // The default soft flush skips records; only a hard flush empties the clinic.
+    const deleted = await medevio.delete<FlushResult>(
+      "/patientRecords?hardFlush=true",
+    );
     console.log("Deleted:");
     console.table(deleted);
+    checkFlush(deleted);
     // The delete counts deleted tags without naming them; the API cannot recreate ours.
     findExtensionTags((await readClinicContext(medevio)).tags);
     console.log("The three extension tags are in place.\n");

@@ -67,6 +67,10 @@ roster moves Pavel's e-mail to the latest candidate (`later-6`), so it needs a r
 refuses a second patient with an e-mail (rule 4) and says so. The clinic also holds "Patient
 Zero", added by hand with an e-mail; a reset deletes it too.
 
+Found on the first reset: `DELETE /patientRecords` defaults to a soft flush, which skipped all
+7 records, deleted nothing and still answered `success: true`; the spec does not say why it
+skips. The reset now asks for `hardFlush=true` and stops before seeding when anything is skipped.
+
 Commands: `pnpm seed` (plan and roster state; `--write` creates), `pnpm seed:cancel`
 (`--go` cancels), `pnpm seed:reset` (`--go` deletes every patient, checks the tags, seeds).
 
