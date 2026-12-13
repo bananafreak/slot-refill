@@ -50,6 +50,11 @@ A message to one patient showing every freed slot that fits them right now; it b
 the patient accepts one.
 _Avoid_: invitation, proposal, nabídka (in code)
 
+**Done request**:
+A request the clinic has marked done ("Vyřízeno"); a clinic-booked one is done at once, while its
+visit is ahead. Our message reopens it, so the extension marks it done again right after.
+_Avoid_: closed, resolved (in UI)
+
 **Offer-sent tag**:
 The "Dřívější termín: nabídka odeslána" tag on a request that has been sent an offer, so the
 clinic sees the state in Medevio; removed after a move.
@@ -74,7 +79,8 @@ A patient's choice to receive no more offers from the clinic.
 _Avoid_: unsubscribe, block
 
 **Pause**:
-Seven days without offers for a patient who ignored the last one; answering in any way ends it.
+Seven days without offers for a patient who let the last offer's link expire unanswered; answering
+in any way ends it.
 _Avoid_: cooldown, penalty, limit
 
 **Clinic link**:

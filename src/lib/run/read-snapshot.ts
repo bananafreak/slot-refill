@@ -5,7 +5,6 @@ import { HORIZON_MONTHS } from "../planner/candidates.ts";
 import { WINDOW_DAYS } from "../planner/freed-slots.ts";
 import type {
   CancelledReservation,
-  Message,
   OpenSlot,
   PatientRequest,
   Reservation,
@@ -13,14 +12,11 @@ import type {
   Snapshot,
 } from "../planner/snapshot.ts";
 import { addPragueCalendar } from "../prague-time.ts";
+import { readThreads, searchAll } from "./read-pages.ts";
 
 // The Medevio adapter's read side: builds the planner's snapshot from the API. It decides
 // nothing (the planner does); it only scopes reads (eligible types, the window, the calendars of cancelled
 // appointments) and maps API shapes to domain ones. Field names come from the OpenAPI spec 1.0.46.
-
-const PAGE = 100;
-/** A run reads at most this many pages per search; more means the window needs splitting. */
-const MAX_PAGES = 30;
 
 type ReservationRow = {
   id: string;
@@ -36,6 +32,7 @@ type RequestFields = {
   id: string;
   patientId: string;
   createdAt: string;
+  doneAt: string | null;
   clinicId: string | null;
   userECRF: { id: string };
   tags: { id: string }[];
@@ -59,46 +56,6 @@ type SlotRow = {
   windowId: string | null;
   type: "regular" | "groupEvent";
 };
-
-/** Searches page by page; refuses to go on past MAX_PAGES rather than plan on part of the data. */
-async function searchAll<T>(
-  medevio: MedevioClient,
-  path: string,
-  body: Record<string, unknown>,
-): Promise<T[]> {
-  const rows: T[] = [];
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const batch = await medevio.post<T[]>(path, {
-      ...body,
-      pagination: { limit: PAGE, offset: page * PAGE },
-    });
-    rows.push(...batch);
-    if (batch.length < PAGE) return rows;
-  }
-  throw new Error(`${path} returned more than ${MAX_PAGES * PAGE} rows`);
-}
-
-/** A request's thread, oldest first, all pages. */
-async function readMessages(
-  medevio: MedevioClient,
-  requestId: string,
-): Promise<Message[]> {
-  const messages: (Message & { id: string })[] = [];
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const after = messages.at(-1)?.id;
-    const batch = await medevio.get<(Message & { id: string })[]>(
-      `/patientRequests/${encodeURIComponent(requestId)}/messages?limit=${PAGE}${after ? `&afterMessageId=${after}` : ""}`,
-    );
-    messages.push(...batch);
-    if (batch.length < PAGE) break;
-  }
-  return messages.map(({ createdAt, senderType, origin, text }) => ({
-    createdAt,
-    senderType,
-    origin,
-    text,
-  }));
-}
 
 const toReservation = (
   row: ReservationRow,
@@ -126,6 +83,7 @@ function toRequest(
     createdAt: fields.createdAt,
     inClinic,
     paymentStatus: fields.payment?.status ?? null,
+    done: fields.doneAt !== null,
     tagIds: fields.tags.map((tag) => tag.id),
     reservations: reservations.map((row) => toReservation(row, fields.id)),
     messages: [],
@@ -186,53 +144,62 @@ export async function readSnapshot(
       snapshot.cancelled.map((r) => [`${r.typeId}|${r.calendarId}`, r]),
     ).values(),
   ];
-  const [openSlots, activeRows, taggedRows, optedOutRows] = await Promise.all([
-    Promise.all(
-      pairs.map(async ({ typeId, calendarId }) => {
-        const rows = await medevio.post<SlotRow[]>(
-          "/calendar/available-slots/search",
-          {
-            userECRFId: typeId,
-            filter: {
-              calendarIds: [calendarId],
-              since: now.toISOString(),
-              until: windowEnd.toISOString(),
+  const [openSlots, activeRows, taggedRows, optedOutRows, offeredRows] =
+    await Promise.all([
+      Promise.all(
+        pairs.map(async ({ typeId, calendarId }) => {
+          const rows = await medevio.post<SlotRow[]>(
+            "/calendar/available-slots/search",
+            {
+              userECRFId: typeId,
+              filter: {
+                calendarIds: [calendarId],
+                since: now.toISOString(),
+                until: windowEnd.toISOString(),
+              },
             },
+          );
+          return rows.map(
+            (row): OpenSlot => ({
+              calendarId: row.calendarId,
+              typeId,
+              start: row.start,
+              end: row.end,
+              windowId: row.windowId,
+              group: row.type !== "regular",
+            }),
+          );
+        }),
+      ),
+      // Later appointments: the candidates, and the marks our moves left.
+      searchAll<ReservationSearchRow>(
+        medevio,
+        "/calendar/reservations/search",
+        {
+          filter: {
+            since: now.toISOString(),
+            until: addPragueCalendar(now, {
+              months: HORIZON_MONTHS,
+            }).toISOString(),
+            canceled: false,
+            calendarIds,
+            patientRequestFilter: eligible,
           },
-        );
-        return rows.map(
-          (row): OpenSlot => ({
-            calendarId: row.calendarId,
-            typeId,
-            start: row.start,
-            end: row.end,
-            windowId: row.windowId,
-            group: row.type !== "regular",
-          }),
-        );
+        },
+      ),
+      // The queue, with every appointment of each request; done or not (spec: Done requests).
+      searchAll<RequestSearchRow>(medevio, "/patientRequests/search", {
+        filter: { tags: [tags.interest], ...eligible },
       }),
-    ),
-    // Later appointments: the candidates, and the marks our moves left.
-    searchAll<ReservationSearchRow>(medevio, "/calendar/reservations/search", {
-      filter: {
-        since: now.toISOString(),
-        until: addPragueCalendar(now, {
-          months: HORIZON_MONTHS,
-        }).toISOString(),
-        canceled: false,
-        calendarIds,
-        patientRequestFilter: eligible,
-      },
-    }),
-    // The queue, with every appointment of each request; done or not (spec: Done requests).
-    searchAll<RequestSearchRow>(medevio, "/patientRequests/search", {
-      filter: { tags: [tags.interest], ...eligible },
-    }),
-    // Opt-out holds for the patient, whatever request it sits on.
-    searchAll<RequestSearchRow>(medevio, "/patientRequests/search", {
-      filter: { tags: [tags.optOut] },
-    }),
-  ]);
+      // Opt-out holds for the patient, whatever request it sits on.
+      searchAll<RequestSearchRow>(medevio, "/patientRequests/search", {
+        filter: { tags: [tags.optOut] },
+      }),
+      // So does an open offer: one at a time per patient.
+      searchAll<RequestSearchRow>(medevio, "/patientRequests/search", {
+        filter: { tags: [tags.offerSent] },
+      }),
+    ]);
   snapshot.openSlots = openSlots.flat();
 
   const requests = new Map<string, PatientRequest>();
@@ -250,17 +217,17 @@ export async function readSnapshot(
     );
   }
   // A search row carries all of the request's appointments: it replaces the windowed one.
-  for (const row of [...optedOutRows, ...taggedRows]) {
+  for (const row of [...optedOutRows, ...offeredRows, ...taggedRows]) {
     requests.set(row.id, toRequest(row, row.isInClinic, row.reservations));
   }
-  const queue = taggedRows.filter((row) => row.isInClinic);
-  const threads = await Promise.all(
-    queue.map((row) => readMessages(medevio, row.id)),
-  );
-  queue.forEach((row, index) => {
-    const request = requests.get(row.id);
-    if (request) request.messages = threads[index] ?? [];
-  });
   snapshot.requests = [...requests.values()];
+  // Threads hold the queue's places and who was offered which slot (no database, ADR-004).
+  await readThreads(
+    medevio,
+    snapshot.requests.filter(
+      (request) =>
+        request.inClinic && config.eligibleTypeIds.includes(request.typeId),
+    ),
+  );
   return snapshot;
 }

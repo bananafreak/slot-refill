@@ -127,3 +127,19 @@ export function formatPragueDateTime(iso: string): string {
   const c = wallClock(new Date(iso));
   return `${c.day}. ${c.month}. ${c.year} ${c.hour}:${String(c.minute).padStart(2, "0")}`;
 }
+
+const WEEKDAYS = ["ne", "po", "út", "st", "čt", "pá", "so"];
+
+/** "čt 17. 12. v 9:00": a slot as a patient reads it; the offer is matched again by it. */
+export function formatPragueSlot(iso: string): string {
+  const c = wallClock(new Date(iso));
+  const weekday =
+    WEEKDAYS[new Date(Date.UTC(c.year, c.month - 1, c.day)).getUTCDay()];
+  return `${weekday} ${c.day}. ${c.month}. v ${c.hour}:${String(c.minute).padStart(2, "0")}`;
+}
+
+/** "8. 1.": a day without the year, as in a short message. */
+export function formatPragueDay(iso: string): string {
+  const c = wallClock(new Date(iso));
+  return `${c.day}. ${c.month}.`;
+}

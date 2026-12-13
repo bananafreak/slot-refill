@@ -14,18 +14,23 @@ try {
   const result = await dryRun(medevio, runConfigFromEnv(), trigger);
   console.log(
     trigger.kind === "sweep"
-      ? "Sweep: only slots our moves freed (and, from ticket 05, slots already offered)."
+      ? "Sweep: only slots our moves freed and slots already offered."
       : `Announced cancellation: reservation ${trigger.reservationId}.`,
   );
+  if (result.stopped)
+    console.log("The stop switch is on (STOPPED): nothing would be sent.");
   for (const slot of result.freedSlots) {
-    console.log(`\nFreed slot ${slot.startPrague} (${slot.source})`);
+    console.log(
+      `\nFreed slot ${slot.startPrague} (${slot.source}), wave of ${slot.waveSize}, offered before to ${slot.offeredBefore}`,
+    );
     console.table(
       slot.candidates.map(
-        ({ rank, patient, queue, interestAt, appointment }) => ({
+        ({ rank, patient, queue, interestAt, appointment, offer }) => ({
           rank,
           patient,
           queue: queue ? `since ${interestAt}` : "",
           appointment: appointment ?? "none",
+          offer: offer ?? "",
         }),
       ),
     );

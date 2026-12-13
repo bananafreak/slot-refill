@@ -1,5 +1,6 @@
 import { addPragueCalendar } from "../prague-time.ts";
 import { noteMarksMoveFrom } from "./marks.ts";
+import { patientsOffered } from "./offer-message.ts";
 import type {
   CancelledReservation,
   OpenSlot,
@@ -10,15 +11,16 @@ import type {
 
 // Freed slots: cancelled appointments whose time is still free in the live calendar and that a
 // run may offer. Only an announced cancellation (a patient's own, by webhook) or a time our own
-// move freed enters; the sweep never starts an unknown cancellation, because the data cannot tell
-// a patient's cancel from the clinic's (ADR-003).
+// move freed enters; the sweep keeps going with those and with times we already offered, but
+// never starts an unknown cancellation, because the data cannot tell a patient's cancel from the
+// clinic's (ADR-003).
 
 /** Freed slots are offered within this many days ahead (spec: 60). */
 export const WINDOW_DAYS = 60;
 /** One run takes at most this many freed slots, nearest first (spec: 10). */
 export const MAX_SLOTS_PER_RUN = 10;
 
-export type FreedSlotSource = "announced" | "our-move";
+export type FreedSlotSource = "announced" | "our-move" | "offered";
 
 export type FreedSlot = {
   calendarId: string;
@@ -175,7 +177,9 @@ function sourceOf(
           !other.canceledAt && noteMarksMoveFrom(other.note, reservation.start),
       ),
   );
-  return movedByUs ? "our-move" : null;
+  if (movedByUs) return "our-move";
+  const start = cancelled[0]?.start ?? "";
+  return patientsOffered(snapshot, start).length > 0 ? "offered" : null;
 }
 
 /** The live calendar's free time at the cancelled start; a regular slot wins over a group seat. */

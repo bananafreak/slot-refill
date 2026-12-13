@@ -1,6 +1,6 @@
 # 04 · Freed slots and candidates
 
-Status: first pass done (2026-12-13); the pause is the second pass
+Status: done (2026-12-13); the pause came with 05
 
 ## What to build
 Pure, tested domain functions plus the API reads behind them: freed slots (from a patient's

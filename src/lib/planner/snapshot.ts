@@ -42,6 +42,8 @@ export type PatientRequest = {
   inClinic: boolean;
   /** The invoice's status, null without one; an unpaid one blocks a move. */
   paymentStatus: string | null;
+  /** Done ("Vyřízeno"): a clinic-booked request is done at once; our message reopens it. */
+  done: boolean;
   tagIds: string[];
   /** The request's appointments as read, cancelled ones included. */
   reservations: Reservation[];
@@ -91,4 +93,26 @@ export type RunConfig = {
   activeSince: Date;
   /** No slot starting sooner than this is offered (MIN_LEAD_HOURS). */
   minLeadHours: number;
+  /** The stop switch (STOPPED): no offers and no moves. */
+  stopped: boolean;
+  /** Candidates per freed slot in one wave: more when the slot starts within `urgentHours`. */
+  waves: { size: number; urgentSize: number; urgentHours: number };
 };
+
+/**
+ * What a run does in Medevio, in this order; the adapter carries each out and decides nothing.
+ * An offer's message is built by the adapter, which holds the link secret.
+ */
+export type Step =
+  | {
+      kind: "send-offer";
+      requestId: string;
+      /** Medevio sends nothing for a repeated id, so a repeated run is harmless. */
+      clientMessageId: string;
+      /** The freed slot the offer names. */
+      slotStart: string;
+      /** The appointment it would bring forward; null for a tagged request without one. */
+      appointmentStart: string | null;
+    }
+  | { kind: "add-tag"; requestId: string; tagId: string }
+  | { kind: "mark-done"; requestId: string };

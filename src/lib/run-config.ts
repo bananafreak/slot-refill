@@ -22,7 +22,40 @@ export function runConfigFromEnv(env: Env = process.env): RunConfig {
       "Set ACTIVE_SINCE to the switch-on time (ISO 8601, Prague time without an offset)",
     );
   }
-  return { eligibleTypeIds, activeSince, minLeadHours: minLeadHours(env) };
+  return {
+    eligibleTypeIds,
+    activeSince,
+    minLeadHours: minLeadHours(env),
+    stopped: stopped(env),
+    waves: {
+      size: wholeNumber(env, "WAVE_SIZE", 3, 1),
+      urgentSize: wholeNumber(env, "WAVE_SIZE_URGENT", 5, 1),
+      urgentHours: wholeNumber(env, "URGENT_HOURS", 48, 0),
+    },
+  };
+}
+
+/** STOPPED: "true" or "false" (unset is false); anything else stops the run from starting. */
+function stopped(env: Env): boolean {
+  const value = env.STOPPED?.trim().toLowerCase() || "false";
+  if (value !== "true" && value !== "false") {
+    throw new Error('STOPPED must be "true" or "false"');
+  }
+  return value === "true";
+}
+
+/** A whole number of at least `min`, `fallback` when unset. */
+function wholeNumber(
+  env: Env,
+  name: string,
+  fallback: number,
+  min: number,
+): number {
+  const value = Number(env[name]?.trim() || fallback);
+  if (!Number.isInteger(value) || value < min) {
+    throw new Error(`${name} must be a whole number, at least ${min}`);
+  }
+  return value;
 }
 
 /** MIN_LEAD_HOURS, 3 when unset. */

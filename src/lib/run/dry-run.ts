@@ -11,7 +11,7 @@ import { formatPragueDateTime } from "../prague-time.ts";
 import { readSnapshot } from "./read-snapshot.ts";
 
 // What a run would do, without doing it: the freed slots it takes and each one's candidates in
-// the order they would be offered, plus what it leaves and why. Reads only. For the clinic (behind
+// the order they would be offered, who this run would message, plus what it leaves and why. Reads only. For the clinic (behind
 // its link) and for checking a run against the test clinic; it becomes the dry-run pilot later.
 // It carries what the clinic reads: times, patient names, reasons, and the reservation ids that
 // replay an announcement.
@@ -19,17 +19,24 @@ import { readSnapshot } from "./read-snapshot.ts";
 export type DryRun = {
   ranAt: string;
   trigger: Trigger;
+  /** The stop switch is on: nothing would be sent. */
+  stopped: boolean;
   freedSlots: {
     start: string;
     startPrague: string;
     source: FreedSlotSource;
     reservationIds: string[];
+    waveSize: number;
+    /** Patients offered this slot by earlier runs. */
+    offeredBefore: number;
     candidates: {
       rank: number;
       patient: string;
       queue: boolean;
       interestAt: string | null;
       appointment: string | null;
+      /** This run would send them an offer, or an earlier one did. */
+      offer: "now" | "earlier" | null;
     }[];
     skipped: { patient: string; reason: SkipReason }[];
   }[];
@@ -53,11 +60,14 @@ export async function dryRun(
   return {
     ranAt: now.toISOString(),
     trigger,
-    freedSlots: plan.freedSlots.map(({ slot, candidates, skipped }) => ({
+    stopped: config.stopped,
+    freedSlots: plan.freedSlots.map(({ slot, wave, candidates, skipped }) => ({
       start: slot.start,
       startPrague: formatPragueDateTime(slot.start),
       source: slot.source,
       reservationIds: slot.reservationIds,
+      waveSize: wave.size,
+      offeredBefore: wave.offeredBefore.length,
       candidates: candidates.map((candidate, index) => ({
         rank: index + 1,
         patient: candidate.patientName,
@@ -68,6 +78,11 @@ export async function dryRun(
         appointment: candidate.appointment
           ? formatPragueDateTime(candidate.appointment.start)
           : null,
+        offer: wave.sending.includes(candidate)
+          ? "now"
+          : wave.offeredBefore.includes(candidate.patientId)
+            ? "earlier"
+            : null,
       })),
       skipped: skipped.map((skip) => ({
         patient: skip.patientName,

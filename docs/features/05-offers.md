@@ -1,6 +1,6 @@
 # 05 · Offers in waves
 
-Status: todo
+Status: first pass built (2026-12-13); live send against the test clinic waits for Pavel's go
 
 ## What to build
 A run that sends offers: a wave per freed slot sized by urgency (5 within 48 h, else 3, config), one message per patient with a signed
@@ -14,10 +14,45 @@ Second pass, after the first end-to-end move: quiet hours (config, default 20:00
 after 1 h or half the time to the slot.
 
 ## Done when
-- [ ] Running twice, or a cancellation event and a sweep at once, sends nothing new.
+- [x] Running twice, or a cancellation event and a sweep at once, sends nothing new (unit tests;
+      live repeat with the first send).
 - [ ] Offers show up in the request threads in Medevio.
 - [ ] Noted (from 02): does marking a request done again right after a message leave any trace
       for the clinic (list, notification, history)?
 
 ## Blocked by
 04.
+
+## Result (2026-12-13, first pass)
+- `planRun` now returns `steps` (send-offer, add-tag, mark-done) and a `wave` per freed slot
+  (`src/lib/planner/waves.ts`), tested in `offers.test.ts`; scenario helpers moved to
+  `test-clinic.ts`. Wave of `WAVE_SIZE_URGENT` (5) when the slot starts within `URGENT_HOURS` (48,
+  real hours), else `WAVE_SIZE` (3); `STOPPED=true` plans no steps. A malformed value refuses the
+  run.
+- Who was offered what is read back from our messages (`offer-message.ts`; ADR-004 addendum):
+  Medevio does not return `clientMessageId`. So the sweep keeps going with an offered slot (source
+  `offered`), a slot's wave counts patients already offered, and a repeat sends nothing.
+  `clientMessageId` is `offer:<calendar>:<slot start>` as the second guard.
+- One open offer per patient: a patient whose tagged request got our offer in the last 24 h + 7 days
+  gets no new one (the open link, then the pause; this closes 04's second pass). A reaction removes
+  the tag (06) and ends it. Within a run a patient gets one offer, for the nearest slot whose wave
+  takes them.
+- Offer text (`offerText`): the brief's copy without "nejbližší", since the named slot is the one
+  whose wave took the patient and an earlier one may also fit; the page shows all (06). The keep
+  sentence reads "Když odmítnete nebo nic neuděláte, váš současný termín zůstává."; a patient
+  without an appointment gets neither the bracket nor that sentence.
+- Signed link `/nabidka/<token>` (`offer-link.ts`): request id, appointment start, expiry 24 h,
+  HMAC-SHA256 cut to 128 bits, 80 characters at most. `readOfferLink` is ready for 06. Needs
+  `LINK_SIGNING_SECRET` and `APP_URL` (on Vercel it falls back to the production domain).
+- Adapter: the snapshot carries `done` (`doneAt`), the offer-sent tag search, and the threads of
+  every eligible request in the clinic (8 at a time); `execute.ts` sends message → tag → `PUT
+  …/resolve` and on a failure skips the rest of that request's steps. `pnpm offers [id]` runs for
+  real; `pnpm dry-run [id]` shows the wave per candidate (`now`, `earlier`).
+- Known gaps, accepted for the first pass:
+  - A run that dies between the message and the tag (or gets 409 `DUPLICATE_KEY` from an
+    overlapping run that then dies) leaves the offer untagged and a done request reopened; nothing
+    repairs it. Telling it from a reaction needs 06's traces.
+  - Two webhook runs for two different new slots at the same moment can each send the same top
+    patient an offer (different message ids). Needs two patients' cancellations within seconds.
+  - Every run reads the thread of every eligible request with an appointment in 6 months; watch
+    the run time once a real clinic is in reach.

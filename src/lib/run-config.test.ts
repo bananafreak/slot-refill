@@ -13,7 +13,37 @@ describe("runConfigFromEnv", () => {
       eligibleTypeIds: ["type-a", "type-b"],
       activeSince: new Date("2026-12-13T09:00:00Z"),
       minLeadHours: 4,
+      stopped: false,
+      waves: { size: 3, urgentSize: 5, urgentHours: 48 },
     });
+  });
+
+  it("reads the stop switch and the wave sizes", () => {
+    const config = runConfigFromEnv({
+      ...ENV,
+      STOPPED: "true",
+      WAVE_SIZE: "2",
+      WAVE_SIZE_URGENT: "4",
+      URGENT_HOURS: "24",
+    });
+    expect(config.stopped).toBe(true);
+    expect(config.waves).toEqual({ size: 2, urgentSize: 4, urgentHours: 24 });
+    expect(runConfigFromEnv({ ...ENV, STOPPED: "false" }).stopped).toBe(false);
+  });
+
+  it("refuses to run on a stop switch or wave size it cannot read, rather than guess", () => {
+    expect(() => runConfigFromEnv({ ...ENV, STOPPED: "yes" })).toThrow(
+      /STOPPED/,
+    );
+    expect(() => runConfigFromEnv({ ...ENV, WAVE_SIZE: "0" })).toThrow(
+      /WAVE_SIZE/,
+    );
+    expect(() => runConfigFromEnv({ ...ENV, WAVE_SIZE_URGENT: "2.5" })).toThrow(
+      /WAVE_SIZE_URGENT/,
+    );
+    expect(() => runConfigFromEnv({ ...ENV, URGENT_HOURS: "-1" })).toThrow(
+      /URGENT_HOURS/,
+    );
   });
 
   it("reads a switch-on date in summer as summer time, and a bare date as Prague midnight", () => {

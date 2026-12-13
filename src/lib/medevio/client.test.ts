@@ -101,6 +101,19 @@ describe("Medevio client", () => {
     });
   });
 
+  it("puts to a clinic path without a body", async () => {
+    const { fetch, calls } = fakeFetch(200, { data: { status: "OK" } });
+    const medevio = createMedevioClient(config, fetch);
+
+    await medevio.put("/patientRequests/req-1/resolve");
+
+    expect(calls[0]?.url).toBe(
+      "https://api.medevio.dev/external/v1/clinics/test-clinic/patientRequests/req-1/resolve",
+    );
+    expect(calls[0]?.init.method).toBe("PUT");
+    expect(calls[0]?.init.body).toBeUndefined();
+  });
+
   it("deletes a clinic path without a body", async () => {
     const { fetch, calls } = fakeFetch(200, { data: { success: true } });
     const medevio = createMedevioClient(config, fetch);
