@@ -26,16 +26,18 @@ export function demoVersion(demo: Demo): { arrival: string } {
 type Page = { path: string; state: OfferState };
 
 /**
- * The patient pages to reload in the background after a read: once someone answered, theirs, and
- * every page still to answer, whose offered time may be gone now. A page new in this read is
- * loading for the first time; a decided page changes only with its own state.
+ * The patient pages to reload in the background after a read. Once someone answered, theirs. Once
+ * someone answered or a new wave went out, every page still to answer: its offered time may be
+ * gone, or a newly freed one may fit it. A page new in this read is loading for the first time; a
+ * decided page changes only with its own state.
  */
 export function pagesToReload(before: Page[], after: Page[]): string[] {
   const was = new Map(before.map((p) => [p.path, p.state]));
   const answered = after.filter(
     (p) => was.has(p.path) && was.get(p.path) !== p.state,
   );
-  if (answered.length === 0) return [];
+  const newWave = after.some((p) => !was.has(p.path));
+  if (answered.length === 0 && !newWave) return [];
   return after
     .filter(
       (p) => answered.includes(p) || (p.state === "waiting" && was.has(p.path)),

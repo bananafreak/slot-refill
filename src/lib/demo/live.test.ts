@@ -53,13 +53,18 @@ describe("pagesToReload", () => {
     ).toEqual(["/a", "/b"]);
   });
 
-  it("leaves a new offer's page alone: it is loading for the first time", () => {
+  it("reloads the pages still to answer when a new wave goes out: a new freed time may fit them", () => {
+    // Pavel's run: Eva cancelled, five others got the offer, Jana's open page lacked the new time.
     expect(
       pagesToReload(
-        [page("/a", "waiting")],
-        [page("/a", "waiting"), page("/new", "waiting")],
+        [page("/jana", "waiting"), page("/petr", "moved")],
+        [
+          page("/new", "waiting"),
+          page("/jana", "waiting"),
+          page("/petr", "moved"),
+        ],
       ),
-    ).toEqual([]);
+    ).toEqual(["/jana"]);
   });
 });
 
