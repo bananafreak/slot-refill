@@ -65,7 +65,7 @@ export default async function DemoPage() {
     );
     // Keeps reading, less often: one failed read must not end a live demo.
     return (
-      <DemoLive arrival="" pages="" failed>
+      <DemoLive arrival="" failed>
         <main>
           <h1>Ukázku se teď nepodařilo načíst. Zkouším to znovu…</h1>
         </main>
@@ -75,9 +75,9 @@ export default async function DemoPage() {
   const { clinicName, calendarNames, demo } = read;
   const rows = displayRows(demo.rows, (id) => calendarNames.get(id) ?? "");
   const days = byDay(demo.calendar);
-  const { arrival, pages } = demoVersion(demo);
+  const { arrival } = demoVersion(demo);
   return (
-    <DemoLive arrival={arrival} pages={pages}>
+    <DemoLive arrival={arrival}>
       <main className="demo">
         <header className="overview-header">
           <p className="eyebrow">Živá ukázka · testovací klinika</p>

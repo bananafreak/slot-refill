@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Demo, LiveOffer } from "./demo.ts";
-import { demoVersion, nextRead } from "./live.ts";
+import type { Demo, LiveOffer, OfferState } from "./demo.ts";
+import { demoVersion, nextRead, pagesToReload } from "./live.ts";
 
 // How the live demo (ticket 10) re-reads the clinic: what a cancel waits for, and when to read.
 
@@ -34,13 +34,32 @@ describe("demoVersion", () => {
     expect(expired.arrival).toBe(before.arrival);
     expect(arrived.arrival).not.toBe(before.arrival);
   });
+});
 
-  it("changes the pages' version when a patient answers, so open pages reload", () => {
-    const waiting = demoVersion(demo([offer("Jana", "2026-12-14T08:30:00Z")]));
-    const moved = demoVersion(
-      demo([{ ...offer("Jana", "2026-12-14T08:30:00Z"), state: "moved" }]),
-    );
-    expect(moved.pages).not.toBe(waiting.pages);
+describe("pagesToReload", () => {
+  const page = (path: string, state: OfferState) => ({ path, state });
+
+  it("reloads nothing while no patient answers", () => {
+    const offers = [page("/a", "waiting"), page("/b", "waiting")];
+    expect(pagesToReload(offers, offers)).toEqual([]);
+  });
+
+  it("reloads the patient who answered and the ones still to answer, whose time may be gone", () => {
+    expect(
+      pagesToReload(
+        [page("/a", "waiting"), page("/b", "waiting"), page("/c", "declined")],
+        [page("/a", "moved"), page("/b", "waiting"), page("/c", "declined")],
+      ),
+    ).toEqual(["/a", "/b"]);
+  });
+
+  it("leaves a new offer's page alone: it is loading for the first time", () => {
+    expect(
+      pagesToReload(
+        [page("/a", "waiting")],
+        [page("/a", "waiting"), page("/new", "waiting")],
+      ),
+    ).toEqual([]);
   });
 });
 

@@ -31,27 +31,22 @@ const Live = createContext<{
   waiting: boolean;
   /** The last wait ended without new offers. */
   gaveUp: boolean;
-  /** Changes when an offer or its state does; open patient pages reload then. */
-  pages: string;
 }>({
   hold: () => {},
   mark: () => "",
   wait: () => {},
   waiting: false,
   gaveUp: false,
-  pages: "",
 });
 
 export const useDemoLive = () => useContext(Live);
 
 export function DemoLive({
   arrival,
-  pages,
   failed = false,
   children,
 }: {
   arrival: string;
-  pages: string;
   /** This read of the clinic failed: read again later, less often. */
   failed?: boolean;
   children: ReactNode;
@@ -126,7 +121,7 @@ export function DemoLive({
 
   return (
     <Live.Provider
-      value={{ hold, mark, wait, waiting: waiting !== null, gaveUp, pages }}
+      value={{ hold, mark, wait, waiting: waiting !== null, gaveUp }}
     >
       {children}
     </Live.Provider>

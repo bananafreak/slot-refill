@@ -2,13 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { OfferState } from "@/lib/demo/demo";
-import { useDemoLive } from "./demo-live";
+import { pagesToReload } from "@/lib/demo/live";
 import { Icon, type IconName } from "./line-icon";
-import { keepOpened } from "./opened-pages";
 
 // The offered patients on one screen: every name with where their offer stands, the ones still to
-// answer first; one patient's page open beside them, as the patient sees it. A page once opened
-// stays loaded, so going back is instant; it reloads in the background when the demo changes.
+// answer first; one patient's page open beside them, as the patient sees it. All pages load at
+// once in the background, so switching is instant; after an answer the pages it may change reload.
 
 export type OfferChoice = {
   patient: string;
@@ -27,28 +26,18 @@ const STATE: Record<OfferState, { label: string; icon: IconName }> = {
 };
 
 export function OfferPreview({ offers }: { offers: OfferChoice[] }) {
-  const { pages: version } = useDemoLive();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const shown = offers.find((o) => o.path === openPath) ?? offers[0];
-  const [loaded, setLoaded] = useState<string[]>([]);
   const frames = useRef(new Map<string, HTMLIFrameElement>());
 
-  // Keep every page once opened.
+  // A patient answered: reload, in the background, the pages that may show something new.
+  const before = useRef(offers);
   useEffect(() => {
-    if (shown && !loaded.includes(shown.path)) {
-      setLoaded((paths) => keepOpened(paths, shown.path));
+    for (const path of pagesToReload(before.current, offers)) {
+      frames.current.get(path)?.contentWindow?.location.reload();
     }
-  }, [shown, loaded]);
-
-  // The demo changed: the pages already open may show something new.
-  const lastVersion = useRef(version);
-  useEffect(() => {
-    if (lastVersion.current === version) return;
-    lastVersion.current = version;
-    for (const frame of frames.current.values()) {
-      frame.contentWindow?.location.reload();
-    }
-  }, [version]);
+    before.current = offers;
+  }, [offers]);
 
   if (!shown) {
     return <p className="pane-empty">Zatím žádná nabídka s platným odkazem.</p>;
@@ -80,26 +69,24 @@ export function OfferPreview({ offers }: { offers: OfferChoice[] }) {
       </div>
     ) : null;
 
-  const pages = keepOpened(loaded, shown.path);
   return (
     <div className="offer-preview">
       {group("Čekají na odpověď", waiting, false)}
       {group("Rozhodli", decided, true)}
+      {/* Every patient's page loads at once, hidden but the one shown, so a switch is instant. */}
       <div className="offer-frames">
-        {pages
-          .filter((path) => offers.some((o) => o.path === path))
-          .map((path) => (
-            <iframe
-              key={path}
-              ref={(frame) => {
-                if (frame) frames.current.set(path, frame);
-                else frames.current.delete(path);
-              }}
-              src={path}
-              hidden={path !== shown.path}
-              title={`Nabídka pro ${offers.find((o) => o.path === path)?.patient ?? ""}`}
-            />
-          ))}
+        {offers.map((offer) => (
+          <iframe
+            key={offer.path}
+            ref={(frame) => {
+              if (frame) frames.current.set(offer.path, frame);
+              else frames.current.delete(offer.path);
+            }}
+            src={offer.path}
+            hidden={offer !== shown}
+            title={`Nabídka pro ${offer.patient}`}
+          />
+        ))}
       </div>
     </div>
   );

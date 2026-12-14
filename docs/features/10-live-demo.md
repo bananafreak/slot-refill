@@ -43,7 +43,7 @@ start the flow; "Reset" brings the test clinic back to its seeded start.
   The pure `buildDemo` (`src/lib/demo/demo.ts`, tests in `demo.test.ts`) builds the calendar
   (appointments, the patient our move brought, freed times still free and how many were offered),
   the overview's rows for the steps, and the offer links still valid (newest offer per request,
-  under 24 h), each opened in a lazy iframe as the patient sees it.
+  under 24 h), each opened in an iframe as the patient sees it.
 - "Pacient zruší termín" cancels the seeded patient's next appointment (`src/lib/seed/cancel.ts`,
   shared with `pnpm seed:cancel`). Medevio's webhook then starts the run on the deployed app, as
   for a real patient. The server picks the appointment; nothing comes from the browser.
@@ -96,6 +96,9 @@ start the flow; "Reset" brings the test clinic back to its seeded start.
   (2026-12-14): the patient pane shows each offer, and the reset needs no setting. The sweep is no fallback
   for a lost cancel webhook (it never starts an unknown freed slot, ADR-003), so a wait that runs
   out says the offers did not come, without a button.
+- Patient pages (2026-12-14): every offer's page loads at once in a hidden iframe, so a switch
+  is instant even to a patient not opened yet; after an answer only that patient's page and the
+  pages still to answer reload, in the background (`pagesToReload`, tests in `live.test.ts`).
 - Reset (2026-12-13, Pavel's go): deleted the 10 patients, seeded the 20; Eva's appointment to
   cancel is Tue 15 Dec 9:00.
 

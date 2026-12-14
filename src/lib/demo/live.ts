@@ -1,4 +1,4 @@
-import type { Demo } from "./demo.ts";
+import type { Demo, OfferState } from "./demo.ts";
 
 // How the live demo (ticket 10) re-reads the clinic by itself. Pure: the client component only
 // runs the timer this decides.
@@ -14,19 +14,33 @@ const IDLE_MS = 5 * 60_000;
 /** After a failed read, so a Medevio outage or rate limit is not hammered. */
 const BACK_OFF_MS = 20_000;
 
-/**
- * `arrival`: the newest offer sent, what a cancel waits for (an old link expiring does not count).
- * `pages`: every offer and where it stands; the open patient pages reload when it changes.
- */
-export function demoVersion(demo: Demo): { arrival: string; pages: string } {
+/** The newest offer sent: what a cancel waits for (an old link expiring does not count). */
+export function demoVersion(demo: Demo): { arrival: string } {
   const newest = demo.offers.reduce(
     (latest, o) => (o.sentAt > latest ? o.sentAt : latest),
     "",
   );
-  return {
-    arrival: newest,
-    pages: demo.offers.map((o) => `${o.path}:${o.state}`).join(","),
-  };
+  return { arrival: newest };
+}
+
+type Page = { path: string; state: OfferState };
+
+/**
+ * The patient pages to reload in the background after a read: once someone answered, theirs, and
+ * every page still to answer, whose offered time may be gone now. A page new in this read is
+ * loading for the first time; a decided page changes only with its own state.
+ */
+export function pagesToReload(before: Page[], after: Page[]): string[] {
+  const was = new Map(before.map((p) => [p.path, p.state]));
+  const answered = after.filter(
+    (p) => was.has(p.path) && was.get(p.path) !== p.state,
+  );
+  if (answered.length === 0) return [];
+  return after
+    .filter(
+      (p) => answered.includes(p) || (p.state === "waiting" && was.has(p.path)),
+    )
+    .map((p) => p.path);
 }
 
 export type ReadPlan = { in: number } | { giveUp: true } | { idle: true };
