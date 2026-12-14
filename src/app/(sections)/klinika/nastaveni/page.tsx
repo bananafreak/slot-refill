@@ -7,30 +7,22 @@ import {
   accessTokenFromEnv,
   cookieGrantsAccess,
 } from "@/lib/access";
-import { readClinicContext } from "@/lib/clinic-context";
-import { clinicSettings } from "@/lib/clinic-settings";
-import {
-  createMedevioClient,
-  medevioConfigFromEnv,
-} from "@/lib/medevio/client";
-import { runConfig } from "@/lib/run-config";
+import { formatPragueDateTime } from "@/lib/prague-time";
 import { ClinicTabs } from "../clinic-tabs";
+import { saveEligibleTypes } from "./actions";
+import { loadSettings } from "./settings-data";
+import { TypeSwitches } from "./type-switches";
 
-// The clinic's settings tab (ticket 11, step 2), read-only: every request type from Medevio,
-// whether it is eligible, and its calendars. Only the access cookie opens it. Ticket 13 adds the
-// switches.
+// The clinic's settings tab (tickets 11 and 13): a switch per request type with a calendar, saved
+// by the clinic itself. Only the access cookie opens it.
 
 export default async function ClinicSettings() {
   const cookie = (await cookies()).get(ACCESS_COOKIE)?.value;
   if (!cookieGrantsAccess(cookie, accessTokenFromEnv())) return <Private />;
 
-  let settings: ReturnType<typeof clinicSettings>;
+  let loaded: Awaited<ReturnType<typeof loadSettings>>;
   try {
-    const { eligibleTypeIds } = await runConfig();
-    const { requestTypes, calendars } = await readClinicContext(
-      createMedevioClient(medevioConfigFromEnv()),
-    );
-    settings = clinicSettings(requestTypes, calendars, eligibleTypeIds);
+    loaded = await loadSettings();
   } catch (error) {
     // MedevioError and config messages carry no key (the client redacts it); log the message only.
     console.error(
@@ -45,7 +37,10 @@ export default async function ClinicSettings() {
     );
   }
 
-  const { rows, unknownEligibleIds } = settings;
+  const { rows, unknownEligibleIds } = loaded.settings;
+  const changed = loaded.changedAt
+    ? `Naposledy změněno ${formatPragueDateTime(loaded.changedAt.toISOString())}.`
+    : "Zatím nezměněno: platí výchozí nastavení.";
   return (
     <main className="overview">
       <h1 className="visually-hidden">Nastavení kliniky</h1>
@@ -63,32 +58,7 @@ export default async function ClinicSettings() {
       {rows.length === 0 ? (
         <p className="settings-note">{copy.clinic.noTypes}</p>
       ) : (
-        <table className="settings-types">
-          <thead>
-            <tr>
-              <th scope="col">Typ požadavku</th>
-              <th scope="col">Povolený</th>
-              <th scope="col">Kalendáře</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id}>
-                <td>{row.name}</td>
-                <td className={row.eligible ? "eligible" : "not-eligible"}>
-                  {row.eligible ? "Ano" : "Ne"}
-                </td>
-                <td
-                  className={row.calendars.length ? undefined : "no-calendar"}
-                >
-                  {row.calendars.length
-                    ? row.calendars.join(", ")
-                    : "žádný kalendář"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <TypeSwitches rows={rows} changed={changed} save={saveEligibleTypes} />
       )}
     </main>
   );

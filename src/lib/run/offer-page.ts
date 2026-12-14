@@ -58,6 +58,26 @@ async function readRequest(
   }
 }
 
+/**
+ * The configuration for one offer link: its request's own type stays eligible, so an offer sent
+ * before the clinic switched the type off is honoured until its link expires (ticket 13). Runs
+ * for new offers keep the clinic's choice.
+ */
+export function honourOfferType(config: RunConfig, typeId: string): RunConfig {
+  return config.eligibleTypeIds.includes(typeId)
+    ? config
+    : { ...config, eligibleTypeIds: [...config.eligibleTypeIds, typeId] };
+}
+
+async function linkConfig(
+  medevio: MedevioClient,
+  config: RunConfig,
+  requestId: string,
+): Promise<RunConfig> {
+  const row = await readRequest(medevio, requestId);
+  return row ? honourOfferType(config, row.userECRF.id) : config;
+}
+
 export type OfferPage = OfferView | { kind: "unknown" };
 
 export async function readOfferPage(
@@ -66,13 +86,16 @@ export async function readOfferPage(
   link: OfferLinkFacts,
   now: Date,
 ): Promise<OfferPage> {
+  const offerConfig = await linkConfig(medevio, config, link.requestId);
   const snapshot = await readOfferSnapshot(
     medevio,
-    config,
+    offerConfig,
     link.requestId,
     now,
   );
-  return snapshot ? viewOffer(snapshot, link, config) : { kind: "unknown" };
+  return snapshot
+    ? viewOffer(snapshot, link, offerConfig)
+    : { kind: "unknown" };
 }
 
 export async function chooseOnOffer(
@@ -80,18 +103,20 @@ export async function chooseOnOffer(
   config: RunConfig,
   link: OfferLinkFacts,
   choice: Choice,
-  linkConfig: OfferLinkConfig,
+  linkUrls: OfferLinkConfig,
   /** The clock; the simulation passes its own (ticket 12). */
   now: () => Date = () => new Date(),
 ): Promise<ChoiceRun> {
+  const offerConfig = await linkConfig(medevio, config, link.requestId);
   return runChoice(
     {
-      read: () => readOfferSnapshot(medevio, config, link.requestId, now()),
-      execute: (steps) => executeSteps(medevio, steps, linkConfig, now()),
+      read: () =>
+        readOfferSnapshot(medevio, offerConfig, link.requestId, now()),
+      execute: (steps) => executeSteps(medevio, steps, linkUrls, now()),
     },
     link,
     choice,
-    config,
+    offerConfig,
   );
 }
 

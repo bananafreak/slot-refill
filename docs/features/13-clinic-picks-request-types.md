@@ -34,7 +34,8 @@ line, and README's "Známá omezení" lists it. Groups of interchangeable types 
 they need a rule for visits of different length (30 min into a 20 min slot overlaps the next one).
 
 ## Done when
-- [ ] The tab lists the types with their switches; a change is saved and every reader uses it.
+- [x] The tab lists the types with their switches; a change is saved and every reader uses it
+      (saving against the real store still to be seen on Vercel).
 - [ ] Without a saved choice the environment variable applies; Reset brings it back.
 - [ ] The demo shows all five types with seeded appointments; switching one off shows its lock
       and a cancel of its appointment sends no offer.
@@ -61,6 +62,21 @@ they need a rule for visits of different length (30 min into a 20 min slot overl
 - For step 2: the offer page and its answers read the current choice, so switching a type off
   would end its open offers at once. Honouring them until they expire (rule above) needs the
   offer page to keep the patient's own type.
+
+## Result (2026-12-14, step 2)
+- Nastavení lists the types with a live calendar by name, over the test clinic only the demo's
+  five, each with a switch, saved together by "Uložit". The server reads the list again and
+  changes only the listed types; an eligible type it does not list stays as it is. Saving with
+  every switch off is refused (the stop switch does that). One line under the list: when the
+  clinic last changed it, or that the default applies.
+- An open offer is honoured after its type is switched off: the offer page and its answers count
+  the link's own request type as eligible; the run for a slot a move frees, and every other run,
+  follow the clinic's choice. New simulation scenario `typ-vypnuty-behem-nabidky` (failed first:
+  Petr's "Beru" ended as unavailable).
+- Checked: `pnpm verify` (239 tests); in the browser over a local production build with a
+  throwaway token and the store switched off, desktop and phone: five types, three on, a switch
+  and "Uložit" give "Nepovedlo se uložit." and keep the switch. A save into the real store not
+  checked: it is the deployed app's live choice.
 
 ## Blocked by
 11 (hub and clinic tabs). Step 1 needs the Blob store on Vercel.

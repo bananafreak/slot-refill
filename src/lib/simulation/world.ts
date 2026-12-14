@@ -163,6 +163,15 @@ export class World {
     state.book(request.id, this.clinic.calendarId, prague(local));
   }
 
+  /** The clinic switches a request type on or off on its settings tab (ticket 13). */
+  setEligible(type: "exam" | "consult", on: boolean): void {
+    const id = type === "exam" ? this.clinic.examId : this.clinic.consultId;
+    const others = this.config.eligibleTypeIds.filter((t) => t !== id);
+    this.config.eligibleTypeIds = on ? [...others, id] : others;
+    const name = type === "exam" ? "kontrolu" : "konzultaci";
+    this.note(on ? `Klinika zapíná ${name}` : `Klinika vypíná ${name}`);
+  }
+
   /** The clinic turns the stop switch on or off. */
   setStopped(stopped: boolean): void {
     this.config.stopped = stopped;

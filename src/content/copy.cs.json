@@ -28,7 +28,7 @@
     "demo": "Zrušte termín v kalendáři testovací kliniky. Sledujte nabídky a přesuny, nebo rozhodněte za pacienta.",
     "clinic": "Zachráněná kapacita, kratší čekání a počet zpráv pacientům. Dohledáte i průběh každého termínu.",
     "simulation": "Skutečný kód na fiktivních datech se simulovaným časem. Každý scénář porovná očekávání s výsledkem a ukáže případnou neshodu.",
-    "clinicSettings": "Nabízí se jen povolené typy požadavků ve stejném kalendáři. Nastavení zatím mění administrátor."
+    "clinicSettings": "Vyberte, u kterých typů požadavků se má uvolněný termín nabízet dřív. Dostane ho jen pacient se stejným typem ve stejném kalendáři."
   },
   "demo": {
     "testOnly": "Ukázka je dostupná jen na testovací klinice.",
@@ -41,7 +41,7 @@
   "clinic": {
     "loadError": "Přehled se nepodařilo načíst. Zkuste to za chvíli.",
     "settingsError": "Nastavení se nepodařilo načíst. Zkuste to za chvíli.",
-    "noTypes": "Klinika nemá žádné typy požadavků.",
+    "noTypes": "Klinika nemá žádný typ požadavku s kalendářem.",
     "noPatient": "V tomto období není u pacienta evidován žádný uvolněný termín.",
     "noSlots": "V tomto období se žádný termín neuvolnil."
   },

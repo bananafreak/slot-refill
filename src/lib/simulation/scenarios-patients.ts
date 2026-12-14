@@ -8,7 +8,8 @@ import {
   slot,
 } from "./scenario-helpers.ts";
 
-// A patient with an open offer changes their own appointment meanwhile (ticket 12).
+// A patient with an open offer changes their own appointment meanwhile (ticket 12); the clinic
+// switches the offer's type off meanwhile (ticket 13).
 
 const ownChange: Scenario = {
   id: "sam-zrusi-nebo-presune",
@@ -56,4 +57,34 @@ const ownChange: Scenario = {
   ],
 };
 
-export const PATIENT_SCENARIOS: Scenario[] = [ownChange];
+const typeSwitchedOff: Scenario = {
+  id: "typ-vypnuty-behem-nabidky",
+  title: "Klinika vypne typ, na který už běží nabídka",
+  story:
+    "Na Evin termín dostanou nabídku Petr, Karel a Ivana. Klinika pak kontrolu vypne. Petr klikne „Beru“; potom Ivana svůj termín zruší.",
+  play: (w) => {
+    w.patient("Eva Ukázková", { exams: ["2027-01-12T09:00"] });
+    w.patient("Petr Ukázkový", { exams: ["2027-02-02T09:00"] });
+    w.patient("Karel Ukázkový", { exams: ["2027-01-20T09:00"] });
+    w.patient("Ivana Ukázková", { exams: ["2027-01-14T09:00"] });
+    w.at("2027-01-04T08:30", () => w.cancel("Eva", "2027-01-12T09:00"));
+    w.at("2027-01-04T09:00", () => w.setEligible("exam", false));
+    w.at("2027-01-04T09:30", () => w.click("Petr", accept("2027-01-12T09:00")));
+    w.at("2027-01-04T10:00", () => w.cancel("Ivana", "2027-01-14T09:00"));
+  },
+  until: "2027-01-04T12:00",
+  checks: (w) => [
+    expectThat(
+      "Nabídka odeslaná před vypnutím platí: Petr se přesune",
+      [outcome(w, "Petr", "accept"), appointments(w, "Petr")],
+      ["moved", [slot("2027-01-12T09:00")]],
+    ),
+    expectThat(
+      `Ivanin termín ${slot("2027-01-14T09:00")} po vypnutí nikdo nedostane`,
+      offeredSlot(w, ["Karel"], "2027-01-14T09:00"),
+      [],
+    ),
+  ],
+};
+
+export const PATIENT_SCENARIOS: Scenario[] = [ownChange, typeSwitchedOff];

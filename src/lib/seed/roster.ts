@@ -18,6 +18,18 @@ export const SEED_TYPES = {
   driving: "f751f4ff-616a-4b3b-852a-d540642f6cef", // Posudek o zdravotní způsobilosti k řízení vozidla
 } as const;
 
+/**
+ * The request types the test clinic's settings list, the demo's five (ticket 13): the seeded
+ * three and two more that share the calendar. The follow-up type is never among them.
+ */
+export const DEMO_TYPE_IDS: readonly string[] = [
+  SEED_TYPES.eligible,
+  SEED_TYPES.work,
+  SEED_TYPES.driving,
+  "d3b77b1e-0275-4747-b158-a89cdccd53c4", // Zdravotní obtíže
+  "1f99aa13-d119-4aeb-b0fe-d685b12e9bd2", // Potvrzení pro potřeby školy/školky
+];
+
 export type SeedPatient = {
   externalId: string;
   name: string;
