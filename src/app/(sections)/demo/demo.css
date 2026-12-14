@@ -86,7 +86,6 @@
 
 .demo-calendar h3 {
   margin: 0 0 6px;
-  font-family: var(--font-plex), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -299,7 +298,6 @@
 
 .offer-group h3 {
   margin: 0 0 6px;
-  font-family: var(--font-plex), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;

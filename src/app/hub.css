@@ -1,211 +1,199 @@
-/* The hub on the root (ticket 11): a short full-width hero with the product case in short, four
-   cards below in one row on a desktop, each in its own colour; the whole hub fits one screen. */
-.eyebrow a {
+/* Minimal split-screen hub; section colors are shared with the rest of the app. */
+.hub {
+  --hub-border: light-dark(#d5dcd6, #34413f);
+  max-width: 1440px;
+  min-height: 100svh;
+  padding: clamp(20px, 3vw, 40px) max(5vw, 20px) 48px;
+}
+
+.hub h1,
+.hub h2,
+.hub p {
+  margin: 0;
+}
+
+.hub a {
   color: inherit;
+  text-decoration: none;
 }
 
-.hub-hero {
-  border-bottom: 1px solid var(--line);
-  background:
-    radial-gradient(
-      circle at 85% 0%,
-      color-mix(in srgb, var(--ext) 14%, transparent),
-      transparent 45%
-    ),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--med) 14%, var(--bg)),
-      var(--bg) 75%
-    );
+.hub a:focus-visible {
+  outline: 2px solid var(--tone, var(--med));
+  outline-offset: 5px;
 }
 
-.hub-hero-inner {
-  max-width: calc(var(--page) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding: clamp(32px, 5vw, 56px) var(--gutter) clamp(24px, 4vw, 44px);
+.hub-header {
+  display: flex;
+  align-items: center;
 }
 
-.hub-hero h1 {
-  margin: 8px 0 14px;
-  max-width: 30ch;
-  font-size: clamp(32px, 4.5vw, 48px);
-  line-height: 1.08;
-  text-wrap: balance;
+.hub-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.hub-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  color: var(--med);
+  border: 1px solid var(--hub-border);
+}
+
+.hub-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(32px, 8vw, 120px);
+  align-items: center;
+  min-height: 72svh;
+  padding: 60px 0;
+}
+
+.hub-copy {
+  display: grid;
+  gap: 24px;
+  align-content: center;
+}
+
+.hub-kicker {
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hub-copy h1 {
+  font-weight: 500;
+  font-size: clamp(44px, 5.3vw, 76px);
+  letter-spacing: -0.065em;
+  line-height: 1.09;
 }
 
 .hub-lede {
-  max-width: 58ch;
-  margin: 0;
-  font-size: clamp(16px, 1.6vw, 18px);
+  max-width: 51ch;
   color: var(--ink2);
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.65;
 }
 
-/* Four cards: one row on a desktop, two by two on a tablet, one column on a phone. Fixed steps,
-   so the row never breaks three and one. */
-.hub-cards {
+.hub-index {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
 }
 
-@media (min-width: 640px) {
-  .hub-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.hub-index > .hub-kicker {
+  padding: 0 0 16px;
 }
 
-@media (min-width: 1100px) {
-  .hub-cards {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.hub-card-spec {
+.hub-row-spec {
   --tone: var(--spec);
 }
 
-.hub-card-demo {
+.hub-row-demo {
   --tone: var(--demo);
 }
 
-.hub-card-clinic {
+.hub-row-clinic {
   --tone: var(--clinic);
 }
 
-.hub-card-simulation {
+.hub-row-simulation {
   --tone: var(--simulation);
 }
 
-.hub-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 22px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--tone) 7%, var(--bg)),
-    var(--bg) 60%
-  );
-  color: inherit;
-  text-decoration: none;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.hub-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: var(--tone);
-}
-
-a.hub-card:hover,
-a.hub-card:focus-visible {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--tone) 50%, var(--line));
-  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--tone) 45%, transparent);
-}
-
-/* Icon beside the title, to keep the card short. */
-.hub-card-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.hub-card-icon {
+.hub-row {
   display: grid;
-  flex: none;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 15px;
+  padding: 23px 10px 23px 0;
+  border-top: 1px solid var(--hub-border);
+}
+
+.hub-row:last-child {
+  border-bottom: 1px solid var(--hub-border);
+}
+
+.hub-row-icon {
+  display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--tone) 16%, var(--bg));
+  width: 30px;
+  height: 30px;
   color: var(--tone);
 }
 
-.hub-card-icon .icon {
-  width: 20px;
-  height: 20px;
+.hub-row-icon .icon {
+  width: 23px;
+  height: 23px;
 }
 
-.hub-card h2 {
-  margin: 0;
-  font-size: 20px;
+.hub-row h2 {
+  font-weight: 500;
+  font-size: 25px;
+  line-height: 1.2;
 }
 
-.hub-card p {
-  margin: 0;
-  font-size: 15px;
-  color: var(--ink2);
-}
-
-/* State and action sit at the card's foot, level across the row. */
-.hub-card-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: auto;
-  padding-top: 18px;
-}
-
-.hub-open,
-.hub-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.hub-open {
-  color: var(--tone);
-  font-weight: 600;
-}
-
-.hub-open .icon {
-  transition: transform 0.2s ease;
-}
-
-a.hub-card:hover .hub-open .icon {
-  transform: translateX(4px);
-}
-
-.hub-note {
+.hub-row p {
+  margin-top: 7px;
   color: var(--ink2);
   font-size: 14px;
 }
 
-.hub-note .icon {
-  width: 16px;
-  height: 16px;
+.hub-action {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+  max-width: 100px;
+  color: var(--ink);
+  font-size: 12px;
 }
 
-/* A locked card keeps its colour, quieter. */
-.hub-card-closed {
-  background: var(--bg);
+.hub-action .icon {
+  width: 21px;
+  height: 21px;
 }
 
-.hub-card-closed::before,
-.hub-card-closed .hub-card-icon {
-  opacity: 0.55;
+.hub-row-locked .hub-action {
+  color: var(--ink2);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hub-card,
-  .hub-open .icon {
-    transition: none;
+a.hub-row:hover h2,
+a.hub-row:focus-visible h2,
+a.hub-row:hover .hub-action,
+a.hub-row:focus-visible .hub-action {
+  color: var(--tone);
+}
+
+@media (max-width: 900px) {
+  .hub-layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 40px;
+  }
+}
+
+@media (max-width: 520px) {
+  .hub-copy h1 {
+    font-size: 40px;
   }
 
-  a.hub-card:hover,
-  a.hub-card:hover .hub-open .icon {
-    transform: none;
+  .hub-row {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .hub-row-icon {
+    width: 24px;
+  }
+
+  .hub-action {
+    max-width: 85px;
   }
 }

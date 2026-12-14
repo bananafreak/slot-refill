@@ -40,11 +40,12 @@ body {
     sans-serif;
 }
 
+/* Headings follow the hub: the body's sans, medium weight, tight tracking. */
 h1,
 h2,
 h3 {
-  font-family: var(--font-literata), Georgia, serif;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: -0.025em;
 }
 
 main {
@@ -288,7 +289,6 @@ main.offer {
 .offer-eyebrow,
 .offer-label {
   margin: 0;
-  font-family: var(--font-plex), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -544,8 +544,9 @@ main.offer {
 }
 
 .tile strong {
-  font-family: var(--font-literata), Georgia, serif;
   font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 
