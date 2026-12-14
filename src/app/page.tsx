@@ -10,62 +10,40 @@ import { demoWrite, refuseDemoWrite } from "@/lib/demo/guard";
 import { medevioConfigFromEnv } from "@/lib/medevio/client";
 import { runConfigFromEnv } from "@/lib/run-config";
 import { type HubAccess, type HubCard, hubCards } from "./hub-display";
-import { Icon } from "./line-icon";
+import { Icon, type IconName } from "./line-icon";
 import "./hub.css";
 
-// The hub on the root (ticket 11): the product case in short, then the product case page, the live
-// demo and the clinic. Public; the clinic's state appears only with the cookie from the clinic link.
-// It reads settings only, never Medevio, so the hub loads even when Medevio does not.
+// The hub on the root (ticket 11): the product case in short across the full width, then cards for
+// the product case page, the live demo and the clinic. Public; the clinic's state appears only with
+// the cookie from the clinic link. It reads settings only, never Medevio, so it loads when Medevio
+// does not.
 
 export const metadata: Metadata = {
   title: "Medevio Connect · Uvolněné termíny",
 };
 
-const FACTS = [
-  "Nic se nepřesune bez kliknutí pacienta.",
-  "Data zůstávají v Medeviu, rozšíření nemá vlastní databázi.",
-  "Ukázka běží na testovací klinice s vymyšlenými pacienty.",
-];
-
 export default async function Hub() {
   const access = await hubAccess();
   const cards = hubCards(access);
-  const demoOpen = access.kind === "open" && access.demo;
   return (
-    <main className="hub">
-      <section className="hub-hero" aria-labelledby="hub-title">
-        <p className="eyebrow">Medevio Connect · product case</p>
-        <h1 id="hub-title">Zrušený termín nemusí zůstat prázdný</h1>
-        <p className="hub-lede">
-          Když pacient zruší termín, rozšíření ho samo nabídne pacientům, kteří
-          mají pozdější termín stejného typu požadavku. Kdo první potvrdí, toho
-          přesune. Klinika nic neoznačuje ani nepotvrzuje.
-        </p>
-        <ul className="hub-facts">
-          {FACTS.map((fact) => (
-            <li key={fact}>
-              <Icon name="check" />
-              {fact}
-            </li>
-          ))}
-        </ul>
-        <div className="hub-actions">
-          {/* A route handler serves the product case page, so a plain link. */}
-          <a className="hub-primary" href="/spec">
-            Přečíst product case
-          </a>
-          {demoOpen ? (
-            <Link className="hub-secondary" href="/demo">
-              Otevřít živou ukázku
-            </Link>
-          ) : null}
+    <>
+      <header className="hub-hero">
+        <div className="hub-hero-inner">
+          <p className="eyebrow">Medevio Connect · product case</p>
+          <h1>Zrušený termín nemusí zůstat prázdný</h1>
+          <p className="hub-lede">
+            Když pacient zruší termín, rozšíření ho samo nabídne pacientům,
+            kteří mají pozdější termín stejného typu požadavku. Kdo první
+            potvrdí, toho přesune. Klinika nic neoznačuje ani nepotvrzuje.
+          </p>
         </div>
-      </section>
-
-      <nav className="hub-cards" aria-label="Rozcestník">
-        {cards.map(card)}
-      </nav>
-    </main>
+      </header>
+      <main className="hub">
+        <nav className="hub-cards" aria-label="Rozcestník">
+          {cards.map(card)}
+        </nav>
+      </main>
+    </>
   );
 }
 
@@ -97,30 +75,52 @@ function demoAvailable(): boolean {
   }
 }
 
+const ICONS: Record<HubCard["key"], IconName> = {
+  spec: "doc",
+  demo: "play",
+  clinic: "chart",
+};
+
 function card({ key, title, text, href, note, status }: HubCard) {
   const body = (
     <>
+      <span className="hub-card-icon">
+        <Icon name={ICONS[key]} />
+      </span>
       <h2>{title}</h2>
       <p>{text}</p>
-      {status ? (
-        <p className={`hub-status status-${status.tone}`}>{status.label}</p>
-      ) : null}
-      {note ? <p className="hub-note">{note}</p> : null}
+      <div className="hub-card-foot">
+        {status ? (
+          <span className={`hub-status status-${status.tone}`}>
+            {status.label}
+          </span>
+        ) : null}
+        {note ? (
+          <span className="hub-note">
+            <Icon name="lock" />
+            {note}
+          </span>
+        ) : (
+          <span className="hub-open">
+            Otevřít <Icon name="arrow" />
+          </span>
+        )}
+      </div>
     </>
   );
   if (!href) {
     return (
-      <div key={key} className="hub-card hub-card-closed">
+      <div key={key} className={`hub-card hub-card-${key} hub-card-closed`}>
         {body}
       </div>
     );
   }
   return href === "/spec" ? (
-    <a key={key} className="hub-card" href={href}>
+    <a key={key} className={`hub-card hub-card-${key}`} href={href}>
       {body}
     </a>
   ) : (
-    <Link key={key} className="hub-card" href={href}>
+    <Link key={key} className={`hub-card hub-card-${key}`} href={href}>
       {body}
     </Link>
   );

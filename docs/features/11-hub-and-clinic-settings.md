@@ -4,8 +4,8 @@ Status: step 1 built (2026-12-14)
 
 ## What to build
 A hub on the root, in three steps:
-1. **Hub.** A hero with the product case in short ("Medevio Connect · product case", the promise,
-   one sentence on what it does, three facts, a link to the product case page), then three cards:
+1. **Hub.** A full-width hero with the product case in short ("Medevio Connect · product case",
+   the promise, one sentence on what it does), then three cards, each with its own icon and colour:
    product case, live demo, clinic. The overview (07) moves off the root to the clinic's own address.
 2. **Settings, read-only.** A second tab of the clinic: every request type from Medevio, whether it
    is an eligible request type, and its calendars. A change is still made by the administrator.

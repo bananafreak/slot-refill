@@ -1,107 +1,125 @@
-/* The hub on the root (ticket 11): one hero with the product case in short, three cards below. */
-main.hub {
-  max-width: 1040px;
-}
-
+/* The hub on the root (ticket 11): a full-width hero with the product case in short, three cards
+   below, each in its own colour. */
 .eyebrow a {
   color: inherit;
 }
 
 .hub-hero {
-  padding: clamp(24px, 5vw, 48px);
-  margin-bottom: 32px;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--med);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--med) 6%, var(--bg));
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(
+      circle at 85% 0%,
+      color-mix(in srgb, var(--ext) 14%, transparent),
+      transparent 45%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--med) 14%, var(--bg)),
+      var(--bg) 75%
+    );
+}
+
+.hub-hero-inner {
+  max-width: 1040px;
+  margin-inline: auto;
+  padding: clamp(40px, 8vw, 96px) max(5vw, 16px) clamp(32px, 6vw, 72px);
 }
 
 .hub-hero h1 {
-  margin: 8px 0 16px;
+  margin: 12px 0 20px;
   max-width: 22ch;
-  font-size: clamp(32px, 5.5vw, 52px);
-  line-height: 1.1;
+  font-size: clamp(34px, 6vw, 60px);
+  line-height: 1.08;
   text-wrap: balance;
 }
 
 .hub-lede {
-  max-width: 60ch;
-  margin: 0 0 20px;
-  font-size: 18px;
+  max-width: 58ch;
+  margin: 0;
+  font-size: clamp(17px, 2vw, 20px);
+  color: var(--ink2);
 }
 
-.hub-facts {
-  display: grid;
-  gap: 8px;
-  margin: 0 0 28px;
-  padding: 0;
-  list-style: none;
-}
-
-.hub-facts li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.hub-facts .icon {
-  color: var(--med);
-}
-
-.hub-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.hub-primary,
-.hub-secondary {
-  padding: 10px 22px;
-  border: 1px solid var(--med);
-  border-radius: 8px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.hub-primary {
-  background: var(--med);
-  color: var(--bg);
-}
-
-.hub-secondary {
-  color: var(--med);
+main.hub {
+  max-width: 1040px;
 }
 
 .hub-cards {
+  --spec: var(--med);
+  --demo: var(--ext);
+  --clinic: light-dark(#5b4fb0, #a59cf0);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 20px;
+}
+
+.hub-card-spec {
+  --tone: var(--spec);
+}
+
+.hub-card-demo {
+  --tone: var(--demo);
+}
+
+.hub-card-clinic {
+  --tone: var(--clinic);
 }
 
 .hub-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 20px 24px;
+  padding: 28px;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tone) 7%, var(--bg)),
+    var(--bg) 60%
+  );
   color: inherit;
   text-decoration: none;
-  transition: border-color 0.15s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.hub-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--tone);
 }
 
 a.hub-card:hover,
 a.hub-card:focus-visible {
-  border-color: var(--med);
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--tone) 50%, var(--line));
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--tone) 45%, transparent);
+}
+
+.hub-card-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 16%, var(--bg));
+  color: var(--tone);
+}
+
+.hub-card-icon .icon {
+  width: 24px;
+  height: 24px;
 }
 
 .hub-card h2 {
   margin: 0 0 8px;
-  font-size: 22px;
-}
-
-a.hub-card h2::after {
-  content: " →";
-  color: var(--med);
+  font-size: 24px;
 }
 
 .hub-card p {
@@ -109,27 +127,65 @@ a.hub-card h2::after {
   color: var(--ink2);
 }
 
-/* The state and the lock note sit at the card's foot, level across the row. */
-.hub-card .hub-status,
-.hub-card .hub-note {
+/* State and action sit at the card's foot, level across the row. */
+.hub-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 24px;
 }
 
-.hub-card .hub-note {
+.hub-open,
+.hub-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hub-open {
+  color: var(--tone);
+  font-weight: 600;
+}
+
+.hub-open .icon {
+  transition: transform 0.2s ease;
+}
+
+a.hub-card:hover .hub-open .icon {
+  transform: translateX(4px);
+}
+
+.hub-note {
+  color: var(--ink2);
   font-size: 14px;
 }
 
-.hub-card-closed {
-  border-style: dashed;
+.hub-note .icon {
+  width: 16px;
+  height: 16px;
 }
 
-.hub-card-closed h2 {
-  color: var(--ink2);
+/* A locked card keeps its colour, quieter. */
+.hub-card-closed {
+  background: var(--bg);
+}
+
+.hub-card-closed::before,
+.hub-card-closed .hub-card-icon {
+  opacity: 0.55;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hub-card {
+  .hub-card,
+  .hub-open .icon {
     transition: none;
+  }
+
+  a.hub-card:hover,
+  a.hub-card:hover .hub-open .icon {
+    transform: none;
   }
 }
