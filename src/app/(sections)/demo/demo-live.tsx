@@ -65,13 +65,18 @@ export function DemoLive({
     setWaiting({ from, since: Date.now() });
   }, []);
 
+  // An offer arrived while a wave was awaited: the rest of the wave follows one by one, so read on
+  // until it settles (nextRead) rather than stop at the first.
+  const [settling, setSettling] = useState<number | null>(null);
   const lastArrival = useRef(arrival);
   useEffect(() => {
-    if (waiting && arrival !== waiting.from) setWaiting(null);
-    if (following && arrival !== following.from) setFollowing(null);
-    if (arrival !== lastArrival.current) setGaveUp(false);
+    if (arrival === lastArrival.current) return;
     lastArrival.current = arrival;
-  }, [arrival, waiting, following]);
+    setGaveUp(false);
+    if (waiting || following || settling !== null) setSettling(Date.now());
+    setWaiting(null);
+    setFollowing(null);
+  }, [arrival, waiting, following, settling]);
 
   // A patient answered on a page in the right pane: show it now, then follow for the next wave.
   useEffect(() => {
@@ -93,6 +98,7 @@ export function DemoLive({
         now: Date.now(),
         waitingSince: waiting?.since ?? null,
         followingSince: following?.since ?? null,
+        settlingSince: settling,
         failed,
       });
       if ("giveUp" in plan) {
@@ -102,6 +108,7 @@ export function DemoLive({
       }
       if ("stop" in plan) {
         setFollowing(null);
+        setSettling(null);
         return;
       }
       timer = setTimeout(() => {
@@ -111,7 +118,7 @@ export function DemoLive({
     };
     schedule();
     return () => clearTimeout(timer);
-  }, [router, waiting, following, failed, held]);
+  }, [router, waiting, following, settling, failed, held]);
 
   return (
     <Live.Provider

@@ -77,9 +77,23 @@ describe("nextRead", () => {
       now,
       waitingSince: null,
       followingSince: null,
+      settlingSince: null,
       failed: false,
       ...over,
     });
+
+  // The run sends a wave's offers one after another, half a second apart: a read between them saw
+  // the first and the page stopped there, showing one offer of five (Pavel, 2026-12-14).
+  it("reads on after a wave's first offer until no new one came for 4 s", () => {
+    expect(read({ settlingSince: now - 2_500 })).toEqual({ in: 2_000 });
+    expect(read({ settlingSince: now - 4_500 })).toEqual({ stop: true });
+  });
+
+  it("keeps a wave coming in read even after a patient's answer stopped being followed", () => {
+    expect(
+      read({ followingSince: now - 25_000, settlingSince: now - 1_000 }),
+    ).toEqual({ in: 2_000 });
+  });
 
   it("reads every 2 s while a cancel's offers are awaited, and gives up after 30 s", () => {
     expect(read({ waitingSince: now - 5_000 })).toEqual({ in: 2_000 });

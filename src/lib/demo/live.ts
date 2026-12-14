@@ -10,6 +10,11 @@ const WAITING_MS = 2_000;
 const GIVE_UP_MS = 30_000;
 /** A move frees the patient's old time; its wave goes out within this, if anyone fits it. */
 const FOLLOW_MS = 20_000;
+/**
+ * The run sends a wave's offers one after another, about half a second apart: reading goes on
+ * after an offer arrives until none came for this long, so the page shows the whole wave.
+ */
+const SETTLE_MS = 4_000;
 
 /** The message a patient page in the demo sends its parent after an answer. */
 export const OFFER_ANSWERED = "slot-refill:offer-answered";
@@ -55,15 +60,20 @@ export function nextRead(input: {
   waitingSince: number | null;
   /** When a patient last answered on a page in the demo; null when nobody did. */
   followingSince: number | null;
+  /** When the newest offer last changed while a wave was awaited; null when no wave is coming. */
+  settlingSince: number | null;
   failed: boolean;
 }): ReadPlan {
-  const { now, waitingSince, followingSince, failed } = input;
+  const { now, waitingSince, followingSince, settlingSince, failed } = input;
   if (waitingSince !== null) {
     return now - waitingSince > GIVE_UP_MS
       ? { giveUp: true }
       : { in: WAITING_MS };
   }
   if (failed) return { in: BACK_OFF_MS };
+  if (settlingSince !== null && now - settlingSince <= SETTLE_MS) {
+    return { in: WAITING_MS };
+  }
   if (followingSince !== null && now - followingSince <= FOLLOW_MS) {
     return { in: WAITING_MS };
   }
