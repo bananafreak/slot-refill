@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon, type IconName } from "@/app/line-icon";
 import type { OfferState } from "@/lib/demo/demo";
 import { pagesToReload } from "@/lib/demo/live";
-import { Icon, type IconName } from "../line-icon";
 
 // The offered patients on one screen: every name with where their offer stands, the ones still to
 // answer first; one patient's page open beside them, as the patient sees it. All pages load at

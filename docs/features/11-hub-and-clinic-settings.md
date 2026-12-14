@@ -50,3 +50,14 @@ A hub on the root, in three steps:
   from the hub to the root variables so both use them.
 - "Zkontrolovat teď" is gone from the clinic page, which now only reads: the schedule sweeps (spec
   story 9 dropped, ADR-003 amended).
+
+## Result (2026-12-14, instant moves)
+- A move to the demo or the clinic waited for every Medevio read (0.6–0.85 s locally, nothing sent
+  before): a dynamic page without a loading state is neither prefetched nor streamed. Each now has
+  one, the intro and grey blocks in the shape of the page, so the move shows it at once (first byte
+  0.02 s locally) and the data streams in.
+- The two pages sit in a route group whose layout holds the menu, so a move keeps the menu and the
+  current part comes from the path.
+- Checked in the browser: menu click to the demo shows the intro in 66 ms and the panes after ~1 s;
+  the menu element survives the move; neither a demo refresh nor a period link brings the blocks
+  back. Not measured on Vercel.

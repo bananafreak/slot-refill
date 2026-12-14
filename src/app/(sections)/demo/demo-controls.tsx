@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Icon } from "../line-icon";
+import { Icon } from "@/app/line-icon";
 import type { DemoNotice } from "./actions";
 import { useDemoLive } from "./demo-live";
 

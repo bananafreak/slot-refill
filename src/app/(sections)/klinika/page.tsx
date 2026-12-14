@@ -1,5 +1,8 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { displayOverview, type Tile } from "@/app/overview-display";
+import { PageIntro } from "@/app/page-intro";
+import { Private } from "@/app/private";
 import {
   ACCESS_COOKIE,
   accessTokenFromEnv,
@@ -14,10 +17,6 @@ import { buildOverview } from "@/lib/overview/overview";
 import { formatPragueDateTime } from "@/lib/prague-time";
 import { readHistory } from "@/lib/run/read-history";
 import { runConfigFromEnv } from "@/lib/run-config";
-import { displayOverview, type Tile } from "../overview-display";
-import { PageIntro } from "../page-intro";
-import { Private } from "../private";
-import { SiteNav } from "../site-nav";
 import { SlotTable } from "./slot-table";
 
 // The clinic's overview (ticket 07), moved off the root for the hub (ticket 11). Only the access
@@ -47,7 +46,6 @@ export default async function ClinicOverview({
     );
     return (
       <main>
-        <SiteNav current="clinic" />
         <h1>Přehled se teď nepodařilo načíst. Zkuste to za chvíli.</h1>
       </main>
     );
@@ -55,14 +53,9 @@ export default async function ClinicOverview({
   const { stopped, since, types, lastActionAt, display } = loaded;
   return (
     <main className="overview">
-      <SiteNav current="clinic" />
       <header className="overview-header">
         <h1 className="visually-hidden">Klinika</h1>
-        <PageIntro tone="clinic">
-          Co rozšíření v klinice udělalo: kolik uvolněných termínů znovu
-          obsadilo, jak rychle a co to stálo pacienty. Pod čísly je každý
-          uvolněný termín na jednom řádku.
-        </PageIntro>
+        <PageIntro part="clinic" />
         <dl className="status">
           <div>
             <dt>Stav</dt>

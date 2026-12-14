@@ -1,5 +1,5 @@
-import { Icon } from "../line-icon";
-import type { RowDisplay } from "../overview-display";
+import { Icon } from "@/app/line-icon";
+import type { RowDisplay } from "@/app/overview-display";
 import { WaveLoader } from "./demo-live";
 
 // The demo's trace (ticket 10): one line per freed slot with what matters at a glance, who freed

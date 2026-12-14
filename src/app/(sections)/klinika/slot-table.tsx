@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import type { RowDisplay } from "@/app/overview-display";
 import { filterByPatient } from "@/lib/overview/patient-filter";
-import type { RowDisplay } from "../overview-display";
 
 // One row per freed slot, its steps on expand, and the front desk's patient search: only the
 // slots that involve the patient, open, with their steps marked. Filters the rows already sent.

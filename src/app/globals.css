@@ -95,6 +95,63 @@ main {
   margin-bottom: 24px;
 }
 
+/* The demo and the clinic under one menu (sections layout): the menu frame lines up with the page
+   under it, which then needs no top padding of its own. */
+.site-nav-frame {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 48px) max(5vw, 16px) 0;
+}
+
+.site-nav-frame.wide {
+  max-width: 1560px;
+}
+
+.sections main {
+  padding-top: 0;
+}
+
+/* Loading states (skeleton.tsx): grey blocks in the shape of what is coming. */
+.skeleton {
+  display: block;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--line) 25%,
+    color-mix(in srgb, var(--line) 40%, var(--bg)) 50%,
+    var(--line) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+
+.tiles .skeleton {
+  margin: 0;
+}
+
+.skeleton-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
 /* What the page shows (page-intro.tsx), in its part's colour and icon from the hub's card. */
 .page-intro {
   display: flex;
