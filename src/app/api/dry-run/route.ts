@@ -10,7 +10,7 @@ import {
   medevioConfigFromEnv,
 } from "@/lib/medevio/client";
 import { dryRun, dryRunTrigger } from "@/lib/run/dry-run";
-import { runConfigFromEnv } from "@/lib/run-config";
+import { runConfig } from "@/lib/run-config";
 
 // The dry run (ticket 04): what a run would offer now, as JSON, sending nothing. Behind the clinic
 // link like the overview. `?reservation=<id>` plays the webhook announcing that patient's
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   }
   try {
     const medevio = createMedevioClient(medevioConfigFromEnv());
-    const result = await dryRun(medevio, runConfigFromEnv(), trigger);
+    const result = await dryRun(medevio, await runConfig(), trigger);
     return Response.json(result, { headers });
   } catch (error) {
     // Config errors and MedevioError carry no key (the client redacts it); log the message only.

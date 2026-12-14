@@ -17,7 +17,7 @@ import {
   createMedevioClient,
   medevioConfigFromEnv,
 } from "@/lib/medevio/client";
-import { runConfigFromEnv } from "@/lib/run-config";
+import { runConfig } from "@/lib/run-config";
 import {
   cancelOnPatientsBehalf,
   findSeededAppointmentAt,
@@ -75,7 +75,7 @@ export async function cancelAt(
     );
     refresh();
     // A type never offered frees its time quietly: nothing to wait for.
-    const offered = runConfigFromEnv().eligibleTypeIds.includes(
+    const offered = (await runConfig()).eligibleTypeIds.includes(
       appointment.typeId,
     );
     return { notice: offered ? "Zrušeno." : null, waiting: offered };

@@ -63,6 +63,16 @@ describe("runConfigFromEnv", () => {
     ).toEqual(new Date("2026-12-13T10:00:00Z"));
   });
 
+  it("takes the clinic's saved choice of types over the variable, which may then be empty", () => {
+    expect(runConfigFromEnv(ENV, ["type-c"]).eligibleTypeIds).toEqual([
+      "type-c",
+    ]);
+    expect(
+      runConfigFromEnv({ ...ENV, ELIGIBLE_REQUEST_TYPE_IDS: "" }, ["type-c"])
+        .eligibleTypeIds,
+    ).toEqual(["type-c"]);
+  });
+
   it("takes 3 hours when no lead time is set", () => {
     const { MIN_LEAD_HOURS: _, ...env } = ENV;
     expect(runConfigFromEnv(env).minLeadHours).toBe(3);

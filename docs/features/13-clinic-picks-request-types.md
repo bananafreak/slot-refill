@@ -1,0 +1,66 @@
+# 13 · The clinic picks its eligible request types
+
+Status: spec grilled (2026-12-14); must-have (Pavel). Takes over step 3 of ticket 11.
+
+## What to build
+A switch per request type on the clinic's settings tab, saved by the clinic itself instead of an
+administrator changing `ELIGIBLE_REQUEST_TYPE_IDS`. Every run, the offer page, the overview, the
+hub, the demo and the seed read the saved choice.
+
+## Rules
+- Only a holder of the clinic link may change it.
+- Stored as one small file in Vercel Blob (ADR-008); `ELIGIBLE_REQUEST_TYPE_IDS` applies while
+  nothing is saved. Pavel creates the Blob store in the Vercel project once.
+- The list shows only types with a calendar; over the test clinic, exactly the demo's five:
+  Objednání vyšetření, Pracovně-lékařská prohlídka, Posudek o zdravotní způsobilosti k řízení
+  vozidla (seeded today), Zdravotní obtíže, Potvrzení pro potřeby školy/školky (new). The
+  follow-up type (Objednání na odběr) is never listed.
+- On Vercel `ELIGIBLE_REQUEST_TYPE_IDS` holds all five, so the demo starts with everything on.
+- A switched-off type gets no new offer from that moment; an offer already sent is honoured until
+  its link expires. In the demo calendar its appointments get the lock.
+- One line under the list: when the choice last changed. Not who: the clinic link is shared.
+- The demo's Reset deletes the saved choice, so the environment variable applies again.
+- The seed's check allows a switched-off seeded type (the demo shows the lock); the follow-up type
+  must still not be eligible.
+
+## The five types in the demo
+- The seed adds invented patients for the two new types: one whose appointment is cancelled, two
+  or three with a later appointment who would come earlier.
+- The simulation and the product case page run on an invented clinic and do not change.
+
+## Known limitation, said out loud
+A freed slot goes only to patients of the same request type (ADR-002). The demo says so in one
+line, and README's "Známá omezení" lists it. Groups of interchangeable types are a later ticket:
+they need a rule for visits of different length (30 min into a 20 min slot overlaps the next one).
+
+## Done when
+- [ ] The tab lists the types with their switches; a change is saved and every reader uses it.
+- [ ] Without a saved choice the environment variable applies; Reset brings it back.
+- [ ] The demo shows all five types with seeded appointments; switching one off shows its lock
+      and a cancel of its appointment sends no offer.
+- [ ] The demo and README state the same-type limitation; README's line on settings as Vercel
+      variables is updated.
+
+## Order
+1. Storage: read and save the choice, the environment variable as fallback; every reader uses it.
+2. Switches on the settings tab, the list rules above, the line with the last change.
+3. Seed: the two new types and their patients, the relaxed check, Reset clears the choice.
+4. Demo line and README.
+
+## Result (2026-12-14, step 1)
+- The saved choice is one private file per clinic in Vercel Blob (`eligible-types/<slug>.json`:
+  type ids and when they changed), read past the CDN so a switch holds for the next run. A file
+  it cannot read stops the run rather than fall back; saving no type at all is refused (that is
+  the stop switch). Without a store nothing is saved and the variable applies.
+- Every reader takes the run configuration with the saved choice: webhook and sweep runs, the
+  offer page and its answers, the overview, settings, hub, demo, dry run, `pnpm offers` and the
+  seed's check.
+- Checked: tests for reading back, refusing and the fallback; `pnpm verify`; `pnpm dry-run`
+  against the test clinic without a store reads the variable as before. Not checked against a
+  real store: none exists yet.
+- For step 2: the offer page and its answers read the current choice, so switching a type off
+  would end its open offers at once. Honouring them until they expire (rule above) needs the
+  offer page to keep the patient's own type.
+
+## Blocked by
+11 (hub and clinic tabs). Step 1 needs the Blob store on Vercel.

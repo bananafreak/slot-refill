@@ -16,7 +16,7 @@ import {
 import { buildOverview } from "@/lib/overview/overview";
 import { formatPragueDateTime } from "@/lib/prague-time";
 import { readHistory } from "@/lib/run/read-history";
-import { runConfigFromEnv } from "@/lib/run-config";
+import { runConfig } from "@/lib/run-config";
 import { ClinicTabs } from "./clinic-tabs";
 import { SlotTable } from "./slot-table";
 
@@ -107,7 +107,7 @@ export default async function ClinicOverview({
 }
 
 async function load(days: number, now: Date) {
-  const config = runConfigFromEnv();
+  const config = await runConfig();
   const medevioConfig = medevioConfigFromEnv();
   const medevio = createMedevioClient(medevioConfig);
   const [clinic, context] = await Promise.all([

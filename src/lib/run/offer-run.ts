@@ -7,7 +7,7 @@ import {
 import { type OfferLinkConfig, offerLinkConfigFromEnv } from "../offer-link.ts";
 import { planRun, type RunPlan } from "../planner/run.ts";
 import type { RunConfig, Trigger } from "../planner/snapshot.ts";
-import { runConfigFromEnv } from "../run-config.ts";
+import { runConfig } from "../run-config.ts";
 import { executeSteps, type StepResult } from "./execute.ts";
 import { readSnapshot } from "./read-snapshot.ts";
 
@@ -54,7 +54,7 @@ export async function runFromEnv(
 ): Promise<RunSummary> {
   const run = await runOffers(
     createMedevioClient(medevioConfigFromEnv()),
-    runConfigFromEnv(),
+    await runConfig(),
     offerLinkConfigFromEnv(),
     trigger,
   );

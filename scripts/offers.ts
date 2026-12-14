@@ -10,11 +10,11 @@ import { offerLinkConfigFromEnv } from "../src/lib/offer-link.ts";
 import { formatPragueDateTime } from "../src/lib/prague-time.ts";
 import { dryRunTrigger } from "../src/lib/run/dry-run.ts";
 import { runOffers } from "../src/lib/run/offer-run.ts";
-import { runConfigFromEnv } from "../src/lib/run-config.ts";
+import { runConfig } from "../src/lib/run-config.ts";
 
 try {
   const medevio = createMedevioClient(medevioConfigFromEnv());
-  const config = runConfigFromEnv();
+  const config = await runConfig();
   const link = offerLinkConfigFromEnv();
   const trigger = dryRunTrigger(process.argv[2]);
   const { plan, results } = await runOffers(medevio, config, link, trigger);

@@ -23,7 +23,7 @@ import {
   formatPragueTime,
   formatPragueWeekday,
 } from "@/lib/prague-time";
-import { runConfigFromEnv } from "@/lib/run-config";
+import { runConfig } from "@/lib/run-config";
 import { cancelAt, resetDemo } from "./actions";
 import { CancelAt } from "./cancel-at";
 import { ResetDemo } from "./demo-controls";
@@ -57,7 +57,7 @@ export default async function DemoPage() {
     }
     read = await readDemo(
       createMedevioClient(config),
-      runConfigFromEnv(),
+      await runConfig(),
       new Date(),
     );
   } catch (error) {

@@ -1,6 +1,11 @@
 import "server-only";
 import { findExtensionTags, readClinicContext } from "../clinic-context.ts";
-import type { MedevioClient, MedevioConfig } from "../medevio/client.ts";
+import { readChoice } from "../eligible-choice.ts";
+import {
+  type MedevioClient,
+  type MedevioConfig,
+  medevioConfigFromEnv,
+} from "../medevio/client.ts";
 import { searchAll } from "../run/read-pages.ts";
 import type { SeededRequest, SeedRole, Slot } from "./plan.ts";
 import { SEED_PATIENTS, SEED_SOURCE, SEED_TYPES } from "./roster.ts";
@@ -179,14 +184,18 @@ export async function readSetup(medevio: MedevioClient): Promise<Setup> {
   const work = requestType(SEED_TYPES.work);
   const driving = requestType(SEED_TYPES.driving);
   const followUp = requestType(SEED_TYPES.followUp);
-  const eligibleIds = (process.env.ELIGIBLE_REQUEST_TYPE_IDS ?? "")
-    .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean);
+  // The clinic's saved choice when there is one (ticket 13), else the variable.
+  const saved = await readChoice(medevioConfigFromEnv().clinicSlug);
+  const eligibleIds =
+    saved?.typeIds ??
+    (process.env.ELIGIBLE_REQUEST_TYPE_IDS ?? "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean);
   for (const type of [eligible, work, driving]) {
     if (eligibleIds.length > 0 && !eligibleIds.includes(type.id)) {
       throw new Error(
-        `ELIGIBLE_REQUEST_TYPE_IDS lacks ${type.name} ${type.id}`,
+        `The eligible request types lack ${type.name} ${type.id}`,
       );
     }
   }

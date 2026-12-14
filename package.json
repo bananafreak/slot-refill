@@ -26,6 +26,7 @@
     "simulate": "node --conditions=react-server scripts/simulate.ts"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "@vercel/schedules": "0.0.4",
     "next": "16.5.1",
     "react": "19.3.1",

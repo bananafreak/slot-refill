@@ -6,7 +6,7 @@ import {
 import { offerLinkConfigFromEnv, readOfferLink } from "@/lib/offer-link";
 import { formatPragueSlot } from "@/lib/prague-time";
 import { type OfferPage, readOfferPage } from "@/lib/run/offer-page";
-import { runConfigFromEnv } from "@/lib/run-config";
+import { runConfig } from "@/lib/run-config";
 import { choose } from "./actions";
 import { OfferChoices, type OfferDisplay } from "./offer-choices";
 
@@ -28,7 +28,7 @@ export default async function OfferLinkPage({
   if (link) {
     try {
       const medevio = createMedevioClient(medevioConfigFromEnv());
-      page = await readOfferPage(medevio, runConfigFromEnv(), link, now);
+      page = await readOfferPage(medevio, await runConfig(), link, now);
     } catch (error) {
       console.error(
         "Offer page: not loaded:",

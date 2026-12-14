@@ -1,3 +1,5 @@
+import { readChoice } from "./eligible-choice.ts";
+import { medevioConfigFromEnv } from "./medevio/client.ts";
 import type { RunConfig } from "./planner/snapshot.ts";
 import { parsePragueTime } from "./prague-time.ts";
 
@@ -6,11 +8,26 @@ import { parsePragueTime } from "./prague-time.ts";
 
 type Env = Record<string, string | undefined>;
 
-export function runConfigFromEnv(env: Env = process.env): RunConfig {
-  const eligibleTypeIds = (env.ELIGIBLE_REQUEST_TYPE_IDS ?? "")
-    .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean);
+/**
+ * What every run and page uses: the environment, with the clinic's saved choice of eligible
+ * request types in place of ELIGIBLE_REQUEST_TYPE_IDS when there is one (ticket 13, ADR-008).
+ */
+export async function runConfig(env: Env = process.env): Promise<RunConfig> {
+  const saved = await readChoice(medevioConfigFromEnv(env).clinicSlug, env);
+  return runConfigFromEnv(env, saved?.typeIds ?? null);
+}
+
+/** The environment's configuration; `savedTypeIds`, when given, replaces the variable's types. */
+export function runConfigFromEnv(
+  env: Env = process.env,
+  savedTypeIds: readonly string[] | null = null,
+): RunConfig {
+  const eligibleTypeIds = savedTypeIds
+    ? [...savedTypeIds]
+    : (env.ELIGIBLE_REQUEST_TYPE_IDS ?? "")
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean);
   if (eligibleTypeIds.length === 0) {
     throw new Error(
       "Set ELIGIBLE_REQUEST_TYPE_IDS: the request types that may be moved earlier",

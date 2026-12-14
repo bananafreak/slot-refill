@@ -12,7 +12,7 @@ import {
   createMedevioClient,
   medevioConfigFromEnv,
 } from "@/lib/medevio/client";
-import { runConfigFromEnv } from "@/lib/run-config";
+import { runConfig } from "@/lib/run-config";
 import { ClinicTabs } from "../clinic-tabs";
 
 // The clinic's settings tab (ticket 11, step 2), read-only: every request type from Medevio,
@@ -25,7 +25,7 @@ export default async function ClinicSettings() {
 
   let settings: ReturnType<typeof clinicSettings>;
   try {
-    const eligibleTypeIds = runConfigFromEnv().eligibleTypeIds;
+    const { eligibleTypeIds } = await runConfig();
     const { requestTypes, calendars } = await readClinicContext(
       createMedevioClient(medevioConfigFromEnv()),
     );

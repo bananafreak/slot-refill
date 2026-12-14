@@ -6,12 +6,12 @@ import {
   medevioConfigFromEnv,
 } from "../src/lib/medevio/client.ts";
 import { dryRun, dryRunTrigger } from "../src/lib/run/dry-run.ts";
-import { runConfigFromEnv } from "../src/lib/run-config.ts";
+import { runConfig } from "../src/lib/run-config.ts";
 
 try {
   const medevio = createMedevioClient(medevioConfigFromEnv());
   const trigger = dryRunTrigger(process.argv[2]);
-  const result = await dryRun(medevio, runConfigFromEnv(), trigger);
+  const result = await dryRun(medevio, await runConfig(), trigger);
   console.log(
     trigger.kind === "sweep"
       ? "Sweep: only slots our moves freed and slots already offered."

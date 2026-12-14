@@ -11,7 +11,7 @@ import type { Choice } from "@/lib/planner/choice";
 import { formatPragueSlot } from "@/lib/prague-time";
 import type { ChoiceRun } from "@/lib/run/choice-run";
 import { chooseOnOffer, offerFreedSlot } from "@/lib/run/offer-page";
-import { runConfigFromEnv } from "@/lib/run-config";
+import { runConfig } from "@/lib/run-config";
 
 // A patient's click on the offer page. The signed link is checked again on every click; the form
 // carries only which button and which slot, and the planner checks that slot against the clinic.
@@ -34,7 +34,7 @@ export async function choose(
   if (!choice) return { notice: null };
   try {
     const medevio = createMedevioClient(medevioConfigFromEnv());
-    const config = runConfigFromEnv();
+    const config = await runConfig();
     const run = await chooseOnOffer(medevio, config, link, choice, linkConfig);
     const freed = run.freedReservationId;
     if (freed) {

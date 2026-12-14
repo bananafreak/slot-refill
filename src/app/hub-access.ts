@@ -7,7 +7,7 @@ import {
 } from "@/lib/access";
 import { demoWrite, refuseDemoWrite } from "@/lib/demo/guard";
 import { medevioConfigFromEnv } from "@/lib/medevio/client";
-import { runConfigFromEnv } from "@/lib/run-config";
+import { runConfig } from "@/lib/run-config";
 import type { HubAccess } from "./hub-display";
 
 // What this visitor may open, for the hub's cards and the menu on every page behind the clinic link.
@@ -18,12 +18,12 @@ export async function hubAccess(): Promise<HubAccess> {
   if (!cookieGrantsAccess(cookie, accessTokenFromEnv())) {
     return { kind: "locked" };
   }
-  return { kind: "open", clinic: clinicState(), demo: demoAvailable() };
+  return { kind: "open", clinic: await clinicState(), demo: demoAvailable() };
 }
 
-function clinicState() {
+async function clinicState() {
   try {
-    const config = runConfigFromEnv();
+    const config = await runConfig();
     return {
       stopped: config.stopped,
       eligibleTypes: config.eligibleTypeIds.length,
