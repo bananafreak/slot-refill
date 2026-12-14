@@ -69,3 +69,23 @@ export function nextRead(input: {
   }
   return { stop: true };
 }
+
+/**
+ * Which offered patients' pages may load now, in the demo's right pane: the shown one at once, the
+ * rest one at a time in the background, so every switch is instant without six pages keeping the
+ * server busy when the clinic moves elsewhere. A started page stays started.
+ */
+export function framesToLoad(
+  order: readonly string[],
+  shown: string,
+  started: ReadonlySet<string>,
+  loaded: ReadonlySet<string>,
+): Set<string> {
+  const next = new Set(started);
+  next.add(shown);
+  if ([...next].every((path) => loaded.has(path))) {
+    const waiting = order.find((path) => !next.has(path));
+    if (waiting) next.add(waiting);
+  }
+  return next;
+}

@@ -126,3 +126,10 @@ start the flow; "Reset" brings the test clinic back to its seeded start.
 ## Next
 1. On the deployed `/demo`: Připravit další kolo → Pacient zruší termín → Obnovit → Beru on one
    page → Obnovit; three cycles without a reset. Each cancel is Pavel's go for that run.
+
+## Result (2026-12-14, offer pages one at a time)
+- The right pane loaded every offered patient's page at once (six, each reading the whole clinic),
+  so a move away from the demo waited for them: the clinic's numbers took 2.9 s instead of 0.5 s
+  locally. The shown page now loads first, the rest one at a time in the background; a patient the
+  clinic opens loads at once. Locally: the clinic's numbers after leaving 0.9 s, all six pages
+  4.2 s instead of 3.1 s, an unloaded patient shown 0.7 s after the click.

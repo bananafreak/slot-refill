@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Demo, LiveOffer, OfferState } from "./demo.ts";
-import { demoVersion, nextRead, pagesToReload } from "./live.ts";
+import { demoVersion, framesToLoad, nextRead, pagesToReload } from "./live.ts";
 
 // How the live demo (ticket 10) re-reads the clinic: what a cancel waits for, and when to read.
 
@@ -97,5 +97,40 @@ describe("nextRead", () => {
 
   it("backs off to 20 s after a failed read", () => {
     expect(read({ failed: true })).toEqual({ in: 20_000 });
+  });
+});
+
+// The offered patients' pages load one at a time, the shown one first: six at once kept the server
+// busy, so a move away from the demo waited for them.
+describe("framesToLoad", () => {
+  const order = ["/a", "/b", "/c"];
+  const none = new Set<string>();
+
+  it("starts with the shown page only", () => {
+    expect([...framesToLoad(order, "/b", none, none)]).toEqual(["/b"]);
+  });
+
+  it("starts the next one only when every started page has loaded", () => {
+    const started = new Set(["/b"]);
+    expect([...framesToLoad(order, "/b", started, none)]).toEqual(["/b"]);
+    expect([...framesToLoad(order, "/b", started, new Set(["/b"]))]).toEqual([
+      "/b",
+      "/a",
+    ]);
+  });
+
+  it("starts a page the clinic opens at once, and never drops a started one", () => {
+    const started = new Set(["/a", "/b"]);
+    const loaded = new Set(["/a"]);
+    expect([...framesToLoad(order, "/c", started, loaded)]).toEqual([
+      "/a",
+      "/b",
+      "/c",
+    ]);
+  });
+
+  it("stops when every page has loaded", () => {
+    const all = new Set(order);
+    expect(framesToLoad(order, "/a", all, all)).toEqual(all);
   });
 });
