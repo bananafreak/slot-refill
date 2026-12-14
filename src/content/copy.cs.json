@@ -92,6 +92,7 @@
       "solutionTitle": "Klinika nastavuje. Rozšíření nabízí. Pacient rozhoduje.",
       "solutionLead": "Jednorázové nastavení, automatický provoz. Žádný přesun bez souhlasu pacienta.",
       "edgeTitle": "Okrajové případy",
+      "edgeLead": "Jak rozšíření reaguje na souběh požadavků, chování pacientů a omezení provozu kliniky.",
       "productionTitle": "Od dema k produkci",
       "productionLead": "Demo běží na jedné testovací klinice bez vlastní databáze. Co je potřeba změnit pro produkční provoz?",
       "metricsTitle": "Jak poznat, že to funguje",
