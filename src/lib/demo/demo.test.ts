@@ -3,7 +3,7 @@ import { booked, canceller, history, mover } from "../overview/test-history.ts";
 import { DECLINE_TEXT, queueText } from "../planner/marks.ts";
 import { offerText } from "../planner/offer-message.ts";
 import type { Message } from "../planner/snapshot.ts";
-import { at, request, TAGS } from "../planner/test-clinic.ts";
+import { at, EXAM, request, TAGS } from "../planner/test-clinic.ts";
 import { buildDemo } from "./demo.ts";
 
 // The live demo (ticket 10): the clinic calendar, the run's steps and the offered patients' pages,
@@ -12,6 +12,7 @@ import { buildDemo } from "./demo.ts";
 const SLOT = at("2026-12-17T10:00");
 const PETR_OLD = at("2027-01-25T10:00");
 const JANA_AT = at("2027-01-18T10:00");
+const TOMAS_AT = at("2027-01-11T10:00");
 
 const offer = (sentAt: string, token: string): Message => ({
   createdAt: sentAt,
@@ -33,7 +34,7 @@ describe("the calendar pane", () => {
     });
     const demo = buildDemo(
       history({ cancelled: [eva.cancelled], requests: [eva.request, jana] }),
-      [booked(JANA_AT, at("2026-12-01T09:00"), "Jana")],
+      [{ ...booked(JANA_AT, at("2026-12-01T09:00"), "Jana"), typeId: EXAM }],
     );
     expect(demo.calendar).toEqual([
       {
@@ -42,6 +43,7 @@ describe("the calendar pane", () => {
         patient: null,
         offered: 1,
         cancellable: false,
+        typeId: EXAM,
       },
       {
         start: JANA_AT,
@@ -49,6 +51,7 @@ describe("the calendar pane", () => {
         patient: "Jana",
         offered: 0,
         cancellable: false,
+        typeId: EXAM,
       },
     ]);
   });
@@ -67,7 +70,7 @@ describe("the calendar pane", () => {
         requests: [eva.request, petr.request],
         bookings: [petr.booking],
       }),
-      [petr.booking],
+      [{ ...petr.booking, typeId: EXAM }],
     );
     expect(demo.calendar).toEqual([
       {
@@ -76,6 +79,7 @@ describe("the calendar pane", () => {
         patient: "Petr",
         offered: 0,
         cancellable: false,
+        typeId: EXAM,
       },
       {
         start: PETR_OLD,
@@ -83,6 +87,7 @@ describe("the calendar pane", () => {
         patient: null,
         offered: 0,
         cancellable: false,
+        typeId: EXAM,
       },
     ]);
   });
@@ -117,7 +122,7 @@ describe("the offered patients pane", () => {
       messages: [offer(at("2026-12-14T08:30"), "jana-token")],
     });
     const tomas = request("Tomáš", {
-      appointments: [at("2027-01-11T10:00")],
+      appointments: [TOMAS_AT],
       messages: [offer(at("2026-12-14T09:00"), "tomas-token")],
     });
     // Sent the day before, more than 24 hours ago: the link has expired.
@@ -138,14 +143,41 @@ describe("the offered patients pane", () => {
         path: "/nabidka/tomas-token",
         sentAt: at("2026-12-14T09:00"),
         state: "waiting",
+        typeId: EXAM,
+        appointment: TOMAS_AT,
       },
       {
         patient: "Jana",
         path: "/nabidka/jana-token",
         sentAt: at("2026-12-14T08:30"),
         state: "waiting",
+        typeId: EXAM,
+        appointment: JANA_AT,
       },
     ]);
+  });
+});
+
+describe("why a patient got the offer", () => {
+  it("shows the request type and the patient's appointment now, the new one after a move", () => {
+    const eva = canceller("Eva", SLOT, at("2026-12-14T08:00"));
+    const petr = mover("Petr", {
+      from: PETR_OLD,
+      to: SLOT,
+      movedAt: at("2026-12-14T08:45"),
+      messages: [offer(at("2026-12-14T08:30"), "petr-token")],
+    });
+    const demo = buildDemo(
+      history({
+        cancelled: [eva.cancelled, petr.cancelled],
+        requests: [eva.request, petr.request],
+        bookings: [petr.booking],
+      }),
+      [],
+    );
+    expect(
+      demo.offers.map((o) => [o.patient, o.typeId, o.appointment]),
+    ).toEqual([["Petr", EXAM, SLOT]]);
   });
 });
 

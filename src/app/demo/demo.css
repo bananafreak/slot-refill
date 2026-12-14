@@ -72,17 +72,6 @@ main.demo {
   font-size: 14px;
 }
 
-.icon {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* Calendar: a day heading, then each time first and large, the patient under it. It scrolls on
    its own, so the three panes stay on one screen. */
 .demo-calendar {
@@ -106,7 +95,6 @@ main.demo {
 }
 
 .demo-calendar ul,
-.demo-rows,
 .offer-picker {
   list-style: none;
   margin: 0;
@@ -167,71 +155,100 @@ main.demo {
   color: var(--med);
 }
 
-/* Steps: one line per freed slot with what matters; the steps behind a click. */
-.demo-rows > li + li {
-  margin-top: 8px;
+/* Trace: one line per freed slot with what matters; the steps behind a click. */
+.demo-trace {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
 }
 
-.demo-rows details {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.demo-rows summary {
+.trace-columns,
+.demo-trace summary {
   display: grid;
-  gap: 4px;
-  padding: 10px 12px;
+  grid-template-columns: 1.5fr 4.2rem 1.2fr;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.trace-columns {
+  padding: 0 10px 6px;
+  text-wrap: balance;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+
+.demo-trace > li:not(.trace-columns) {
+  border-top: 1px solid var(--line);
+}
+
+.demo-trace summary {
+  padding: 9px 10px;
+  border-radius: 6px;
   cursor: pointer;
   list-style: none;
 }
 
-.demo-rows summary::-webkit-details-marker {
+.demo-trace summary::-webkit-details-marker {
   display: none;
 }
 
-.demo-rows summary:focus-visible {
+.demo-trace summary:hover {
+  background: light-dark(#f1f4f3, #182022);
+}
+
+.demo-trace summary:focus-visible {
   outline: 2px solid var(--med);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
-.row-slot strong {
-  margin-right: 8px;
+.demo-trace summary strong {
+  font-weight: 600;
 }
 
-.row-slot small,
-.row-counts {
+.demo-trace summary small {
+  display: block;
   color: var(--ink2);
-  font-size: 14px;
 }
 
-.row-result,
-.row-counts {
+.demo-trace .is-open,
+.demo-trace .is-done {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
+  font-weight: 500;
 }
 
-.row-result.is-open {
+.demo-trace .is-open {
   color: var(--ext);
-  font-weight: 500;
 }
 
-.row-result.is-done {
+.demo-trace .is-done {
   color: var(--med);
-  font-weight: 500;
 }
 
-.demo-rows .steps {
-  margin: 0;
-  padding: 4px 12px 10px;
-  border-top: 1px solid var(--line);
+.demo-trace .icon {
+  align-self: center;
+  flex: none;
 }
 
-.demo-rows .steps li {
-  grid-template-columns: 8.5rem 8rem 1fr;
+.demo-trace .steps {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  list-style: none;
+  border-radius: 6px;
+  background: light-dark(#f3f6f5, #161d1f);
+}
+
+.demo-trace .steps li {
+  display: grid;
+  grid-template-columns: 7.5rem 8rem 1fr;
   gap: 8px;
   padding: 3px 0;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 /* Patients: every name at once, one page open. */
@@ -414,4 +431,57 @@ main.demo {
 
 .offer-group + .offer-group {
   margin-top: 8px;
+}
+
+/* Above the patient's page: why they got the offer, for the clinic's eyes only. */
+.offer-why {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 4px 0 8px;
+  font-size: 14px;
+}
+
+.offer-why span {
+  color: var(--ink2);
+}
+
+/* Reset: its arrow turns back while the clinic is reset; the panes rest meanwhile. */
+.demo .reset-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reset-button[aria-busy="true"] .icon {
+  animation: rewind 1.1s linear infinite;
+}
+
+@keyframes rewind {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.demo-live[data-held] .demo-grid {
+  opacity: 0.45;
+  pointer-events: none;
+  animation: rest 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes rest {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reset-button[aria-busy="true"] .icon,
+  .demo-live[data-held] .demo-grid {
+    animation: none;
+  }
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { type ReactNode, useActionState } from "react";
+import { Icon, type IconName } from "../../line-icon";
 import type { ChoiceState } from "./actions";
 
 // The offer page as the patient sees it: only times, never a name or a request's content, since a
@@ -51,121 +52,125 @@ function Body({
   formAction: (form: FormData) => void;
   pending: boolean;
 }) {
+  const joinQueue = (
+    <form action={formAction}>
+      <button
+        type="submit"
+        name="choice"
+        value="join-queue"
+        className="offer-primary"
+        disabled={pending}
+      >
+        Chci být v pořadí
+      </button>
+    </form>
+  );
   switch (view.kind) {
     case "unknown":
       return (
-        <>
-          <h1>Tento odkaz neplatí.</h1>
-          <p>Otevřete prosím odkaz ze zprávy od kliniky.</p>
-        </>
+        <Status icon="freed" title="Tento odkaz neplatí">
+          Otevřete prosím odkaz ze zprávy od kliniky.
+        </Status>
       );
     case "settled":
-      return <h1>Hotovo</h1>;
+      return (
+        <Status icon="check" title="Hotovo, termín je váš" tone="done">
+          Podrobnosti najdete ve zprávách od kliniky.
+        </Status>
+      );
     case "gone":
       return (
-        <>
-          <h1>Nabídka už neplatí</h1>
-          <p>
-            Váš termín se mezitím změnil. Podrobnosti najdete ve zprávách od
-            kliniky.
-          </p>
-        </>
+        <Status icon="freed" title="Nabídka už neplatí">
+          Váš termín se mezitím změnil. Podrobnosti najdete ve zprávách od
+          kliniky.
+        </Status>
       );
     case "expired":
       return (
         <>
-          <h1>Nabídka vypršela</h1>
+          <Status icon="clock" title="Nabídka vypršela" />
           <Current current={view.current} />
-          {view.queued ? (
-            <p className="offer-queued">
-              Jste v pořadí na další uvolněný termín.
-            </p>
-          ) : view.current ? (
-            <form action={formAction} className="offer-other">
-              <button
-                type="submit"
-                name="choice"
-                value="join-queue"
-                disabled={pending}
-              >
-                Chci být v pořadí
-              </button>
-            </form>
-          ) : null}
+          {view.queued ? <Queued /> : view.current ? joinQueue : null}
         </>
       );
     case "declined":
       return (
         <>
-          <h1>Rozumíme</h1>
-          <p>Tento termín vám nedržíme. Další nabídky vám rádi pošleme.</p>
+          <Status icon="check" title="Rozumíme">
+            Tento termín vám nedržíme. Další nabídky vám rádi pošleme.
+          </Status>
           <Current current={view.current} />
         </>
       );
     case "opted-out":
       return (
         <>
-          <h1>Další nabídky vám neposíláme</h1>
+          <Status icon="check" title="Další nabídky vám neposíláme" />
           <Current current={view.current} />
         </>
       );
     case "open": {
-      const free = view.slots.some((slot) => !slot.taken);
+      const free = view.slots.filter((slot) => !slot.taken);
+      const taken = view.slots.filter((slot) => slot.taken);
       return (
         <>
-          <h1>Uvolnil se dřívější termín</h1>
-          <Current current={view.current} pick />
-          {view.queued ? (
-            <p className="offer-queued">
-              Jste v pořadí na další uvolněný termín.
+          <p className="offer-eyebrow">Zpráva od vaší kliniky</p>
+          <h1>
+            {free.length ? "Můžete přijít dřív" : "Dřívější termín je pryč"}
+          </h1>
+          <Current current={view.current} pick={free.length > 0} />
+          {view.queued ? <Queued /> : null}
+
+          {free.length ? (
+            <section aria-labelledby="free-heading">
+              <h2 id="free-heading" className="offer-label">
+                {free.length === 1 ? "Volný termín" : "Volné termíny"}
+              </h2>
+              <ul className="offer-slots">
+                {free.map((slot) => (
+                  <li key={slot.value}>
+                    <span className="offer-slot-time">{slot.label}</span>
+                    <form action={formAction}>
+                      <input type="hidden" name="slot" value={slot.value} />
+                      <button
+                        type="submit"
+                        name="choice"
+                        value="accept"
+                        className="offer-primary"
+                        disabled={pending}
+                        aria-label={`Beru termín ${slot.label}`}
+                      >
+                        Beru
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+              <p className="offer-hint">
+                Termín dostane ten, kdo potvrdí první.
+              </p>
+            </section>
+          ) : (
+            <>
+              <p>Teď pro vás žádný volný termín nemáme.</p>
+              {view.joinQueue ? joinQueue : null}
+            </>
+          )}
+
+          {taken.length ? (
+            <p className="offer-taken">
+              Už obsazeno: {taken.map((slot) => slot.label).join(", ")}
             </p>
           ) : null}
-          {free ? null : <p>Teď pro vás žádný volný termín nemáme.</p>}
-          {view.joinQueue ? (
-            <form action={formAction} className="offer-other">
-              <button
-                type="submit"
-                name="choice"
-                value="join-queue"
-                disabled={pending}
-              >
-                Chci být v pořadí
-              </button>
-            </form>
-          ) : null}
-          <ul className="offer-slots">
-            {view.slots.map((slot) => (
-              <li key={slot.value}>
-                <span>{slot.label}</span>
-                {slot.taken ? (
-                  <span className="offer-taken">Obsazeno</span>
-                ) : (
-                  <form action={formAction}>
-                    <input type="hidden" name="slot" value={slot.value} />
-                    <button
-                      type="submit"
-                      name="choice"
-                      value="accept"
-                      disabled={pending}
-                    >
-                      Beru
-                    </button>
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-          {free ? (
-            <p className="offer-rule">Termín dostane ten, kdo potvrdí první.</p>
-          ) : null}
-          <form action={formAction} className="offer-other">
+
+          <form action={formAction} className="offer-quiet">
             <button
               type="submit"
               name="choice"
               value="decline"
               disabled={pending}
             >
-              Nechci
+              Nechci, nechám si svůj termín
             </button>
             <button
               type="submit"
@@ -182,6 +187,38 @@ function Body({
   }
 }
 
+/** A state the offer ended in: an icon, a heading, a line of what it means. */
+function Status({
+  icon,
+  title,
+  tone,
+  children,
+}: {
+  icon: IconName;
+  title: string;
+  tone?: "done";
+  children?: ReactNode;
+}) {
+  return (
+    <div className={tone ? `offer-status ${tone}` : "offer-status"}>
+      <span className="offer-status-icon">
+        <Icon name={icon} />
+      </span>
+      <h1>{title}</h1>
+      {children ? <p>{children}</p> : null}
+    </div>
+  );
+}
+
+function Queued() {
+  return (
+    <p className="offer-queued">
+      <Icon name="user" />
+      Jste v pořadí na další uvolněný termín.
+    </p>
+  );
+}
+
 function Current({
   current,
   pick,
@@ -191,9 +228,12 @@ function Current({
 }) {
   if (!current) return null;
   return (
-    <p className="offer-current">
-      Váš současný termín: <strong>{current}</strong>.{" "}
-      {pick ? "Zůstává vám, pokud si nevyberete jiný." : "Zůstává vám."}
-    </p>
+    <div className="offer-current">
+      <span className="offer-label">Váš termín teď</span>
+      <strong>{current}</strong>
+      <span>
+        {pick ? "Zůstává vám, pokud si nevyberete jiný." : "Zůstává vám."}
+      </span>
+    </div>
   );
 }

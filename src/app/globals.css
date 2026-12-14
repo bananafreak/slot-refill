@@ -53,21 +53,69 @@ main {
   text-transform: uppercase;
 }
 
-/* The offer page: one narrow column a patient reads on a phone. */
+/* Line icons (line-icon.tsx), on the demo and the offer page. */
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The offer page: one narrow column a patient reads on a phone. One strong action (Beru), the
+   rest quiet; every state the offer ends in reads as a heading with an icon. */
 main.offer {
-  max-width: 34rem;
+  max-width: 30rem;
+}
+
+.offer h1 {
+  margin: 4px 0 20px;
+  font-size: clamp(28px, 7vw, 34px);
+  line-height: 1.2;
+}
+
+.offer-eyebrow,
+.offer-label {
+  margin: 0;
+  font-family: var(--font-plex), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink2);
 }
 
 .offer-current {
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: light-dark(#f1f4f3, #182022);
+}
+
+.offer-current strong {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.offer-current span:last-child {
+  color: var(--ink2);
+  font-size: 15px;
+}
+
+.offer section {
+  margin-top: 28px;
 }
 
 .offer-slots {
   list-style: none;
+  display: grid;
+  gap: 10px;
   padding: 0;
-  margin: 24px 0 8px;
+  margin: 8px 0 0;
 }
 
 .offer-slots li {
@@ -75,57 +123,154 @@ main.offer {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 18px;
+  padding: 12px 12px 12px 16px;
+  border: 1.5px solid var(--med);
+  border-radius: 12px;
 }
 
-.offer-slots form {
+.offer-slot-time {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.offer-slots form,
+.offer-quiet {
   margin: 0;
 }
 
 .offer button {
   font: inherit;
-  padding: 8px 20px;
-  border-radius: 8px;
-  border: 1px solid var(--med);
-  background: transparent;
-  color: var(--med);
   cursor: pointer;
 }
 
-.offer-slots button {
+.offer-primary {
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 10px;
   background: var(--med);
   color: var(--bg);
   font-weight: 600;
+  transition:
+    transform 150ms ease,
+    filter 150ms ease;
+}
+
+.offer-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.offer-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.offer button:focus-visible {
+  outline: 2px solid var(--med);
+  outline-offset: 3px;
 }
 
 .offer button:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: progress;
 }
 
-.offer-taken,
-.offer-rule {
+.offer-hint,
+.offer-taken {
+  margin: 10px 0 0;
+  color: var(--ink2);
+  font-size: 15px;
+}
+
+.offer-quiet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.offer-quiet button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.offer-quiet button:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.offer-status {
+  margin-bottom: 20px;
+}
+
+.offer-status h1 {
+  margin-bottom: 8px;
+}
+
+.offer-status p {
+  margin: 0;
   color: var(--ink2);
 }
 
-.offer-other {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 24px;
+.offer-status-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: light-dark(#f1f4f3, #182022);
+  color: var(--ink2);
+}
+
+.offer-status.done .offer-status-icon {
+  background: var(--med);
+  color: var(--bg);
+}
+
+.offer .icon {
+  width: 22px;
+  height: 22px;
 }
 
 .offer-notice {
   display: block;
+  margin-bottom: 16px;
 }
 
 .offer-notice,
 .offer-queued {
   padding: 12px 16px;
-  border-left: 3px solid var(--ext);
+  border-radius: 10px;
   background: light-dark(#f6f1e3, #1f1c14);
+}
+
+.offer-queued {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.offer-queued .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ext);
+}
+
+.offer > form {
+  margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-primary {
+    transition: none;
+  }
 }
 
 /* The clinic overview: status, the numbers, one row per freed slot. */

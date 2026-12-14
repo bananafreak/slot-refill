@@ -9,6 +9,8 @@ const offer = (patient: string, sentAt: string): LiveOffer => ({
   path: `/nabidka/${patient}`,
   sentAt,
   state: "waiting",
+  typeId: "type-exam",
+  appointment: null,
 });
 const demo = (offers: LiveOffer[]): Demo => ({
   calendar: [],

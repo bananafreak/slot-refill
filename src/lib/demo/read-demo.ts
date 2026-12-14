@@ -18,7 +18,10 @@ const DAY = 24 * 60 * 60_000;
 export type DemoRead = {
   clinicName: string;
   calendarNames: Map<string, string>;
+  typeNames: Map<string, string>;
   demo: Demo;
+  /** Nothing cancelled ahead: every change in the demo starts with one, a move too. */
+  pristine: boolean;
 };
 
 export async function readDemo(
@@ -35,7 +38,7 @@ export async function readDemo(
     Math.max(now.getTime() - DAY, config.activeSince.getTime()),
   );
   const until = new Date(now.getTime() + WINDOW_DAYS * DAY);
-  const [history, rows, seeded] = await Promise.all([
+  const [history, rows, seeded, cancelled] = await Promise.all([
     readHistory(medevio, context, clinic.id, config, since, now),
     searchAll<ReservationSearchRow>(medevio, "/calendar/reservations/search", {
       filter: {
@@ -46,14 +49,26 @@ export async function readDemo(
       },
     }),
     findSeededPatients(medevio),
+    medevio.post<ReservationSearchRow[]>("/calendar/reservations/search", {
+      filter: {
+        since: now.toISOString(),
+        until: until.toISOString(),
+        canceled: true,
+        patientRequestFilter: { userECRFIds: config.eligibleTypeIds },
+      },
+      pagination: { limit: 100 },
+    }),
   ]);
   const appointments = rows.map((row) => ({
     ...toBooking(row),
     patientId: row.patientRequest?.patientId ?? null,
+    typeId: row.patientRequest?.userECRF.id ?? null,
   }));
   return {
     clinicName: clinic.name,
     calendarNames: new Map(context.calendars.map((c) => [c.id, c.name])),
+    typeNames: new Map(context.requestTypes.map((t) => [t.id, t.name])),
+    pristine: !cancelled.some((row) => row.canceledAt),
     demo: buildDemo(
       history,
       appointments,

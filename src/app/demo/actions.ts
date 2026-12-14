@@ -100,7 +100,7 @@ export async function resetDemo(_previous: DemoNotice): Promise<DemoNotice> {
       `Demo: reset the test clinic, ${deleted.deletedPatientRecords} patients deleted and seeded again.`,
     );
     refresh();
-    return { notice: "Testovací data jsou zpět ve výchozím stavu." };
+    return { notice: null };
   } catch (error) {
     console.error(
       "Demo reset failed:",

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { OfferState } from "@/lib/demo/demo";
 import { pagesToReload } from "@/lib/demo/live";
-import { Icon, type IconName } from "./line-icon";
+import { Icon, type IconName } from "../line-icon";
 
 // The offered patients on one screen: every name with where their offer stands, the ones still to
 // answer first; one patient's page open beside them, as the patient sees it. All pages load at
@@ -14,6 +14,9 @@ export type OfferChoice = {
   path: string;
   sent: string;
   state: OfferState;
+  /** Why this patient got it: the request type and their appointment, for the clinic's eyes. */
+  type: string;
+  appointment: string;
 };
 
 const STATE: Record<OfferState, { label: string; icon: IconName }> = {
@@ -73,6 +76,12 @@ export function OfferPreview({ offers }: { offers: OfferChoice[] }) {
     <div className="offer-preview">
       {group("Čekají na odpověď", waiting, false)}
       {group("Rozhodli", decided, true)}
+      <p className="offer-why">
+        <strong>{shown.patient}</strong>
+        <span>
+          {[shown.type, shown.appointment].filter(Boolean).join(" · ")}
+        </span>
+      </p>
       {/* Every patient's page loads at once, hidden but the one shown, so a switch is instant. */}
       <div className="offer-frames">
         {offers.map((offer) => (

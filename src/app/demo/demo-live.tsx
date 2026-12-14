@@ -123,7 +123,10 @@ export function DemoLive({
     <Live.Provider
       value={{ hold, mark, wait, waiting: waiting !== null, gaveUp }}
     >
-      {children}
+      {/* While a reset empties the clinic, the panes rest dimmed. */}
+      <div className="demo-live" data-held={held || undefined}>
+        {children}
+      </div>
     </Live.Provider>
   );
 }

@@ -99,6 +99,16 @@ start the flow; "Reset" brings the test clinic back to its seeded start.
 - Patient pages (2026-12-14): every offer's page loads at once in a hidden iframe, so a switch
   is instant even to a patient not opened yet; after an answer only that patient's page and the
   pages still to answer reload, in the background (`pagesToReload`, tests in `live.test.ts`).
+- Fourth round (2026-12-14, Pavel's go): Reset's arrow turns back while it runs and the panes rest
+  dimmed, no text; no notice after it; it is off while nothing is cancelled ahead (every change
+  in the demo starts with a cancel, a move too). The calendar shows each appointment's request
+  type; above the patient's page the demo shows the type and their appointment now, which is why
+  they got the offer (not on the patient page: a real clinic's type may reveal health data). The
+  steps pane is a table: the time and who freed it, how many got it, the result; steps on click.
+  The offer page is redesigned: the appointment now in a panel, free times as cards with one
+  strong "Beru", taken ones in a line, "Nechci" and "Neposílat" as quiet links, end states as an
+  icon and a heading. Pavel's run showed Jana's open page without a newly freed time: the pages
+  still to answer now reload after a new wave too.
 - Reset (2026-12-13, Pavel's go): deleted the 10 patients, seeded the 20; Eva's appointment to
   cancel is Tue 15 Dec 9:00.
 

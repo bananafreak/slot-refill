@@ -20,10 +20,15 @@ export type CalendarEntry = {
   offered: number;
   /** A seeded test patient's appointment: the demo may cancel it on their behalf. */
   cancellable: boolean;
+  /** The request type; a freed slot goes only to candidates of its own type. */
+  typeId: string | null;
 };
 
 /** An appointment ahead; `patientId` decides whether the demo may cancel it. */
-export type Appointment = Booking & { patientId?: string | null };
+export type Appointment = Booking & {
+  patientId?: string | null;
+  typeId?: string | null;
+};
 
 /**
  * Where an offer stands, read from Medevio as the overview reads it: still to answer, or what the
@@ -43,6 +48,10 @@ export type LiveOffer = {
   path: string;
   sentAt: string;
   state: OfferState;
+  /** Why this patient: a request of the freed slot's type with a later appointment, this one. */
+  typeId: string;
+  /** The patient's appointment now: the later one offered against, or the new one after a move. */
+  appointment: string | null;
 };
 
 /** Decided offers after the waiting ones, in this order. */
@@ -79,7 +88,7 @@ export function buildDemo(
   const { slots: rows } = buildOverview(history);
   const seeded = new Set(seededPatientIds);
   return {
-    calendar: calendar(appointments, rows, history.now, seeded),
+    calendar: calendar(appointments, rows, history, seeded),
     rows,
     offers: liveOffers(history, history.now),
   };
@@ -88,9 +97,10 @@ export function buildDemo(
 function calendar(
   appointments: Appointment[],
   rows: SlotRow[],
-  now: Date,
+  history: History,
   seeded: Set<string>,
 ): CalendarEntry[] {
+  const now = history.now;
   const sameTime = (row: SlotRow, b: { calendarId: string; start: string }) =>
     row.calendarId === b.calendarId && ms(row.start) === ms(b.start);
   const booked = appointments
@@ -105,6 +115,7 @@ function calendar(
         patient: b.patientName,
         offered: 0,
         cancellable: b.patientId ? seeded.has(b.patientId) : false,
+        typeId: b.typeId ?? null,
       };
     });
   const freed = rows
@@ -116,6 +127,7 @@ function calendar(
         patient: null,
         offered: row.offered,
         cancellable: false,
+        typeId: history.cancelled.find((c) => sameTime(row, c))?.typeId ?? null,
       }),
     );
   return [...booked, ...freed].sort((a, b) => ms(a.start) - ms(b.start));
@@ -136,6 +148,11 @@ function liveOffers(history: History, now: Date): LiveOffer[] {
       path,
       sentAt: newest.createdAt,
       state: stateOf(request, newest.createdAt, history),
+      typeId: request.typeId,
+      appointment:
+        request.reservations
+          .filter((r) => !r.canceledAt)
+          .sort((a, b) => ms(a.start) - ms(b.start))[0]?.start ?? null,
     });
   }
   const rank = (o: LiveOffer) =>

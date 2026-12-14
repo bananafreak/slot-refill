@@ -1,4 +1,5 @@
-// Line icons from the product case page, so the demo and the simulation read the same.
+// Line icons from the product case page, so the demo, the offer page and the simulation read the
+// same.
 
 const PATHS = {
   user: (
@@ -27,6 +28,12 @@ const PATHS = {
     </>
   ),
   check: <path d="m5 12 5 5 9-10" />,
+  reset: (
+    <>
+      <path d="M3 12a9 9 0 1 0 2.6-6.4L3 8" />
+      <path d="M3 3v5h5" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof PATHS;

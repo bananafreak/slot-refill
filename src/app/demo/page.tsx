@@ -20,13 +20,14 @@ import {
   formatPragueWeekday,
 } from "@/lib/prague-time";
 import { runConfigFromEnv } from "@/lib/run-config";
+import { Icon, type IconName } from "../line-icon";
 import { displayRows } from "../overview-display";
 import { Private } from "../private";
 import { cancelAt, resetDemo } from "./actions";
 import { CancelAt } from "./cancel-at";
 import { ResetDemo } from "./demo-controls";
-import { DemoLive, WaveLoader } from "./demo-live";
-import { Icon, type IconName } from "./line-icon";
+import { DemoLive } from "./demo-live";
+import { DemoTrace } from "./demo-trace";
 import { OfferPreview } from "./offer-preview";
 import "./demo.css";
 
@@ -72,7 +73,8 @@ export default async function DemoPage() {
       </DemoLive>
     );
   }
-  const { clinicName, calendarNames, demo } = read;
+  const { clinicName, calendarNames, typeNames, demo } = read;
+  const typeName = (id: string | null) => (id && typeNames.get(id)) ?? "";
   const rows = displayRows(demo.rows, (id) => calendarNames.get(id) ?? "");
   const days = byDay(demo.calendar);
   const { arrival } = demoVersion(demo);
@@ -82,7 +84,7 @@ export default async function DemoPage() {
         <header className="overview-header">
           <p className="eyebrow">Živá ukázka · testovací klinika</p>
           <h1>{clinicName}</h1>
-          <ResetDemo reset={resetDemo} />
+          <ResetDemo reset={resetDemo} pristine={read.pristine} />
         </header>
 
         <div className="demo-grid">
@@ -109,9 +111,11 @@ export default async function DemoPage() {
                           <Icon name={ICON[entry.kind]} />
                           <span>
                             <strong>{entry.patient ?? "Volno"}</strong>
-                            {entry.kind === "booked" ? null : (
-                              <small>{label(entry)}</small>
-                            )}
+                            <small>
+                              {[typeName(entry.typeId), label(entry)]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </small>
                           </span>
                           {entry.cancellable ? (
                             <CancelAt
@@ -129,50 +133,11 @@ export default async function DemoPage() {
           </section>
 
           <section className="pane" aria-labelledby="pane-steps">
-            <h2 id="pane-steps">Kroky rozšíření</h2>
+            <h2 id="pane-steps">Co rozšíření udělalo</h2>
             <p className="pane-sub">
-              uvolněné termíny za poslední den · kroky po rozbalení
+              uvolněné termíny za poslední den · kroky po kliknutí
             </p>
-            <WaveLoader />
-            {rows.length === 0 ? (
-              <p className="pane-empty">Zatím nic. Zrušte termín.</p>
-            ) : (
-              <ol className="demo-rows">
-                {rows.map((row) => (
-                  <li key={row.key}>
-                    <details>
-                      <summary>
-                        <span className="row-slot">
-                          <strong>{row.slot}</strong>
-                          <small>{row.freedBy}</small>
-                        </span>
-                        <span
-                          className={`row-result ${row.open ? "is-open" : "is-done"}`}
-                        >
-                          <Icon name={row.open ? "clock" : "check"} />
-                          {row.result}
-                        </span>
-                        <span className="row-counts">
-                          <Icon name="send" />
-                          {row.offered} nabídnuto
-                          {row.late ? ` · ${row.late} pozdě` : ""}
-                        </span>
-                      </summary>
-                      <ol className="steps">
-                        {row.steps.map((step, index) => (
-                          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list
-                          <li key={index}>
-                            <time>{step.time}</time>
-                            <span>{step.patient ?? ""}</span>
-                            <span>{step.what}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    </details>
-                  </li>
-                ))}
-              </ol>
-            )}
+            <DemoTrace rows={rows} />
           </section>
 
           <section className="pane" aria-labelledby="pane-patients">
@@ -186,6 +151,10 @@ export default async function DemoPage() {
                 path: offer.path,
                 sent: formatPragueTime(offer.sentAt),
                 state: offer.state,
+                type: typeName(offer.typeId),
+                appointment: offer.appointment
+                  ? `${offer.state === "moved" ? "nový termín" : "dosavadní termín"} ${formatPragueSlot(offer.appointment)}`
+                  : "bez termínu",
               }))}
             />
           </section>
