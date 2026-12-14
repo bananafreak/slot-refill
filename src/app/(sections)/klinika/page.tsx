@@ -57,7 +57,6 @@ export default async function ClinicOverview({
   return (
     <main className="overview">
       <header className="overview-header">
-        <h1 className="visually-hidden">Klinika</h1>
         <ClinicTabs current="overview" />
         <PageIntro part="clinic" />
         <dl className="status">

@@ -43,7 +43,6 @@ export default async function ClinicSettings() {
     : "Zatím nezměněno: platí výchozí nastavení.";
   return (
     <main className="overview">
-      <h1 className="visually-hidden">Nastavení kliniky</h1>
       <ClinicTabs current="settings" />
       <PageIntro part="clinic-settings" />
 

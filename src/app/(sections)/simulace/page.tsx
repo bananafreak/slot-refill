@@ -12,13 +12,12 @@ import "./simulation.css";
 // results endpoint, which runs them once per server process and sends each as it finishes.
 
 export const metadata: Metadata = {
-  title: "Simulace · Medevio Connect",
+  title: "Simulace · Uvolněné termíny",
 };
 
 export default function SimulationPage() {
   return (
     <main className="simulation">
-      <h1 className="visually-hidden">Simulace</h1>
       <PageIntro part="simulation" />
       <SimulationLive
         scenarios={SCENARIOS.map(({ id, title, story }) => ({

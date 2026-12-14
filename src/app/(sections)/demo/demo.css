@@ -1,6 +1,16 @@
 /* The live demo (ticket 10): three panes side by side, like the product case's simulation. */
 .demo-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
   margin-bottom: 24px;
+}
+
+.demo-header .page-intro {
+  margin-bottom: 0;
+  flex: 1 1 480px;
 }
 
 .demo-next {
@@ -23,7 +33,7 @@
 .demo button {
   font: inherit;
   padding: 8px 20px;
-  border-radius: 8px;
+  border-radius: 6px;
   border: 1px solid var(--med);
   background: transparent;
   color: var(--med);
@@ -54,15 +64,45 @@
   }
 }
 
-.pane {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px;
+.demo .pane {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 18px 12px 0 0;
 }
 
-.pane h2 {
+.demo .pane + .pane {
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+}
+
+.demo .pane h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: 20px;
+  font-size: 21px;
+}
+
+.demo .pane h2 .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--demo);
+}
+
+.demo .pane:first-child h2 .icon {
+  color: var(--med);
+}
+
+.demo .pane:last-child h2 .icon {
+  color: var(--clinic);
+}
+
+@media (max-width: 1100px) {
+  .demo .pane + .pane {
+    border-left: 0;
+    padding-left: 0;
+  }
 }
 
 .pane-sub,
@@ -86,6 +126,7 @@
 
 .demo-calendar h3 {
   margin: 0 0 6px;
+  font-family: var(--font-plex), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -298,6 +339,7 @@
 
 .offer-group h3 {
   margin: 0 0 6px;
+  font-family: var(--font-plex), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -337,7 +379,7 @@
   width: 100%;
   height: min(560px, 62vh);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--bg);
 }
 
@@ -512,7 +554,7 @@
 .reset-confirm {
   position: absolute;
   top: calc(100% + 8px);
-  left: 0;
+  right: 0;
   z-index: 10;
   width: max-content;
   max-width: min(22rem, 90vw);
@@ -530,4 +572,11 @@
 .reset-confirm div {
   display: flex;
   gap: 8px;
+}
+
+@media (max-width: 700px) {
+  .reset-confirm {
+    right: auto;
+    left: 0;
+  }
 }
