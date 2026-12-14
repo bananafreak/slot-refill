@@ -1,6 +1,6 @@
 # 11 · Hub and clinic settings
 
-Status: step 1 built (2026-12-14)
+Status: done (2026-12-14); step 3 moved to ticket 13
 
 ## What to build
 A hub on the root, in three steps:
@@ -9,8 +9,7 @@ A hub on the root, in three steps:
    product case, live demo, clinic. The overview (07) moves off the root to the clinic's own address.
 2. **Settings, read-only.** A second tab of the clinic: every request type from Medevio, whether it
    is an eligible request type, and its calendars. A change is still made by the administrator.
-3. **Settings saved** (after the submission): the clinic picks its eligible request types itself,
-   stored in Vercel Global Config with the environment variable as the fallback; an ADR then.
+3. **Settings saved**: moved to ticket 13 (the clinic picks its eligible request types itself).
 
 ## Rules
 - The hub is public and `noindex`. Without the clinic cookie the demo and clinic cards are locked
@@ -23,7 +22,7 @@ A hub on the root, in three steps:
 ## Done when
 - [x] The root shows the hero and three cards; the overview loads at its new address.
 - [x] Without the cookie only the product case opens; with it, the clinic card shows its state.
-- [ ] Settings tab lists the clinic's request types and marks the eligible ones (step 2).
+- [x] Settings tab lists the clinic's request types and marks the eligible ones (step 2).
 
 ## Blocked by
 07, 10.
@@ -61,3 +60,16 @@ A hub on the root, in three steps:
 - Checked in the browser: menu click to the demo shows the intro in 66 ms and the panes after ~1 s;
   the menu element survives the move; neither a demo refresh nor a period link brings the blocks
   back. Not measured on Vercel.
+
+## Result (2026-12-14, step 2)
+- The clinic has two tabs, Přehled and Nastavení (`/klinika/nastaveni`), each with its own intro
+  in the clinic's colour. Nastavení lists every request type from Medevio, eligible ones first:
+  Ano/Ne and the live calendars that offer it; an eligible id Medevio does not know gets a warning.
+  The menu keeps Klinika current on the settings tab.
+- The tabs sit on each page and its loading state, not in a layout: a layout that reads the
+  cookie would hold the move, and a static one would show the tabs on the private page.
+- Checked against the test clinic over a local production build with a temporary access token:
+  private without the cookie; with it, 36 types, the 3 eligible on top, the overview with its
+  tabs. Not checked in a browser (the shared one was busy) nor on Vercel.
+- The test clinic has two types named "Objednání vyšetření" (one eligible with a calendar, one
+  without); the list shows both as Medevio has them.

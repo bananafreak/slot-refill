@@ -17,6 +17,7 @@ import { buildOverview } from "@/lib/overview/overview";
 import { formatPragueDateTime } from "@/lib/prague-time";
 import { readHistory } from "@/lib/run/read-history";
 import { runConfigFromEnv } from "@/lib/run-config";
+import { ClinicTabs } from "./clinic-tabs";
 import { SlotTable } from "./slot-table";
 
 // The clinic's overview (ticket 07), moved off the root for the hub (ticket 11). Only the access
@@ -45,7 +46,8 @@ export default async function ClinicOverview({
       error instanceof Error ? error.message : "unknown error",
     );
     return (
-      <main>
+      <main className="overview">
+        <ClinicTabs current="overview" />
         <h1>Přehled se teď nepodařilo načíst. Zkuste to za chvíli.</h1>
       </main>
     );
@@ -55,6 +57,7 @@ export default async function ClinicOverview({
     <main className="overview">
       <header className="overview-header">
         <h1 className="visually-hidden">Klinika</h1>
+        <ClinicTabs current="overview" />
         <PageIntro part="clinic" />
         <dl className="status">
           <div>

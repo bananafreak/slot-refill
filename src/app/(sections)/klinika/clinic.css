@@ -1,0 +1,90 @@
+/* The clinic's tabs and its settings tab (ticket 11). */
+.clinic-tabs {
+  display: flex;
+  gap: 24px;
+  margin: 0 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.clinic-tabs a {
+  padding: 0 0 10px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--ink2);
+  text-decoration: none;
+}
+
+.clinic-tabs a:hover {
+  color: var(--ink);
+}
+
+.clinic-tabs a[aria-current="page"] {
+  border-bottom-color: var(--clinic);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.settings-types {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.settings-types th,
+.settings-types td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.settings-types th {
+  color: var(--ink2);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.settings-types .eligible {
+  color: var(--med);
+  font-weight: 600;
+}
+
+.settings-types .not-eligible,
+.settings-types .no-calendar {
+  color: var(--ink2);
+}
+
+.settings-note {
+  max-width: 820px;
+  color: var(--ink2);
+}
+
+.settings-warning {
+  max-width: 820px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--ext);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ext) 8%, var(--bg));
+}
+
+@media (max-width: 640px) {
+  .settings-types thead {
+    display: none;
+  }
+
+  .settings-types tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .settings-types td {
+    padding: 0;
+    border: none;
+  }
+
+  .settings-types td:last-child {
+    grid-column: 1 / -1;
+  }
+}

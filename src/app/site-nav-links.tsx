@@ -32,7 +32,11 @@ export function SiteNavLinks({ items }: { items: Item[] }) {
               ) : (
                 <Link
                   href={href}
-                  aria-current={path === href ? "page" : undefined}
+                  aria-current={
+                    path === href || path.startsWith(`${href}/`)
+                      ? "page"
+                      : undefined
+                  }
                 >
                   {title}
                 </Link>

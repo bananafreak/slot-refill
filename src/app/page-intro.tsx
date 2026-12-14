@@ -1,9 +1,10 @@
 import { Icon, type IconName } from "./line-icon";
 
 // The line under the menu that says what the page shows, in the colour and icon of its card on the
-// hub. One source for the page and its loading state, so both read the same.
+// hub. One source for the page and its loading state, so both read the same. The clinic's
+// settings tab is the clinic's part, in its colour and icon, with its own line.
 
-type Part = "demo" | "clinic";
+type Part = "demo" | "clinic" | "clinic-settings";
 
 const INTRO: Record<Part, { icon: IconName; text: string }> = {
   demo: {
@@ -14,12 +15,22 @@ const INTRO: Record<Part, { icon: IconName; text: string }> = {
     icon: "chart",
     text: "Co rozšíření v klinice udělalo: kolik uvolněných termínů znovu obsadilo, jak rychle a co to stálo pacienty. Pod čísly je každý uvolněný termín na jednom řádku.",
   },
+  "clinic-settings": {
+    icon: "chart",
+    text: "Typy požadavků kliniky z Medevia. Rozšíření nabízí uvolněné termíny jen u povolených typů, a to vždy ve stejném kalendáři. Povolené typy zatím mění administrátor.",
+  },
+};
+
+const TONE: Record<Part, "demo" | "clinic"> = {
+  demo: "demo",
+  clinic: "clinic",
+  "clinic-settings": "clinic",
 };
 
 export function PageIntro({ part }: { part: Part }) {
   const { icon, text } = INTRO[part];
   return (
-    <div className={`page-intro page-intro-${part}`}>
+    <div className={`page-intro page-intro-${TONE[part]}`}>
       <span className="page-intro-icon" aria-hidden="true">
         <Icon name={icon} />
       </span>

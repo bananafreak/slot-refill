@@ -1,5 +1,6 @@
 import { PageIntro } from "@/app/page-intro";
 import { Bar, Loading } from "@/app/skeleton";
+import { ClinicTabs } from "./clinic-tabs";
 
 // Shown at once on a move to the clinic while its numbers load from Medevio.
 
@@ -7,6 +8,7 @@ export default function ClinicLoading() {
   return (
     <main className="overview">
       <header className="overview-header">
+        <ClinicTabs current="overview" />
         <PageIntro part="clinic" />
         <Loading>
           <div className="skeleton-row">
