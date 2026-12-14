@@ -20,6 +20,7 @@ import {
   SIM_START,
 } from "./clinic.ts";
 import { FakeMedevio } from "./fake-medevio.ts";
+import { CHOICE_LABEL, OUTCOME_LABEL, VIEW_LABEL } from "./world-labels.ts";
 
 // The simulation's world (ticket 12): the invented clinic in the fake Medevio, a simulated clock
 // and what happens on it. The extension runs as deployed: the webhook's reading and run a few
@@ -58,6 +59,8 @@ export class World {
   setupEnds = 0;
   private time = Date.parse(prague(SIM_START));
   private queue: Scheduled[] = [];
+  /** What happens to the next webhooks of a patient's change, in turn; delivered once otherwise. */
+  private webhookFaults: ("drop" | "twice")[] = [];
   private seq = 0;
   private patients = new Map<string, string>();
 
@@ -65,7 +68,7 @@ export class World {
     this.clinic = inventedClinic({ now: () => this.now() });
     this.medevio = new FakeMedevio(this.clinic.state);
     this.config = {
-      eligibleTypeIds: [this.clinic.examId],
+      eligibleTypeIds: [this.clinic.examId, this.clinic.consultId],
       activeSince: new Date(this.time - 24 * 60 * 60_000),
       minLeadHours: 3,
       stopped: false,
@@ -99,13 +102,76 @@ export class World {
     });
   }
 
-  /** The patient cancels their "Kontrola" at this Prague time in the app. */
+  /** The patient cancels their appointment at this Prague time in the app. */
   cancel(name: string, local: string): void {
+    const patientId = this.patientId(name);
+    const { state } = this.clinic;
+    const reservation = state.reservations.find(
+      (r) =>
+        !r.canceledAt &&
+        r.start === prague(local) &&
+        state.request(r.requestId).patientId === patientId,
+    );
+    if (!reservation) throw new Error(`${name} has no appointment at ${local}`);
+    state.cancelByPatient(reservation.id);
+  }
+
+  private activeExam(name: string, local: string) {
     const reservation = this.examReservations(name).find(
       (r) => !r.canceledAt && r.start === prague(local),
     );
     if (!reservation) throw new Error(`${name} has no appointment at ${local}`);
-    this.clinic.state.cancelByPatient(reservation.id);
+    return reservation;
+  }
+
+  /** The patient moves their own "Kontrola" to another free time in the app. */
+  moveOwn(name: string, fromLocal: string, toLocal: string): void {
+    const old = this.activeExam(name, fromLocal);
+    const start = prague(toLocal);
+    const end = new Date(
+      Date.parse(start) + (Date.parse(old.end) - Date.parse(old.start)),
+    ).toISOString();
+    if (this.clinic.state.occupied(old.calendarId, start, end, old.id))
+      throw new Error(`${toLocal} is taken`);
+    this.clinic.state.moveReservation(
+      old,
+      { start, end, calendarId: old.calendarId, note: old.note },
+      "patient",
+    );
+  }
+
+  /** The front desk books the patient's "Kontrola" (or another type) at this time itself. */
+  deskBooks(name: string, local: string, typeId = this.clinic.examId): void {
+    const patientId = this.patientId(name);
+    const { state } = this.clinic;
+    let request = state.requests.find(
+      (r) => r.patientId === patientId && r.typeId === typeId,
+    );
+    if (!request) {
+      request = {
+        id: state.newId(),
+        patientId,
+        typeId,
+        createdAt: this.now().toISOString(),
+        doneAt: null,
+        tagIds: [],
+        inClinic: true,
+        paymentStatus: null,
+      };
+      state.requests.push(request);
+    }
+    state.book(request.id, this.clinic.calendarId, prague(local));
+  }
+
+  /** The clinic turns the stop switch on or off. */
+  setStopped(stopped: boolean): void {
+    this.config.stopped = stopped;
+    this.note(stopped ? "Klinika zapíná vypínač" : "Klinika vypínač vypíná");
+  }
+
+  /** The next webhook of a patient's change gets lost, or arrives twice. */
+  nextWebhook(fault: "drop" | "twice"): void {
+    this.webhookFaults.push(fault);
   }
 
   /** The patient clicks on the page of their latest offer, as its server action does. */
@@ -124,7 +190,9 @@ export class World {
       choice: choice.kind,
       outcome: run.outcome,
     });
-    this.note(`${name}: ${CHOICE_LABEL[choice.kind]} → ${run.outcome}`);
+    this.note(
+      `${name} kliká „${CHOICE_LABEL[choice.kind]}“: ${OUTCOME_LABEL[run.outcome]}`,
+    );
     if (run.freedReservationId) {
       this.note("Běh pro termín uvolněný přesunem");
       await offerFreedSlot(
@@ -146,7 +214,9 @@ export class World {
       this.now(),
     );
     this.views.push({ patient: name, view });
-    this.note(`${name} otevírá odkaz: ${view.kind}`);
+    this.note(
+      `${name} otevírá odkaz: ${view.kind === "open" ? `nabídka, termínů ${view.slots.length}` : VIEW_LABEL[view.kind]}`,
+    );
   }
 
   /** Runs every scheduled event and the sweeps up to this Prague time. */
@@ -193,10 +263,13 @@ export class World {
     return this.clinic.state.reservations.filter((r) => r.requestId === id);
   }
 
-  /** Our messages in the patient's "Kontrola" thread, oldest first. */
+  /** The messages in all the patient's requests, oldest first. */
   thread(name: string) {
-    const { id } = this.examRequest(name);
-    return this.clinic.state.messages.filter((m) => m.requestId === id);
+    const patientId = this.patientId(name);
+    const { state } = this.clinic;
+    return state.messages.filter(
+      (m) => state.request(m.requestId).patientId === patientId,
+    );
   }
 
   private latestLink(name: string) {
@@ -228,25 +301,29 @@ export class World {
   private deliverWebhooks() {
     const { state } = this.clinic;
     for (const body of state.webhooks.splice(0)) {
-      this.schedule(this.time + WEBHOOK_DELAY_MS, async () => {
-        const delivery = readWebhook(body);
-        if (!delivery.run) return;
-        this.note(`Webhook (${delivery.changeType}) spouští běh`);
-        await runOffers(
-          this.medevio.client,
-          this.config,
-          SIM_LINK,
-          delivery.trigger,
-          this.now(),
-        );
-      });
+      const fault = body.data.changeType.endsWith("ByPatient")
+        ? this.webhookFaults.shift()
+        : undefined;
+      if (fault === "drop") {
+        this.note("Webhook se ztratil");
+        continue;
+      }
+      const deliveries = fault === "twice" ? [0, 60_000] : [0];
+      for (const delay of deliveries)
+        this.schedule(this.time + WEBHOOK_DELAY_MS + delay, async () => {
+          const delivery = readWebhook(body);
+          if (!delivery.run) return;
+          this.note(
+            `Webhook: ${delivery.changeType === "reservationChangedByPatient" ? "pacient přesunul termín" : "pacient zrušil termín"}, běh začíná`,
+          );
+          await runOffers(
+            this.medevio.client,
+            this.config,
+            SIM_LINK,
+            delivery.trigger,
+            this.now(),
+          );
+        });
     }
   }
 }
-
-const CHOICE_LABEL: Record<Choice["kind"], string> = {
-  accept: "Beru",
-  decline: "Nechci",
-  "opt-out": "Neposílat",
-  "join-queue": "Chci být v pořadí",
-};

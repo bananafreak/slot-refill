@@ -10,6 +10,7 @@
   --spec: var(--med);
   --demo: var(--ext);
   --clinic: light-dark(#5b4fb0, #a59cf0);
+  --simulation: light-dark(#2e7d4f, #6cc58f);
 }
 
 * {
@@ -172,6 +173,10 @@ main {
 
 .page-intro-clinic {
   --tone: var(--clinic);
+}
+
+.page-intro-simulation {
+  --tone: var(--simulation);
 }
 
 .page-intro-icon {

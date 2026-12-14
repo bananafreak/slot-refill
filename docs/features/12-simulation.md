@@ -1,6 +1,6 @@
 # 12 · Simulation
 
-Status: decided (grilled 2026-12-14, Pavel accepted every recommendation); slice 1 built (2026-12-14)
+Status: decided (grilled 2026-12-14, Pavel accepted every recommendation); slices 1 and 2 built (2026-12-14)
 
 ## What to build
 The real extension run against an invented clinic in memory, in two parts that share one engine:
@@ -68,9 +68,9 @@ Both are shown on a page in the app and printed by a command.
 
 ## Done when
 - [x] The five core scenarios run against the fake Medevio, as tests and from the command.
-- [ ] All scenarios run; the page shows them with timelines and verdicts.
+- [x] All scenarios run; the page shows them with timelines and verdicts.
 - [ ] The weeks of operation show their numbers and the two strategies side by side.
-- [ ] Findings listed for Pavel: bugs and spec gaps, each with its scenario.
+- [x] Findings listed for Pavel: bugs and spec gaps, each with its scenario.
 
 ## Blocked by
 04–08 (the flow it runs).
@@ -95,3 +95,30 @@ Both are shown on a page in the app and printed by a command.
 - Observation for Pavel (not a mismatch): a slot a move frees is not sent to a patient who still has
   an open offer (one open offer at a time); it shows on that patient's existing page, unannounced
   (chain scenario, Lucie).
+
+## Result (2026-12-14, slice 2)
+- Twenty scenarios in four files by theme (core, freed slots, waves and offers, a patient's own
+  change), each a test and in `pnpm simulate [id]`. The world gained the patient's own move in the
+  app, the desk booking a time, a lost or repeated webhook, the stop switch and a second eligible
+  type of 20 minutes.
+- A known mismatch carries its kind: not built (its ticket), bug or spec gap. The test expects it
+  as such, so `pnpm verify` stays green and the gap stays visible.
+- The page `/simulace`: the findings on top, then every scenario with its story, what the spec
+  expects against what happened, the verdict and the timeline; the fake's assumptions at the end.
+  Static: computed at build time from the same code. No menu, since the menu reads the clinic
+  cookie and would render the page on every request; a link back to the hub instead.
+- The hub has a fourth card, Simulace, public, in its own colour; the cards sit two by two. The
+  menu on the other pages lists it too.
+- Checked in the browser over a local production build: the hub at desktop width, the page at
+  desktop and phone width, a scenario's timeline open. Not checked on Vercel.
+
+### Findings (17 match, 3 known gaps)
+- **Bug** (`dva-terminy-jeden-pacient`): a freed slot a webhook announces while its only candidate
+  holds an open offer is offered to nobody, and is then lost: the offer page does not show it
+  (spec story 35) and the sweep does not take it, since it continues only slots already offered or
+  freed by our move. Fix test first, separately, after Pavel's go.
+- **Not built** (`nikdo-neodpovi`, `vsichni-odmitnou`): the next wave after an hour or half the
+  time to the slot (ticket 05's second pass); a slot whose first wave stays silent or declines is
+  never offered further.
+- **Observation** (`retez`, matches the spec): a slot freed by a move reaches a patient with an
+  open offer only on that offer's page, unannounced.

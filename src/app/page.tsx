@@ -43,6 +43,7 @@ const ICONS: Record<HubCard["key"], IconName> = {
   spec: "doc",
   demo: "play",
   clinic: "chart",
+  simulation: "flask",
 };
 
 function card({ key, title, text, href, note, status }: HubCard) {

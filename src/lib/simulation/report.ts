@@ -18,12 +18,24 @@ export type Scenario = {
   /** Czech, as the report shows it. */
   title: string;
   story: string;
-  /** Set for a mismatch already known and left for its ticket: it reads as a gap, not a pass. */
-  knownGap?: string;
+  /** A mismatch already known and left for its ticket: it reads as a gap, not a pass. */
+  knownGap?: KnownGap;
   /** The patients, and what happens when; `World.run` plays it to `until`. */
   play: (world: World) => void;
   until: string;
   checks: (world: World) => Check[];
+};
+
+/**
+ * Why a scenario does not match yet: a part not built (its ticket says so), a bug found here (fixed
+ * test first, separately, after Pavel sees it) or a gap in the spec (to its ticket).
+ */
+export type KnownGap = { kind: "not-built" | "bug" | "spec-gap"; text: string };
+
+export const GAP_LABEL: Record<KnownGap["kind"], string> = {
+  "not-built": "není postaveno",
+  bug: "chyba",
+  "spec-gap": "mezera ve spec",
 };
 
 export type Verdict = "match" | "mismatch" | "known-gap";
@@ -39,7 +51,7 @@ export type ScenarioResult = {
   title: string;
   story: string;
   verdict: Verdict;
-  knownGap?: string;
+  knownGap?: KnownGap;
   checks: Check[];
   timeline: { at: string; text: string }[];
   error?: string;
@@ -57,9 +69,11 @@ export async function runScenario(scenario: Scenario): Promise<ScenarioResult> {
     timeline: timeline(world),
     ...(error ? { error } : {}),
   });
+  let checks: Check[];
   try {
     scenario.play(world);
     await world.run(scenario.until);
+    checks = scenario.checks(world);
   } catch (error) {
     return result(
       "mismatch",
@@ -67,7 +81,6 @@ export async function runScenario(scenario: Scenario): Promise<ScenarioResult> {
       error instanceof Error ? error.message : String(error),
     );
   }
-  const checks = scenario.checks(world);
   const matches = checks.every((check) => check.ok);
   return result(
     matches ? "match" : scenario.knownGap ? "known-gap" : "mismatch",

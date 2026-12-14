@@ -1,5 +1,6 @@
-// The hub on the root (ticket 11): the product case is public; the live demo and the clinic open
-// only with the cookie from the clinic link, and only then does a card say anything about the clinic.
+// The hub on the root (ticket 11): the product case and the simulation (ticket 12) are public; the
+// live demo and the clinic open only with the cookie from the clinic link, and only then does a card
+// say anything about the clinic.
 
 export type HubAccess =
   | { kind: "locked" }
@@ -12,18 +13,20 @@ export type HubAccess =
     };
 
 export type HubCard = {
-  key: "spec" | "demo" | "clinic";
+  key: "spec" | "demo" | "clinic" | "simulation";
   title: string;
   text: string;
   /** Null when the card does not open for this visitor. */
-  href: "/spec" | "/demo" | "/klinika" | null;
+  href: "/spec" | "/demo" | "/klinika" | "/simulace" | null;
   note?: string;
   status?: { label: string; tone: "running" | "stopped" };
 };
 
 const LOCKED = "Otevřete odkazem pro kliniku.";
 
-export function hubCards(access: HubAccess): [HubCard, HubCard, HubCard] {
+export function hubCards(
+  access: HubAccess,
+): [HubCard, HubCard, HubCard, HubCard] {
   const open = access.kind === "open";
   const spec: HubCard = {
     key: "spec",
@@ -56,7 +59,13 @@ export function hubCards(access: HubAccess): [HubCard, HubCard, HubCard] {
           }
         : undefined,
   };
-  return [spec, demo, clinic];
+  const simulation: HubCard = {
+    key: "simulation",
+    title: "Simulace",
+    text: "Dvacet příběhů kolem uvolněného termínu proti vymyšlené klinice: co čeká zadání, co rozšíření udělalo a kde se to liší.",
+    href: "/simulace",
+  };
+  return [spec, demo, clinic, simulation];
 }
 
 /** "1 povolený typ", "2 povolené typy", "5 povolených typů". */

@@ -60,6 +60,7 @@ export type FakeEvent = { at: string } & (
       requestId: string;
       from: FakeReservation;
       to: FakeReservation;
+      by: "clinic" | "patient";
     }
   | { kind: "refused"; requestId: string; code: string }
   | { kind: "cancel"; requestId: string; reservation: FakeReservation }
@@ -196,14 +197,18 @@ export class FakeState {
   }
 
   /**
-   * A move in one transaction: the old appointment cancelled, a new one under the same request
-   * (reschedule-by-clinic). The clinic's move fires the change webhook as `…ByDoctor`.
+   * A move in one transaction: the old appointment cancelled, a new one under the same request.
+   * The clinic's move (reschedule-by-clinic) fires the change webhook as `…ByDoctor` and leaves
+   * the request as it was; the patient's own move in the app fires it as `…ByPatient` and, like
+   * the patient's cancellation, reopens it (FAKE_ASSUMPTIONS).
    */
   moveReservation(
     old: FakeReservation,
     to: { start: string; end: string; calendarId: string; note: string | null },
+    by: "clinic" | "patient",
   ): FakeReservation {
     old.canceledAt = this.now().toISOString();
+    if (by === "patient") this.request(old.requestId).doneAt = null;
     const moved: FakeReservation = {
       ...old,
       id: this.newId(),
@@ -217,10 +222,13 @@ export class FakeState {
       requestId: old.requestId,
       from: { ...old },
       to: { ...moved },
+      by,
     });
     this.fire(
       "PatientRequestReservationChanged",
-      "reservationChangedByDoctor",
+      by === "clinic"
+        ? "reservationChangedByDoctor"
+        : "reservationChangedByPatient",
       moved,
       old,
     );

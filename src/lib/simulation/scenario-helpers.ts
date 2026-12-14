@@ -54,3 +54,21 @@ export const bookedAt = (world: World, local: string) =>
   world.clinic.state.reservations.filter(
     (r) => !r.canceledAt && r.start === prague(local),
   ).length;
+
+/** Which of these patients our offers named this slot to. */
+export const offeredSlot = (world: World, names: string[], local: string) =>
+  names.filter((name) => offered(world, name).includes(slot(local)));
+
+/** The patient's "Kontrola" request is done ("Vyřízeno"). */
+export const isDone = (world: World, name: string) =>
+  world.examRequest(name).doneAt !== null;
+
+/** The free slots the patient's offer page showed when last opened. */
+export const pageSlots = (world: World, name: string) => {
+  const view = world.views.filter((v) => v.patient === name).at(-1)?.view;
+  return view?.kind === "open"
+    ? view.slots.map(
+        (s) => `${formatPragueSlot(s.start)}${s.taken ? " (obsazeno)" : ""}`,
+      )
+    : [view?.kind ?? "neotevřeno"];
+};

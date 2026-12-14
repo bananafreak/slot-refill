@@ -2,7 +2,11 @@
 // with what the spec expects, what happened and the timeline. Invented data only; no API call.
 // `pnpm simulate` prints all; `pnpm simulate <id>` one scenario.
 import { FAKE_ASSUMPTIONS } from "../src/lib/simulation/fake-medevio.ts";
-import { runScenario, VERDICT_LABEL } from "../src/lib/simulation/report.ts";
+import {
+  GAP_LABEL,
+  runScenario,
+  VERDICT_LABEL,
+} from "../src/lib/simulation/report.ts";
 import { SCENARIOS } from "../src/lib/simulation/scenarios.ts";
 
 const only = process.argv[2];
@@ -24,7 +28,10 @@ for (const scenario of scenarios) {
     `\n${MARK[result.verdict]} ${result.title} [${result.id}]: ${VERDICT_LABEL[result.verdict]}`,
   );
   console.log(`  ${result.story}`);
-  if (result.knownGap) console.log(`  Známá mezera: ${result.knownGap}`);
+  if (result.knownGap)
+    console.log(
+      `  Známá mezera (${GAP_LABEL[result.knownGap.kind]}): ${result.knownGap.text}`,
+    );
   if (result.error) console.log(`  Chyba: ${result.error}`);
   for (const check of result.checks) {
     console.log(`  ${check.ok ? "✓" : "✗"} ${check.expected}`);

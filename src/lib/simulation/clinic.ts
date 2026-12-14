@@ -3,7 +3,8 @@ import { parsePragueTime } from "../prague-time.ts";
 import { FakeState } from "./fake-state.ts";
 
 // The invented clinic every scenario starts from (ticket 12): one calendar open on weekday
-// mornings, an eligible request type and one that is never offered, the extension's three tags.
+// mornings, two eligible request types of different lengths and one that is never offered, the
+// extension's three tags.
 // Invented names only; nothing here comes from a real clinic.
 
 /** Prague wall clock to an instant: "2027-01-04T08:30". */
@@ -22,6 +23,8 @@ export type InventedClinic = {
   calendarId: string;
   /** "Kontrola", 30 minutes: eligible. */
   examId: string;
+  /** "Konzultace", 20 minutes: eligible. */
+  consultId: string;
   /** "Odběr krve", 15 minutes: never offered. */
   bloodTestId: string;
   tags: ExtensionTags;
@@ -37,12 +40,19 @@ export function inventedClinic(clock: { now(): Date }): InventedClinic {
     deletedAt: null,
   });
   const examId = state.newId();
+  const consultId = state.newId();
   const bloodTestId = state.newId();
   state.requestTypes.push(
     {
       id: examId,
       name: "Kontrola",
       reservationLength: 30,
+      calendarIds: [calendarId],
+    },
+    {
+      id: consultId,
+      name: "Konzultace",
+      reservationLength: 20,
       calendarIds: [calendarId],
     },
     {
@@ -74,14 +84,20 @@ export function inventedClinic(clock: { now(): Date }): InventedClinic {
       end: prague(`${ymd}T12:00`),
     });
   }
-  return { state, calendarId, examId, bloodTestId, tags };
+  return { state, calendarId, examId, consultId, bloodTestId, tags };
 }
 
 export type PatientSetup = {
   /** Appointments of "Kontrola", Prague time. */
   exams?: string[];
+  /** Appointments of "Konzultace", Prague time. */
+  consults?: string[];
   /** An appointment of "Odběr krve", Prague time. */
   bloodTest?: string;
+  /** The "Kontrola" request stays open: the clinic is still working on it. */
+  open?: boolean;
+  /** When the requests were created, Prague time; the simulation's start otherwise. */
+  since?: string;
   /** Without the app, a phone or an e-mail: Medevio stores our messages but cannot deliver. */
   unreachable?: boolean;
   /** Tags on the patient's "Kontrola" request, by key. */
@@ -109,7 +125,7 @@ export function addPatient(
       id,
       patientId,
       typeId,
-      createdAt: state.now().toISOString(),
+      createdAt: setup.since ? prague(setup.since) : state.now().toISOString(),
       doneAt: null,
       tagIds,
       inClinic: true,
@@ -123,6 +139,12 @@ export function addPatient(
       (setup.tags ?? []).map((key) => clinic.tags[key]),
     );
     for (const start of setup.exams)
+      state.book(id, clinic.calendarId, prague(start));
+    if (setup.open) state.request(id).doneAt = null;
+  }
+  if (setup.consults?.length) {
+    const id = request(clinic.consultId, []);
+    for (const start of setup.consults)
       state.book(id, clinic.calendarId, prague(start));
   }
   if (setup.bloodTest) {

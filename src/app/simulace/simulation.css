@@ -1,0 +1,203 @@
+/* The simulation's page (ticket 12): a summary, the findings, one card per scenario. */
+main.simulation {
+  max-width: 980px;
+  --tone: var(--simulation);
+}
+
+.sim-summary {
+  margin: 0 0 32px;
+  font-size: 18px;
+}
+
+.sim-heading,
+.sim-findings h2,
+.sim-assumptions h2 {
+  margin: 40px 0 16px;
+  font-size: 24px;
+}
+
+.sim-findings {
+  padding: 4px 24px 12px;
+  border: 1px solid color-mix(in srgb, var(--ext) 40%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ext) 7%, var(--bg));
+}
+
+.sim-findings h2 {
+  margin-top: 16px;
+}
+
+.sim-findings ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sim-findings li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.sim-findings li > a {
+  margin-right: 10px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sim-findings p {
+  margin: 6px 0 0;
+  color: var(--ink2);
+}
+
+.sim-scenario {
+  margin: 0 0 20px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  scroll-margin-top: 16px;
+}
+
+.sim-scenario header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.sim-scenario h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.sim-story {
+  margin: 8px 0 16px;
+  color: var(--ink2);
+}
+
+.sim-gap {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--ext);
+  background: color-mix(in srgb, var(--ext) 8%, var(--bg));
+}
+
+.sim-verdict {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.verdict-match {
+  background: color-mix(in srgb, var(--simulation) 16%, var(--bg));
+  color: var(--simulation);
+}
+
+.verdict-known-gap {
+  background: color-mix(in srgb, var(--ext) 18%, var(--bg));
+  color: light-dark(#7a6224, #d8b95e);
+}
+
+.verdict-mismatch {
+  background: light-dark(#fbe3e0, #4a2421);
+  color: light-dark(#a3271b, #f0a59c);
+}
+
+.sim-checks {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.sim-checks th,
+.sim-checks td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.sim-checks th {
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.sim-checks td:first-child {
+  width: 62%;
+}
+
+.sim-mark {
+  display: inline-block;
+  width: 1.4em;
+  font-weight: 600;
+}
+
+.sim-checks .ok .sim-mark,
+.sim-checks .ok td:last-child {
+  color: var(--simulation);
+}
+
+.sim-checks .off .sim-mark,
+.sim-checks .off td:last-child {
+  color: light-dark(#a3271b, #f0a59c);
+}
+
+.sim-checks .off td:last-child {
+  overflow-wrap: anywhere;
+}
+
+.sim-timeline {
+  margin-top: 14px;
+}
+
+.sim-timeline summary {
+  color: var(--ink2);
+  cursor: pointer;
+}
+
+.sim-timeline ol {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.sim-timeline li {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.sim-timeline time {
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-assumptions ul {
+  padding-left: 20px;
+  color: var(--ink2);
+}
+
+.sim-assumptions li {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 600px) {
+  .sim-scenario {
+    padding: 16px;
+  }
+
+  .sim-checks td:first-child {
+    width: auto;
+  }
+
+  .sim-timeline li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

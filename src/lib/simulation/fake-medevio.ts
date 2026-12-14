@@ -24,6 +24,7 @@ export const FAKE_ASSUMPTIONS = [
   "Uživatel klíče smí objednávat přes jiné události: překryv odmítne jen `rejectOverlap: true`.",
   "Přesun s jiným `patientId` odpovídá 400 VALIDATION_FAILED, požadavek čekající na platbu 400 PAYMENT_REQUIRED (kódy odhadnuté; OpenAPI uvádí jen 400).",
   "Požadavek sesterské kliniky odpovídá pod touto klinikou 404; typy požadavků vyžadují termín.",
+  "Přesun termínu pacientem v aplikaci zruší starý termín, založí nový pod týmž požadavkem, znovu otevře hotový požadavek a pošle webhook `reservationChangedByPatient` s id nového termínu a `originalStart` starého.",
 ];
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -211,10 +212,11 @@ export class FakeMedevio {
       this.state.occupied(slot.calendarId, slot.start, slot.end, old.id)
     )
       throw refuse(400, "CALENDAR_CAPACITY_EXCEEDED");
-    const moved = this.state.moveReservation(old, {
-      ...slot,
-      note: typeof body.note === "string" ? body.note : old.note,
-    });
+    const moved = this.state.moveReservation(
+      old,
+      { ...slot, note: typeof body.note === "string" ? body.note : old.note },
+      "clinic",
+    );
     return { ...reservationRow(moved), previousReservationId: old.id };
   }
 

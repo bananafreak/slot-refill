@@ -42,8 +42,8 @@ Kontrola každých 15 minut pokračuje v rozběhnutých nabídkách a v řetězu
 
 ## Co je v aplikaci
 
-- **Rozcestník** (titulní stránka): product case ve zkratce a karty na product case, živou ukázku a
-  kliniku. Bez tajného odkazu otevře jen product case a o klinice nic neukáže.
+- **Rozcestník** (titulní stránka): product case ve zkratce a karty na product case, živou ukázku,
+  kliniku a simulaci. Bez tajného odkazu otevře jen product case a simulaci a o klinice nic neukáže.
 - **Přehled kliniky** (za tajným odkazem, `/klinika`): obnovená kapacita v hodinách, podíl a rychlost obsazení,
   kolik pacientů přišlo dřív, co to stálo pacienty, jeden řádek na uvolněný termín s kroky a
   hledání podle pacienta.
@@ -52,6 +52,9 @@ Kontrola každých 15 minut pokračuje v rozběhnutých nabídkách a v řetězu
   pacientů testovací kliniky; „Reset“ vrátí testovací data do výchozího stavu.
 - **Stránka nabídky pro pacienta**: podepsaný odkaz, bez jména a zdravotních údajů.
 - **Produktový záměr** (`/spec`): problém, řešení, okrajové případy, rozdíl dema a produkce, co dál.
+- **Simulace** (`/simulace`, veřejná): dvacet příběhů kolem uvolněného termínu, ve kterých běží
+  skutečný kód rozšíření proti vymyšlené klinice v paměti. U každého je, co čeká zadání, co se
+  stalo, shoda nebo nález a průběh. Stejný přehled v terminálu vypíše `pnpm simulate`.
 
 ## Spuštění lokálně
 

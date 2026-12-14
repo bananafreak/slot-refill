@@ -46,7 +46,8 @@ main.hub {
 
 .hub-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  /* Four cards: two by two, one column on a phone. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   gap: 20px;
 }
 
@@ -60,6 +61,10 @@ main.hub {
 
 .hub-card-clinic {
   --tone: var(--clinic);
+}
+
+.hub-card-simulation {
+  --tone: var(--simulation);
 }
 
 .hub-card {

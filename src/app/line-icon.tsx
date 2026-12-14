@@ -41,6 +41,9 @@ const PATHS = {
     </>
   ),
   chart: <path d="M4 20V10M10 20V4M16 20v-8M3 20h18" />,
+  flask: (
+    <path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9" />
+  ),
   lock: (
     <>
       <rect x="5" y="11" width="14" height="10" rx="2" />
