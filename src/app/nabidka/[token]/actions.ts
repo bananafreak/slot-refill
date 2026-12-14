@@ -2,11 +2,11 @@
 
 import { refresh } from "next/cache";
 import { after } from "next/server";
+import copy from "@/content/copy.cs.json";
 import {
   createMedevioClient,
   medevioConfigFromEnv,
 } from "@/lib/medevio/client";
-import copy from "@/content/copy.cs.json";
 import { offerLinkConfigFromEnv, readOfferLink } from "@/lib/offer-link";
 import type { Choice } from "@/lib/planner/choice";
 import { formatPragueSlot } from "@/lib/prague-time";
@@ -20,8 +20,7 @@ import { runConfigFromEnv } from "@/lib/run-config";
 export type ChoiceState = { notice: string | null };
 
 const NOT_VALID = copy.offer.invalidNotice;
-const FAILED =
-  copy.offer.failedNotice;
+const FAILED = copy.offer.failedNotice;
 
 export async function choose(
   token: string,

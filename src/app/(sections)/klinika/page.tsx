@@ -3,12 +3,12 @@ import Link from "next/link";
 import { displayOverview, type Tile } from "@/app/overview-display";
 import { PageIntro } from "@/app/page-intro";
 import { Private } from "@/app/private";
+import copy from "@/content/copy.cs.json";
 import {
   ACCESS_COOKIE,
   accessTokenFromEnv,
   cookieGrantsAccess,
 } from "@/lib/access";
-import copy from "@/content/copy.cs.json";
 import { readClinicContext } from "@/lib/clinic-context";
 import {
   createMedevioClient,

@@ -6,15 +6,23 @@ export function renderProductCase(html: string): string {
   const shared = new Map(Object.entries(copy.site));
   const data = JSON.stringify(copy.productCase.data).replaceAll("<", "\\u003c");
 
-  return html.replace(/\{\{(copy-data|(?:copy|shared):\w+)\}\}/g, (_, token: string) => {
-    if (token === "copy-data") return data;
-    const [scope, key] = token.split(":");
-    const value = (scope === "shared" ? shared : values).get(key ?? "");
-    if (value === undefined) throw new Error(`Missing product case copy: ${token}`);
-    return escapeHtml(value);
-  });
+  return html.replace(
+    /\{\{(copy-data|(?:copy|shared):\w+)\}\}/g,
+    (_, token: string) => {
+      if (token === "copy-data") return data;
+      const [scope, key] = token.split(":");
+      const value = (scope === "shared" ? shared : values).get(key ?? "");
+      if (value === undefined)
+        throw new Error(`Missing product case copy: ${token}`);
+      return escapeHtml(value);
+    },
+  );
 }
 
 function escapeHtml(text: string): string {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }

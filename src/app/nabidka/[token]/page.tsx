@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import copy from "@/content/copy.cs.json";
 import {
   createMedevioClient,
   medevioConfigFromEnv,
 } from "@/lib/medevio/client";
-import copy from "@/content/copy.cs.json";
 import { offerLinkConfigFromEnv, readOfferLink } from "@/lib/offer-link";
 import { formatPragueSlot } from "@/lib/prague-time";
 import { type OfferPage, readOfferPage } from "@/lib/run/offer-page";

@@ -4,12 +4,12 @@ import { Icon, type IconName } from "@/app/line-icon";
 import { displayRows } from "@/app/overview-display";
 import { PageIntro } from "@/app/page-intro";
 import { Private } from "@/app/private";
+import copy from "@/content/copy.cs.json";
 import {
   ACCESS_COOKIE,
   accessTokenFromEnv,
   cookieGrantsAccess,
 } from "@/lib/access";
-import copy from "@/content/copy.cs.json";
 import type { CalendarEntry } from "@/lib/demo/demo";
 import { demoWrite, refuseDemoWrite } from "@/lib/demo/guard";
 import { demoVersion } from "@/lib/demo/live";
@@ -142,17 +142,13 @@ export default async function DemoPage() {
 
           <section className="pane" aria-labelledby="pane-steps">
             <h2 id="pane-steps">{copy.demo.stepsTitle}</h2>
-            <p className="pane-sub">
-              {copy.demo.stepsLead}
-            </p>
+            <p className="pane-sub">{copy.demo.stepsLead}</p>
             <DemoTrace rows={rows} />
           </section>
 
           <section className="pane" aria-labelledby="pane-patients">
             <h2 id="pane-patients">Pacienti s nabídkou</h2>
-            <p className="pane-sub">
-              {copy.demo.patientsLead}
-            </p>
+            <p className="pane-sub">{copy.demo.patientsLead}</p>
             <OfferPreview
               offers={demo.offers.map((offer) => ({
                 patient: offer.patient,

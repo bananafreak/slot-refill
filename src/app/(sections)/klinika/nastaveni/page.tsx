@@ -1,12 +1,12 @@
 import { cookies } from "next/headers";
 import { PageIntro } from "@/app/page-intro";
 import { Private } from "@/app/private";
+import copy from "@/content/copy.cs.json";
 import {
   ACCESS_COOKIE,
   accessTokenFromEnv,
   cookieGrantsAccess,
 } from "@/lib/access";
-import copy from "@/content/copy.cs.json";
 import { readClinicContext } from "@/lib/clinic-context";
 import { clinicSettings } from "@/lib/clinic-settings";
 import {
@@ -61,9 +61,7 @@ export default async function ClinicSettings() {
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="settings-note">
-          {copy.clinic.noTypes}
-        </p>
+        <p className="settings-note">{copy.clinic.noTypes}</p>
       ) : (
         <table className="settings-types">
           <thead>

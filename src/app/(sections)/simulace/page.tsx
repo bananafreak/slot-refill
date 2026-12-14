@@ -29,9 +29,7 @@ export default function SimulationPage() {
       />
       <section className="sim-assumptions" aria-labelledby="assumptions">
         <h2 id="assumptions">{copy.simulation.assumptionsTitle}</h2>
-        <p>
-          {copy.simulation.assumptionsLead}
-        </p>
+        <p>{copy.simulation.assumptionsLead}</p>
         <ul>
           {FAKE_ASSUMPTIONS.map((assumption) => (
             <li key={assumption}>{assumption}</li>

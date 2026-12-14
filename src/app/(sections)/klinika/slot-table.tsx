@@ -29,9 +29,7 @@ export function SlotTable({ rows }: { rows: RowDisplay[] }) {
       </div>
       {found.length === 0 ? (
         <p className="slots-empty">
-          {searching
-            ? copy.clinic.noPatient
-            : copy.clinic.noSlots}
+          {searching ? copy.clinic.noPatient : copy.clinic.noSlots}
         </p>
       ) : (
         <ul className="slots">

@@ -41,11 +41,7 @@ export function hubCards(
     title: copy.hub.demoTitle,
     text: copy.hub.demoText,
     href: open && access.demo ? "/demo" : null,
-    note: !open
-      ? LOCKED
-      : access.demo
-        ? undefined
-        : copy.hub.testOnly,
+    note: !open ? LOCKED : access.demo ? undefined : copy.hub.testOnly,
   };
   const clinic: HubCard = {
     key: "clinic",
