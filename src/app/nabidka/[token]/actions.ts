@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { after } from "next/server";
+import copy from "@/content/copy.cs.json";
 import {
   createMedevioClient,
   medevioConfigFromEnv,
@@ -18,9 +19,8 @@ import { runConfig } from "@/lib/run-config";
 
 export type ChoiceState = { notice: string | null };
 
-const NOT_VALID = "Tento odkaz neplatí.";
-const FAILED =
-  "Teď se to nepovedlo. Váš termín zůstává, zkuste to prosím za chvíli.";
+const NOT_VALID = copy.offer.invalidNotice;
+const FAILED = copy.offer.failedNotice;
 
 export async function choose(
   token: string,

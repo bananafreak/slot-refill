@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { PageIntro } from "@/app/page-intro";
 import { Private } from "@/app/private";
+import copy from "@/content/copy.cs.json";
 import {
   ACCESS_COOKIE,
   accessTokenFromEnv,
@@ -39,7 +40,7 @@ export default async function ClinicSettings() {
     return (
       <main className="overview">
         <ClinicTabs current="settings" />
-        <h1>Nastavení se teď nepodařilo načíst. Zkuste to za chvíli.</h1>
+        <h1>{copy.clinic.settingsError}</h1>
       </main>
     );
   }
@@ -60,9 +61,7 @@ export default async function ClinicSettings() {
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="settings-note">
-          Klinika v Medeviu nemá žádný typ požadavku.
-        </p>
+        <p className="settings-note">{copy.clinic.noTypes}</p>
       ) : (
         <table className="settings-types">
           <thead>

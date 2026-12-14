@@ -4,6 +4,7 @@ import { Icon, type IconName } from "@/app/line-icon";
 import { displayRows } from "@/app/overview-display";
 import { PageIntro } from "@/app/page-intro";
 import { Private } from "@/app/private";
+import copy from "@/content/copy.cs.json";
 import {
   ACCESS_COOKIE,
   accessTokenFromEnv,
@@ -51,7 +52,7 @@ export default async function DemoPage() {
     if (refuseDemoWrite(demoWrite(config))) {
       return (
         <main>
-          <h1>Živá ukázka běží jen nad testovací klinikou.</h1>
+          <h1>{copy.demo.testOnly}</h1>
         </main>
       );
     }
@@ -69,7 +70,7 @@ export default async function DemoPage() {
     return (
       <DemoLive arrival="" failed>
         <main>
-          <h1>Ukázku se teď nepodařilo načíst. Zkouším to znovu…</h1>
+          <h1>{copy.demo.loadError}</h1>
         </main>
       </DemoLive>
     );
@@ -140,18 +141,14 @@ export default async function DemoPage() {
           </section>
 
           <section className="pane" aria-labelledby="pane-steps">
-            <h2 id="pane-steps">Co rozšíření udělalo</h2>
-            <p className="pane-sub">
-              uvolněné termíny za poslední den · kroky po kliknutí
-            </p>
+            <h2 id="pane-steps">{copy.demo.stepsTitle}</h2>
+            <p className="pane-sub">{copy.demo.stepsLead}</p>
             <DemoTrace rows={rows} />
           </section>
 
           <section className="pane" aria-labelledby="pane-patients">
             <h2 id="pane-patients">Pacienti s nabídkou</h2>
-            <p className="pane-sub">
-              stránka z odkazu ve zprávě, jak ji vidí pacient
-            </p>
+            <p className="pane-sub">{copy.demo.patientsLead}</p>
             <OfferPreview
               offers={demo.offers.map((offer) => ({
                 patient: offer.patient,

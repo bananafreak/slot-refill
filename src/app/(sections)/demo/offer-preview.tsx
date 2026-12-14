@@ -25,7 +25,7 @@ const STATE: Record<OfferState, { label: string; icon: IconName }> = {
   moved: { label: "Beru · přesunut", icon: "move" },
   changed: { label: "termín se změnil", icon: "freed" },
   queued: { label: "v pořadí", icon: "user" },
-  declined: { label: "Nechci", icon: "check" },
+  declined: { label: "odmítnuto", icon: "check" },
   "opted-out": { label: "Neposílat", icon: "check" },
 };
 

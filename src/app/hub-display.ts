@@ -1,3 +1,5 @@
+import copy from "@/content/copy.cs.json";
+
 // The hub on the root (ticket 11): the product case and the simulation (ticket 12) are public; the
 // live demo and the clinic open only with the cookie from the clinic link, and only then does a card
 // say anything about the clinic.
@@ -22,7 +24,7 @@ export type HubCard = {
   status?: { label: string; tone: "running" | "stopped" };
 };
 
-const LOCKED = "Otevřete odkazem pro kliniku.";
+const LOCKED = copy.hub.locked;
 
 export function hubCards(
   access: HubAccess,
@@ -30,25 +32,21 @@ export function hubCards(
   const open = access.kind === "open";
   const spec: HubCard = {
     key: "spec",
-    title: "Product case",
-    text: "Problém, řešení krok za krokem, okrajové případy a klikací simulace celého toku.",
+    title: copy.hub.specTitle,
+    text: copy.hub.specText,
     href: "/spec",
   };
   const demo: HubCard = {
     key: "demo",
-    title: "Živá ukázka",
-    text: "Zrušte termín vymyšlenému pacientovi testovací kliniky a sledujte nabídky, odpovědi a přesuny naživo.",
+    title: copy.hub.demoTitle,
+    text: copy.hub.demoText,
     href: open && access.demo ? "/demo" : null,
-    note: !open
-      ? LOCKED
-      : access.demo
-        ? undefined
-        : "Běží jen nad testovací klinikou.",
+    note: !open ? LOCKED : access.demo ? undefined : copy.hub.testOnly,
   };
   const clinic: HubCard = {
     key: "clinic",
-    title: "Klinika",
-    text: "Co rozšíření přineslo a co stálo pacienty, jeden řádek na každý uvolněný termín.",
+    title: copy.hub.clinicTitle,
+    text: copy.hub.clinicText,
     href: open ? "/klinika" : null,
     note: open ? undefined : LOCKED,
     status:
@@ -61,8 +59,8 @@ export function hubCards(
   };
   const simulation: HubCard = {
     key: "simulation",
-    title: "Simulace",
-    text: "Dvacet příběhů kolem uvolněného termínu proti vymyšlené klinice: co čeká zadání, co rozšíření udělalo a kde se to liší.",
+    title: copy.hub.simulationTitle,
+    text: copy.hub.simulationText,
     href: "/simulace",
   };
   return [spec, demo, clinic, simulation];

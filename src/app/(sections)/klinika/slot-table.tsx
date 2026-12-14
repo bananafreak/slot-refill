@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { RowDisplay } from "@/app/overview-display";
+import copy from "@/content/copy.cs.json";
 import { filterByPatient } from "@/lib/overview/patient-filter";
 
 // One row per freed slot, its steps on expand, and the front desk's patient search: only the
@@ -28,9 +29,7 @@ export function SlotTable({ rows }: { rows: RowDisplay[] }) {
       </div>
       {found.length === 0 ? (
         <p className="slots-empty">
-          {searching
-            ? "Tento pacient se v žádném uvolněném termínu za zvolené období neobjevuje."
-            : "Za zvolené období se žádný termín neuvolnil."}
+          {searching ? copy.clinic.noPatient : copy.clinic.noSlots}
         </p>
       ) : (
         <ul className="slots">

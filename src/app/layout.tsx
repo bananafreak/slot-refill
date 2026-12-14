@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans, Literata } from "next/font/google";
 import "./globals.css";
+import copy from "@/content/copy.cs.json";
 
 const plex = IBM_Plex_Sans({
   variable: "--font-plex",
@@ -14,8 +15,8 @@ const literata = Literata({
 });
 
 export const metadata: Metadata = {
-  title: "Uvolněné termíny",
-  description: "Zrušené termíny nabídne pacientům, kteří můžou přijít dřív.",
+  title: copy.site.metaTitle,
+  description: copy.site.metaDescription,
   robots: { index: false, follow: false },
 };
 

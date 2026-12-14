@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bar } from "@/app/skeleton";
+import copy from "@/content/copy.cs.json";
 import type { ScenarioOutcome } from "./outcome";
 
 // The scenarios on the simulation's page: their titles and stories come with the page; each
@@ -46,7 +47,7 @@ export function SimulationLive({ scenarios }: { scenarios: ScenarioCard[] }) {
   return (
     <>
       {failed ? (
-        <p className="sim-gap">Výsledky se nepodařilo načíst. Obnov stránku.</p>
+        <p className="sim-gap">{copy.simulation.loadError}</p>
       ) : ready ? (
         <Summary
           scenarios={scenarios}
@@ -58,7 +59,7 @@ export function SimulationLive({ scenarios }: { scenarios: ScenarioCard[] }) {
         </div>
       )}
 
-      <h2 className="sim-heading">Příběhy</h2>
+      <h2 className="sim-heading">{copy.simulation.scenarios}</h2>
       {scenarios.map((scenario, index) => {
         const outcome = outcomes[index];
         return (
@@ -148,8 +149,8 @@ function Outcome({ outcome }: { outcome: ScenarioOutcome }) {
       <table className="sim-checks">
         <thead>
           <tr>
-            <th scope="col">Zadání čeká</th>
-            <th scope="col">Stalo se</th>
+            <th scope="col">{copy.simulation.expected}</th>
+            <th scope="col">{copy.simulation.actual}</th>
           </tr>
         </thead>
         <tbody>

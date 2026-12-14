@@ -233,7 +233,7 @@ const optedOut: Scenario = {
   id: "odhlaseni",
   title: "Odhlášený pacient a další zrušení",
   story:
-    "Na Evin termín dostanou nabídku Ondřej, Jana a Petr. Jana klikne „Neposílat“, Ondřej „Nechci“, Petr bere. Petrův uvolněný termín i další den zrušený Markův termín by Janě seděly; Markův sedí i Zdeňkovi.",
+    "Na Evin termín dostanou nabídku Ondřej, Jana a Petr. Jana klikne „Neposílat další nabídky“, Ondřej „Ponechat původní termín“, Petr bere. Petrův uvolněný termín i další den zrušený Markův termín by Janě seděly; Markův sedí i Zdeňkovi.",
   play: (w) => {
     w.patient("Eva Ukázková", { exams: ["2027-01-12T09:00"] });
     w.patient("Marek Ukázkový", { exams: ["2027-01-14T10:00"] });

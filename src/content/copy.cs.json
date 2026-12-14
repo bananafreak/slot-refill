@@ -1,0 +1,520 @@
+{
+  "site": {
+    "title": "Medevio Connect · Uvolněné termíny",
+    "heroTitle": "Zrušený termín nemusí zůstat prázdný",
+    "heroLead": "Rozšíření nabídne uvolněný termín vhodným pacientům. Kdo ho potvrdí první, může přijít dřív. Bez ručního přeobjednávání.",
+    "metaTitle": "Uvolněné termíny",
+    "metaDescription": "Automatické nabídky uvolněných termínů pacientům, kteří mohou přijít dřív.",
+    "privateTitle": "Přístup pro kliniku",
+    "privateText": "Otevřete stránku odkazem pro svou kliniku."
+  },
+  "hub": {
+    "eyebrow": "Medevio Connect · Product case",
+    "open": "Otevřít",
+    "specTitle": "Product case",
+    "specText": "Proč má řešení smysl, jak funguje a co ověřit v pilotu. Včetně interaktivní ukázky.",
+    "demoTitle": "Živá ukázka",
+    "demoText": "Zrušte termín na testovací klinice a sledujte skutečná volání API, nabídky a přesuny.",
+    "clinicTitle": "Klinika",
+    "clinicText": "Přínos v číslech, historie termínů a dohledání pacienta.",
+    "simulationTitle": "Simulace",
+    "simulationText": "Skutečný kód, fiktivní klinika. Scénáře porovnávají očekávané a skutečné chování.",
+    "locked": "Otevřete odkazem pro kliniku.",
+    "testOnly": "Běží jen nad testovací klinikou."
+  },
+  "intros": {
+    "demo": "Zrušte termín v kalendáři testovací kliniky. Sledujte nabídky a přesuny, nebo rozhodněte za pacienta.",
+    "clinic": "Zachráněná kapacita, kratší čekání a počet zpráv pacientům. Dohledáte i průběh každého termínu.",
+    "simulation": "Skutečný kód na fiktivních datech se simulovaným časem. Každý scénář porovná očekávání s výsledkem a ukáže případnou neshodu.",
+    "clinicSettings": "Nabízí se jen povolené typy požadavků ve stejném kalendáři. Nastavení zatím mění administrátor."
+  },
+  "demo": {
+    "testOnly": "Ukázka je dostupná jen na testovací klinice.",
+    "loadError": "Ukázku se nepodařilo načíst. Probíhá další pokus…",
+    "stepsTitle": "Kroky rozšíření",
+    "stepsLead": "Uvolněné termíny za poslední den. Rozklikněte průběh.",
+    "patientsLead": "Nabídka tak, jak ji vidí pacient.",
+    "resetPrompt": "Obnovit výchozí testovací data?"
+  },
+  "clinic": {
+    "loadError": "Přehled se nepodařilo načíst. Zkuste to za chvíli.",
+    "settingsError": "Nastavení se nepodařilo načíst. Zkuste to za chvíli.",
+    "noTypes": "Klinika nemá žádné typy požadavků.",
+    "noPatient": "V tomto období není u pacienta evidován žádný uvolněný termín.",
+    "noSlots": "V tomto období se žádný termín neuvolnil."
+  },
+  "simulation": {
+    "assumptionsTitle": "Předpoklady simulace",
+    "assumptionsLead": "Modelované chování, které OpenAPI 1.0.46 ani ověřené zadání neurčuje:",
+    "loadError": "Výsledky se nepodařilo načíst. Obnovte stránku.",
+    "scenarios": "Scénáře",
+    "expected": "Očekávání",
+    "actual": "Výsledek"
+  },
+  "offer": {
+    "joinQueue": "Chci být v pořadí",
+    "unknownText": "Otevřete prosím odkaz ze zprávy od kliniky.",
+    "doneText": "Potvrzení najdete ve zprávách od kliniky.",
+    "goneText": "Váš termín se mezitím změnil. Podrobnosti najdete ve zprávách od kliniky.",
+    "declinedText": "Váš původní termín platí. Další nabídky můžete dostávat.",
+    "firstWins": "Termín získá první, kdo ho potvrdí.",
+    "noFree": "Momentálně není k dispozici žádný dřívější termín.",
+    "decline": "Ponechat původní termín",
+    "optOut": "Neposílat další nabídky",
+    "queued": "Jste v pořadí na další uvolněný termín.",
+    "currentLabel": "Váš současný termín",
+    "unknownTitle": "Tento odkaz neplatí",
+    "doneTitle": "Termín byl přesunut",
+    "goneTitle": "Nabídka už neplatí",
+    "expiredTitle": "Nabídka vypršela",
+    "declinedTitle": "Termín vám zůstává",
+    "optedOutTitle": "Další nabídky vám nebudou chodit",
+    "openTitle": "Můžete přijít dřív",
+    "takenTitle": "Dřívější termíny jsou obsazené",
+    "keepIfNoChoice": "Zůstane vám, pokud si nevyberete jiný.",
+    "kept": "Zůstává vám.",
+    "loadTitle": "Nabídku se nepodařilo načíst.",
+    "loadText": "Váš termín zůstává. Zkuste to prosím za chvíli.",
+    "invalidNotice": "Tento odkaz neplatí.",
+    "failedNotice": "Změnu se nepodařilo potvrdit. Zkontrolujte svůj termín ve zprávách od kliniky.",
+    "eyebrow": "Zpráva od vaší kliniky",
+    "accept": "Beru",
+    "acceptLabel": "Beru termín",
+    "freeOne": "Volný termín",
+    "freeMany": "Volné termíny",
+    "taken": "Už obsazeno:"
+  },
+  "productCase": {
+    "text": {
+      "cta": "Vyzkoušet ukázku",
+      "problemTitle": "Ordinace má volno. Pacienti čekají.",
+      "problemLead": "Najít náhradníka znamená obvolávat pacienty a měnit rezervace. Na to v běžném provozu často není čas.",
+      "whyTitle": "Proč právě tohle",
+      "simulationTitle": "Jedno zrušení spustí celý řetězec.",
+      "simulationLead": "Zrušte termín a rozhodněte za pacienty. Sledujte kalendář, API i nabídky.",
+      "traceTitle": "Přehled místo další práce",
+      "traceLead": "Přínos v číslech, historie každého uvolněného termínu a rychlé dohledání pacienta.",
+      "simulationNote": "Ilustrační simulace s fiktivními daty. Ukazuje cílové chování včetně dalších vln, které v živém demu ještě nejsou.",
+      "solutionTitle": "Klinika nastavuje. Rozšíření nabízí. Pacient rozhoduje.",
+      "solutionLead": "Jednorázové nastavení, automatický provoz. Žádný přesun bez souhlasu pacienta.",
+      "edgeTitle": "Okrajové případy",
+      "edgeLead": "Jak rozšíření reaguje na souběh požadavků, chování pacientů a omezení provozu kliniky.",
+      "productionTitle": "Od dema k produkci",
+      "productionLead": "Demo běží na jedné testovací klinice bez vlastní databáze. Co je potřeba změnit pro produkční provoz?",
+      "securityTitle": "Bezpečnost a data",
+      "securityLead": "Podle průvodce rozšířeními Medevio. Rozšíření mění rezervace kliniky, proto má jen nezbytný přístup.",
+      "metricsTitle": "Jak poznat, že to funguje",
+      "metricsLead": "Rozhoduje přínos pro kliniku a pacienty, ne počet odeslaných zpráv.",
+      "priceTitle": "Jeden zachráněný termín může zaplatit celý měsíc.",
+      "priceLead": "Cenová hypotéza k ověření v pilotu: paušál řádově ve stovkách korun měsíčně, zlomek licence Medevio. Méně než jedna návštěva, která by jinak neproběhla.",
+      "roadmapTitle": "Nejdřív ověřit hodnotu. Potom škálovat.",
+      "footer": "Neoficiální rozšíření pro Medevio. Živá ukázka běží na testovací klinice s fiktivními pacienty."
+    },
+    "data": {
+      "facts": [
+        {
+          "c": "ext",
+          "i": "doc",
+          "n": "0",
+          "u": "ručních přesunů",
+          "p": "Po nastavení rozšíření běží automaticky."
+        },
+        {
+          "c": "hum",
+          "i": "tap",
+          "n": "1",
+          "u": "potvrzení pacienta",
+          "p": "Pacient vybere termín. Rozšíření zajistí přesun."
+        },
+        {
+          "c": "med",
+          "i": "move",
+          "n": "1",
+          "u": "transakce",
+          "p": "Původní a nový termín řeší jediná operace API."
+        }
+      ],
+      "who": [
+        {
+          "c": "i-med",
+          "i": "doc",
+          "t": "Lékař a klinika",
+          "p": "Prázdný termín znamená <b>nevyužitý čas ordinace</b>. Místo něj mohl přijít jiný pacient, který na vyšetření čeká."
+        },
+        {
+          "c": "i-hum",
+          "i": "nurse",
+          "t": "Sestra",
+          "p": "Aby místo zaplnila, musí <b>obvolat pacienty a ručně změnit rezervaci</b>. Na to často není čas."
+        },
+        {
+          "c": "i-ext",
+          "i": "user",
+          "t": "Pacient",
+          "p": "Na vyšetření čeká <b>týdny</b>, i když se mezitím uvolňují dřívější termíny. Nemá se o nich jak dozvědět."
+        }
+      ],
+      "whyus": [
+        [
+          "Opakující se problém",
+          "Termíny se ruší v každé ordinaci s objednáváním. Přínos lze změřit v kapacitě ordinace a dnech čekání."
+        ],
+        [
+          "Příležitost pro Medevio",
+          "Ve veřejné dokumentaci Medevio není automatické nabízení uvolněných termínů popsané. Volný termín lze obsadit ručně."
+        ],
+        [
+          "Existující API",
+          "Štítky, zprávy, volné sloty a přesun rezervace už API poskytuje. Rozšíření je spojuje do jednoho toku."
+        ]
+      ],
+      "route": [
+        {
+          "h": 1,
+          "i": "tag",
+          "t": "Jednorázové nastavení",
+          "w": "klinika, jen jednou",
+          "p": "Klinika určí, které typy požadavků lze bezpečně posouvat: <b>např. prohlídku znamének, ne časovanou kontrolu po zákroku.</b>",
+          "a": ["POST /patientRequestTypes/search", "GET /tags"]
+        },
+        {
+          "h": 1,
+          "i": "x",
+          "t": "Pacient zruší termín",
+          "w": "pacient",
+          "p": "Pacient zruší nebo sám přesune rezervaci v Medevio. Rozšíření dostane událost.",
+          "a": ["webhook PatientRequestReservationCanceled"]
+        },
+        {
+          "i": "search",
+          "t": "Ověření uvolněného termínu",
+          "p": "Rozšíření ověří, že je termín stále volný a lze ho nabídnout. Zrušení ze strany kliniky ignoruje.",
+          "a": [
+            "POST /calendar/reservations/search",
+            "POST /calendar/available-slots/search"
+          ]
+        },
+        {
+          "i": "sort",
+          "t": "Výběr a pořadí pacientů",
+          "p": "Stejný povolený typ požadavku a kalendář, pozdější rezervace do 6 měsíců. Přednost mají <b>pacienti v pořadí</b>, potom nejvzdálenější termín. Vynechá pacienty bez rezervace, série, odhlášené z nabídek a další nekompatibilní požadavky.",
+          "a": [
+            "POST /calendar/reservations/search",
+            "POST /patientRequests/search"
+          ]
+        },
+        {
+          "i": "send",
+          "t": "Rozeslání nabídek",
+          "p": "Termín do 48 hodin dostane v nabídce až pět pacientů, pozdější termín až tři. Každý dostane zprávu s odkazem na výběr dřívějšího termínu.",
+          "a": [
+            "POST /patientRequests/{id}/messages",
+            "clientMessageId · max. 700 znaků"
+          ]
+        },
+        {
+          "h": 1,
+          "i": "tap",
+          "t": "Pacient rozhodne",
+          "w": "pacient",
+          "p": "Podepsaný odkaz na 24 hodin ukáže vhodné volné termíny. Pacient přijme, odmítne nebo se odhlásí z dalších nabídek. Pokud nabídku nestihne, může se zařadit do pořadí; původní termín mu zůstává.",
+          "a": [
+            "podepsaný odkaz s expirací",
+            "bez jména a bez zdravotních údajů"
+          ]
+        },
+        {
+          "i": "move",
+          "t": "Rozšíření termín přesune",
+          "p": "Po opětovné kontrole rozšíření přesune rezervaci jedním voláním API s odmítnutím kolize. Doplní interní poznámku a upraví štítky. Potvrzení doručuje Medevio.",
+          "a": [
+            "POST …/reschedule-by-clinic · rejectOverlap",
+            "PATCH /patientRequests/{id}"
+          ]
+        },
+        {
+          "i": "chain",
+          "t": "Další uvolněný termín",
+          "n": "zpět k výběru pacientů",
+          "p": "Úspěšný přesun rovnou spustí nabídku původního termínu. Pravidelná kontrola navazuje na známé termíny. Každý článek řetězu posouvá volnou kapacitu dál do budoucnosti.",
+          "a": ["zrušená původní rezervace z přesunu"]
+        }
+      ],
+      "edges": [
+        [
+          "Dva pacienti potvrdí ve stejnou chvíli",
+          "API dostane požadavek s odmítnutím kolize. Druhý pacient nepřijde o rezervaci: může vybrat jiný termín nebo se zařadit do pořadí. Souběh je potřeba ověřit i v reálném provozu."
+        ],
+        [
+          "Pacient potvrdí pozdě",
+          "Původní termín zůstává. Pacient získá místo v pořadí; počet pozdních potvrzení ukáže, zda vlny upravit.",
+          "Tento termín už je obsazený. Jste v pořadí na další uvolněný termín a váš termín 20. 1. v 10:00 zatím platí."
+        ],
+        [
+          "Pacient klikne „Beru“ ve dvou záložkách",
+          "Po úspěšném přesunu odkaz vázaný na původní rezervaci zobrazí hotovo. Opakovaný přesun má odmítnout i API."
+        ],
+        [
+          "Přesun projde, ale odpověď se ztratí",
+          "Po chybě proběhne jeden nový pokus nad čerstvými daty. Pokud přesun už proběhl, doplní chybějící štítky."
+        ],
+        [
+          "Klinika rozšíření zastaví",
+          "Vypínač zastaví nové nabídky i přesuny. Už zahájený požadavek API může doběhnout. Pacientovi jeho rezervace zůstává, pokud přesun ještě nezačal."
+        ],
+        [
+          "Odkaz otevřený po 24 hodinách",
+          "Vypršelým odkazem už nelze přesunout termín. Pacient s platnou rezervací se může přidat do pořadí."
+        ],
+        [
+          "Dva uvolněné termíny v jeden den",
+          "Odkaz ukáže oba vhodné termíny. Druhá zpráva je výjimka, pokud jiný kandidát není k dispozici a termín by jinak propadl."
+        ],
+        [
+          "Kdo dostane nabídku první",
+          "Nejdřív pacienti v pořadí, podle toho, kdy projevili zájem. Pak nejvzdálenější rezervace, ne nejdéle čekající pacient. Cílem je co největší zkrácení čekání."
+        ],
+        [
+          "Stejní lidé v každém článku řetězu",
+          "Jedna otevřená nabídka je výchozí pravidlo. Pokud jiný kandidát není a jeho odkaz ještě platí, může dostat druhou nabídku. Sedmidenní pauza po vypršení nabídky zůstává."
+        ],
+        [
+          "Pacient nereaguje",
+          "Po 24 hodinách bez reakce následuje 7 dní bez dalších nabídek. Reakce ochrannou pauzu ukončí."
+        ],
+        [
+          "Pacient nechce další nabídky",
+          "Klikne „Neposílat další nabídky“ a rozšíření mu požadavek označí. Další nabídky už nedostane."
+        ],
+        [
+          "Termín domluvený po telefonu",
+          "Vyřízený požadavek může mít budoucí rezervaci. Nabídka jej krátce otevře, proto jej rozšíření po zprávě znovu označí jako vyřízený. Dopad na práci sestry ověří pilot."
+        ],
+        [
+          "Pacient odpoví do zprávy",
+          "Zpráva odkazuje na volbu v odkazu a žádá pacienta, aby neodpovídal do vlákna. Pilot ověří, zda to funguje."
+        ],
+        [
+          "Požadavek, který se posouvat nesmí",
+          "Kontrola, která má být až za tři měsíce, se nenabízí vůbec: její typ požadavku klinika nepovolí."
+        ],
+        [
+          "Série termínů",
+          "Požadavek s více budoucími termíny (třeba rehabilitace) se přeskočí, přesun jednoho by rozbil návaznost."
+        ],
+        [
+          "Termín zrušila klinika, lékař neordinuje",
+          "Událost rozlišuje pacienta a kliniku. Změny od kliniky se ignorují. Pravidelná kontrola neobnovuje neznámé zrušení: ztracený webhook může znamenat propadlý termín."
+        ],
+        [
+          "Pacient si termín přesune sám",
+          "Jeho původní čas se uvolní stejně jako při zrušení a rozšíření ho nabídne dalším."
+        ],
+        [
+          "První běh po zapnutí",
+          "Bere jen zrušení od zapnutí rozšíření, aby nerozeslal nabídky na dávno zrušené termíny."
+        ],
+        [
+          "Zrušení v noci nebo těsně před termínem",
+          "Termín za méně než 3 hodiny se nenabízí. Noční klid 20:00–8:00 je zatím návrh, který musí být před pilotem doplněn."
+        ],
+        [
+          "Požadavek čeká na platbu nebo jde o skupinový termín",
+          "Přesun to API nedovolí, proto se takový kandidát nenabízí."
+        ]
+      ],
+      "edgeGroups": [
+        [
+          "Souběh a pořadí",
+          "sync",
+          "ext",
+          [
+            "Dva pacienti potvrdí ve stejnou chvíli",
+            "Pacient klikne „Beru“ ve dvou záložkách",
+            "Přesun projde, ale odpověď se ztratí",
+            "Dva uvolněné termíny v jeden den",
+            "Kdo dostane nabídku první",
+            "Stejní lidé v každém článku řetězu"
+          ]
+        ],
+        [
+          "Pacient",
+          "user",
+          "hum",
+          [
+            "Pacient potvrdí pozdě",
+            "Pacient nereaguje",
+            "Pacient nechce další nabídky",
+            "Pacient odpoví do zprávy",
+            "Pacient si termín přesune sám"
+          ]
+        ],
+        [
+          "Klinika a požadavky",
+          "doc",
+          "med",
+          [
+            "Klinika rozšíření zastaví",
+            "Termín domluvený po telefonu",
+            "Požadavek, který se posouvat nesmí",
+            "Série termínů",
+            "Termín zrušila klinika, lékař neordinuje",
+            "Požadavek čeká na platbu nebo jde o skupinový termín"
+          ]
+        ],
+        [
+          "Čas",
+          "clock",
+          "ink",
+          [
+            "Odkaz otevřený po 24 hodinách",
+            "První běh po zapnutí",
+            "Zrušení v noci nebo těsně před termínem"
+          ]
+        ]
+      ],
+      "dp": [
+        {
+          "i": "tag",
+          "t": "Nastavení typů požadavků",
+          "d": "Povolené typy zatím nastavuje administrátor. Při instalaci připraví API klíč a tři štítky v Medevio.",
+          "r": "Lékař typy zaškrtá přímo v přehledu, nastavení se uloží ke klinice.",
+          "w": "Jedna testovací klinika bez databáze.",
+          "c": "Malé úložiště nastavení na kliniku a formulář v přehledu."
+        },
+        {
+          "i": "user",
+          "t": "Zájem pacienta o dřívější termín",
+          "d": "Štítky zájmu na testovacích požadavcích; přidají se i po pozdním přijetí.",
+          "r": "Pacient s rezervací projeví zájem ve formuláři požadavku nebo přímo v Medevio.",
+          "w": "Pacientská aplikace Medevio zatím neumožňuje přidat vlastní rozhraní rozšíření.",
+          "c": "Otázka ve formuláři typu požadavku, nebo volba přímo v Medevio."
+        },
+        {
+          "i": "user",
+          "t": "Doručení nabídky",
+          "d": "U fiktivních pacientů se zpráva uloží do vlákna, ale nedoručí. Živá ukázka otevře odkaz z této zprávy.",
+          "r": "Notifikace v aplikaci nebo SMS. Bez dostupného kanálu pacient nabídku nedostane.",
+          "w": "Testujeme jen na vymyšlených pacientech bez kontaktů.",
+          "c": "Ověřit doručení na schváleném testovacím účtu a dopad zpráv na seznam požadavků."
+        },
+        {
+          "i": "clock",
+          "t": "Spouštění běhu",
+          "d": "Webhooky a přímé navázání řetězu po přesunu. Kontrola známých termínů každých 15 minut.",
+          "r": "Doplnit další vlny nabídek, noční klid a spolehlivější provozní dohled; interval ověřit v pilotu.",
+          "w": "Bezplatný Vercel pouští plánovanou úlohu nejvýš jednou za 15 minut.",
+          "c": "Doplnit logiku dalších vln a ověřit vhodný plán Vercelu."
+        },
+        {
+          "i": "key",
+          "t": "Napojení a přístup",
+          "d": "Klinický API klíč na serveru. Přehled za tajným odkazem.",
+          "r": "Klinický klíč pro automatizaci, přihlášení personálu přes Medevio pro přehled.",
+          "w": "Jednoduchý přístup pro posouzení.",
+          "c": "Manifest v Connect Console, schválení Medevio, bezpečné ověření personálu i kliniky a ochrana přeposlaného odkazu pacienta."
+        },
+        {
+          "i": "db",
+          "t": "Historie a průběh",
+          "d": "Historie odvozená ze zpráv, štítků a rezervací v Medevio.",
+          "r": "Malé úložiště operací: ID, stav, čas a pokusy. Bez kopie zdravotní dokumentace; Medevio zůstává zdrojem pravdy pro rezervace.",
+          "w": "V demu není nutné provozovat vlastní úložiště.",
+          "c": "Navrhnout obnovu po chybě, souběh, audit a retenci."
+        }
+      ],
+      "metrics": [
+        [
+          "i-hum",
+          "user",
+          "Zkrácení čekání",
+          "Kolik pacientů získalo dřívější termín a o kolik dní celkem."
+        ],
+        [
+          "i-med",
+          "timer",
+          "Podíl a rychlost obsazení",
+          "Kolik uvolněných termínů se zaplnilo a za jak dlouho od zrušení."
+        ],
+        [
+          "i-ext",
+          "chart",
+          "Obnovená kapacita v hodinách",
+          "Přesuny samy počet rezervací nezvyšují. Kapacita se počítá až tehdy, když poslední termín v řetězci obsadí běžná rezervace."
+        ],
+        [
+          "i-neg",
+          "mail",
+          "Zbytečně obtěžovaní pacienti",
+          "Kolik zpráv odejde na jeden přesun, kolik pacientů potvrdí pozdě a kolik se odhlásí z nabídek. Výsledky pomohou nastavit velikost vln."
+        ]
+      ],
+      "road": [
+        {
+          "t": "Hotovo",
+          "s": "živá ukázka a simulace",
+          "p": [
+            "Spuštění webhookem a pravidelnou kontrolou",
+            "Kandidáti podle povolených typů a štítku zájmu, pořadí, první vlna nabídek",
+            "Potvrzení odkazem, automatický přesun, řetěz",
+            "Přehled kliniky: čísla, průběh každého termínu, hledání pacienta",
+            "Živá ukázka na testovací klinice a simulace scénářů"
+          ]
+        },
+        {
+          "n": 1,
+          "t": "Pilot",
+          "s": "ověření přínosu",
+          "p": [
+            "První týden nanečisto, bez zpráv a přesunů",
+            "Doplnění dalších vln a nočního klidu před ostrým pilotem",
+            "Ověření doručení nabídek a reakcí pacientů",
+            "Měření přínosu a nákladů"
+          ]
+        },
+        {
+          "t": "Plná verze",
+          "s": "pokud pilot potvrdí hodnotu",
+          "p": [
+            "Samoobslužná instalace pro více klinik přes Connect",
+            "Nastavení a vypínač v přehledu kliniky",
+            "Adaptivní vlny a preference pacientů",
+            "Volba zájmu přímo v Medevio a bezpečné rozšíření na další typy požadavků"
+          ]
+        }
+      ],
+      "economics": [
+        ["doc", "Lepší využití kapacity ordinace."],
+        ["clock", "Méně času personálu stráveného přeobjednáváním."],
+        [
+          "mail",
+          "Náklady: zprávy pacientům. S aplikací notifikace, bez ní SMS. Jedna vlna jsou 3 až 5 zpráv."
+        ],
+        [
+          "user",
+          "Trh: Medevio používá zhruba 2 500 lékařů a sester, měsíčně přibývá 30 až 50 lékařů."
+        ]
+      ],
+      "sources": [
+        [
+          "licence podle E15, červen 2025",
+          "https://www.e15.cz/byznys/obchod-a-sluzby/exmanazer-alzy-tomas-havryluk-digitalizuje-ordinace-jeho-aplikaci-uz-vyuziva-skoro-milion-pacientu-1424730"
+        ],
+        [
+          "počty podle Lupa.cz, srpen 2025",
+          "https://www.lupa.cz/clanky/tomas-havryluk-medevio-uz-slysim-jak-ve-zdravotnictvi-praskaji-ledy/"
+        ]
+      ],
+      "checks": [
+        "API klíč a všechna volání Medevio jen na serveru, nikdy v prohlížeči ani v logu.",
+        "Prohlížeč dostane jen pole, která stránka zobrazuje.",
+        "Kliniku ani pacienta nebere z adresy. Před přesunem znovu ověří termín, rezervaci i požadavek.",
+        "Odkaz pro pacienta je podepsaný, platí 24 hodin a po přesunu už nic nepřesune. Neukazuje jméno ani zdravotní údaje.",
+        "Odkaz funguje jako klíč: kdo ho má, může nabídku přijmout. Ochranu přeposlaného odkazu řeší přechod na produkci.",
+        "Webhook má tajnou adresu. Pravidelnou kontrolu spouští jen plánovač Vercelu.",
+        "Údaje pacientů zůstávají v Medevio. Rozšíření nemá vlastní databázi.",
+        "Testovací klinika s vymyšlenými pacienty."
+      ]
+    }
+  }
+}

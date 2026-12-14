@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Icon } from "@/app/line-icon";
+import copy from "@/content/copy.cs.json";
 import type { DemoNotice } from "./actions";
 import { useDemoLive } from "./demo-live";
 
@@ -57,7 +58,7 @@ export function ResetDemo({
               if (event.key === "Escape") setAsking(false);
             }}
           >
-            <p>Smazat, co se v ukázce stalo, a začít znovu?</p>
+            <p>{copy.demo.resetPrompt}</p>
             <div>
               <button type="submit" className="primary">
                 Ano, resetovat

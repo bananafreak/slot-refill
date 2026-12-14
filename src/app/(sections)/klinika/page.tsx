@@ -3,6 +3,7 @@ import Link from "next/link";
 import { displayOverview, type Tile } from "@/app/overview-display";
 import { PageIntro } from "@/app/page-intro";
 import { Private } from "@/app/private";
+import copy from "@/content/copy.cs.json";
 import {
   ACCESS_COOKIE,
   accessTokenFromEnv,
@@ -48,7 +49,7 @@ export default async function ClinicOverview({
     return (
       <main className="overview">
         <ClinicTabs current="overview" />
-        <h1>Přehled se teď nepodařilo načíst. Zkuste to za chvíli.</h1>
+        <h1>{copy.clinic.loadError}</h1>
       </main>
     );
   }
