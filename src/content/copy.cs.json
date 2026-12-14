@@ -22,8 +22,7 @@
     "locked": "Otevřete odkazem pro kliniku.",
     "testOnly": "Běží jen nad testovací klinikou.",
     "name": "Slot Refill",
-    "index": "Obsah",
-    "footer": "Produktový návrh · testovací klinika"
+    "index": "Obsah"
   },
   "intros": {
     "demo": "Zrušte termín v kalendáři testovací kliniky. Sledujte nabídky a přesuny, nebo rozhodněte za pacienta.",
@@ -178,10 +177,7 @@
           "t": "Jednorázové nastavení",
           "w": "klinika, jen jednou",
           "p": "Klinika určí, které typy požadavků lze bezpečně posouvat: <b>např. prohlídku znamének, ne časovanou kontrolu po zákroku.</b>",
-          "a": [
-            "POST /patientRequestTypes/search",
-            "GET /tags"
-          ]
+          "a": ["POST /patientRequestTypes/search", "GET /tags"]
         },
         {
           "h": 1,
@@ -189,9 +185,7 @@
           "t": "Pacient zruší termín",
           "w": "pacient",
           "p": "Pacient zruší nebo sám přesune rezervaci v Medevio. Rozšíření dostane událost.",
-          "a": [
-            "webhook PatientRequestReservationCanceled"
-          ]
+          "a": ["webhook PatientRequestReservationCanceled"]
         },
         {
           "i": "search",
@@ -245,9 +239,7 @@
           "t": "Další uvolněný termín",
           "n": "zpět k výběru pacientů",
           "p": "Úspěšný přesun rovnou spustí nabídku původního termínu. Pravidelná kontrola navazuje na známé termíny. Každý článek řetězu posouvá volnou kapacitu dál do budoucnosti.",
-          "a": [
-            "zrušená původní rezervace z přesunu"
-          ]
+          "a": ["zrušená původní rezervace z přesunu"]
         }
       ],
       "edges": [
@@ -494,14 +486,8 @@
         }
       ],
       "economics": [
-        [
-          "doc",
-          "Lepší využití kapacity ordinace."
-        ],
-        [
-          "clock",
-          "Méně času personálu stráveného přeobjednáváním."
-        ],
+        ["doc", "Lepší využití kapacity ordinace."],
+        ["clock", "Méně času personálu stráveného přeobjednáváním."],
         [
           "mail",
           "Náklady: zprávy pacientům. S aplikací notifikace, bez ní SMS. Jedna vlna jsou 3 až 5 zpráv."

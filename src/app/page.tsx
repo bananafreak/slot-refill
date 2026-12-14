@@ -35,12 +35,9 @@ export default async function Hub() {
           <p className="hub-kicker">{copy.hub.eyebrow}</p>
           <h1>{copy.site.heroTitle}</h1>
           <p className="hub-lede">{copy.site.heroLead}</p>
-          <span className="hub-footer">{copy.hub.footer}</span>
         </div>
         <nav className="hub-index" aria-label={copy.hub.index}>
-          <p className="hub-kicker">
-            {copy.hub.index} <span>01 — 04</span>
-          </p>
+          <p className="hub-kicker">{copy.hub.index}</p>
           {cards.map((card) => (
             <Destination key={card.key} card={card} />
           ))}

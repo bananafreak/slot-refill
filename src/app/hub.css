@@ -70,7 +70,6 @@
 }
 
 .hub-copy h1 {
-  font-family: var(--font-plex), system-ui, sans-serif;
   font-weight: 500;
   font-size: clamp(44px, 5.3vw, 76px);
   letter-spacing: -0.065em;
@@ -84,20 +83,11 @@
   line-height: 1.65;
 }
 
-.hub-footer {
-  margin-top: 28px;
-  font-size: 12px;
-  color: var(--ink2);
-}
-
 .hub-index {
   display: grid;
 }
 
 .hub-index > .hub-kicker {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
   padding: 0 0 16px;
 }
 
@@ -144,10 +134,8 @@
 }
 
 .hub-row h2 {
-  font-family: var(--font-plex), system-ui, sans-serif;
   font-weight: 500;
   font-size: 25px;
-  letter-spacing: -0.025em;
   line-height: 1.2;
 }
 
@@ -163,7 +151,7 @@
   gap: 7px;
   margin-top: 5px;
   max-width: 100px;
-  color: var(--tone);
+  color: var(--ink);
   font-size: 12px;
 }
 
@@ -177,7 +165,9 @@
 }
 
 a.hub-row:hover h2,
-a.hub-row:focus-visible h2 {
+a.hub-row:focus-visible h2,
+a.hub-row:hover .hub-action,
+a.hub-row:focus-visible .hub-action {
   color: var(--tone);
 }
 
@@ -186,10 +176,6 @@ a.hub-row:focus-visible h2 {
     grid-template-columns: 1fr;
     min-height: auto;
     gap: 40px;
-  }
-
-  .hub-footer {
-    margin-top: 0;
   }
 }
 
