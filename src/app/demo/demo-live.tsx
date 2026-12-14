@@ -10,12 +10,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { nextRead } from "@/lib/demo/live";
+import { nextRead, OFFER_ANSWERED } from "@/lib/demo/live";
 
-// Keeps the demo live (ticket 10): it reads the clinic again every few seconds while someone uses
-// the visible tab, so a cancel's offers and a patient's Beru show up without a click. After a
-// cancel it waits for the offers, faster, and shows the wave until they come. When to read is
-// decided by nextRead (lib/demo/live.ts).
+// Keeps the demo live (ticket 10) without reading on a timer: after a cancel it reads until the
+// offers come and shows the wave meanwhile; after a patient answers on a page in the right pane
+// (the page tells it, see OFFER_ANSWERED) it reads at once, then follows a while for the wave the
+// move may send. When to read is decided by nextRead (lib/demo/live.ts).
 
 /** The webhook usually lands within this; then the run sends the offers. */
 const WEBHOOK_MS = 3_000;
@@ -54,11 +54,10 @@ export function DemoLive({
   const router = useRouter();
   const [waiting, setWaiting] = useState<Waiting | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
-  const [idle, setIdle] = useState(false);
+  const [following, setFollowing] = useState<Waiting | null>(null);
   const [held, hold] = useState(false);
   const current = useRef(arrival);
   current.current = arrival;
-  const lastActivity = useRef(Date.now());
 
   const mark = useCallback(() => current.current, []);
   const wait = useCallback((from: string) => {
@@ -69,36 +68,31 @@ export function DemoLive({
   const lastArrival = useRef(arrival);
   useEffect(() => {
     if (waiting && arrival !== waiting.from) setWaiting(null);
+    if (following && arrival !== following.from) setFollowing(null);
     if (arrival !== lastArrival.current) setGaveUp(false);
     lastArrival.current = arrival;
-  }, [arrival, waiting]);
+  }, [arrival, waiting, following]);
 
-  // Any use of the page keeps it reading, and wakes it after an idle stop.
+  // A patient answered on a page in the right pane: show it now, then follow for the next wave.
   useEffect(() => {
-    const active = () => {
-      lastActivity.current = Date.now();
-      setIdle(false);
+    const answered = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.kind !== OFFER_ANSWERED) return;
+      router.refresh();
+      setFollowing({ from: current.current, since: Date.now() });
     };
-    const events = [
-      "pointermove",
-      "pointerdown",
-      "keydown",
-      "visibilitychange",
-    ];
-    for (const event of events) window.addEventListener(event, active);
-    return () => {
-      for (const event of events) window.removeEventListener(event, active);
-    };
-  }, []);
+    window.addEventListener("message", answered);
+    return () => window.removeEventListener("message", answered);
+  }, [router]);
 
   useEffect(() => {
-    if (idle || held) return;
+    if (held) return;
     let timer: ReturnType<typeof setTimeout>;
     const schedule = () => {
       const plan = nextRead({
         now: Date.now(),
         waitingSince: waiting?.since ?? null,
-        lastActivity: lastActivity.current,
+        followingSince: following?.since ?? null,
         failed,
       });
       if ("giveUp" in plan) {
@@ -106,18 +100,18 @@ export function DemoLive({
         setGaveUp(true);
         return;
       }
-      if ("idle" in plan) {
-        setIdle(true);
+      if ("stop" in plan) {
+        setFollowing(null);
         return;
       }
       timer = setTimeout(() => {
-        if (document.visibilityState === "visible") router.refresh();
+        router.refresh();
         schedule();
       }, plan.in);
     };
     schedule();
     return () => clearTimeout(timer);
-  }, [router, waiting, failed, idle, held]);
+  }, [router, waiting, following, failed, held]);
 
   return (
     <Live.Provider

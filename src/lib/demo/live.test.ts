@@ -72,48 +72,30 @@ describe("pagesToReload", () => {
 
 describe("nextRead", () => {
   const now = 1_000_000;
+  const read = (over: Partial<Parameters<typeof nextRead>[0]>) =>
+    nextRead({
+      now,
+      waitingSince: null,
+      followingSince: null,
+      failed: false,
+      ...over,
+    });
 
   it("reads every 2 s while a cancel's offers are awaited, and gives up after 30 s", () => {
-    expect(
-      nextRead({
-        now,
-        waitingSince: now - 5_000,
-        lastActivity: now,
-        failed: false,
-      }),
-    ).toEqual({ in: 2_000 });
-    expect(
-      nextRead({
-        now,
-        waitingSince: now - 31_000,
-        lastActivity: now,
-        failed: false,
-      }),
-    ).toEqual({ giveUp: true });
+    expect(read({ waitingSince: now - 5_000 })).toEqual({ in: 2_000 });
+    expect(read({ waitingSince: now - 31_000 })).toEqual({ giveUp: true });
   });
 
-  it("reads every 6 s while someone uses the page, and stops after 5 idle minutes", () => {
-    expect(
-      nextRead({
-        now,
-        waitingSince: null,
-        lastActivity: now - 60_000,
-        failed: false,
-      }),
-    ).toEqual({ in: 6_000 });
-    expect(
-      nextRead({
-        now,
-        waitingSince: null,
-        lastActivity: now - 301_000,
-        failed: false,
-      }),
-    ).toEqual({ idle: true });
+  it("reads nothing while nobody cancelled or answered: the page stays still", () => {
+    expect(read({})).toEqual({ stop: true });
+  });
+
+  it("follows a patient's answer for 20 s, for the wave the move may send, then stops quietly", () => {
+    expect(read({ followingSince: now - 5_000 })).toEqual({ in: 2_000 });
+    expect(read({ followingSince: now - 21_000 })).toEqual({ stop: true });
   });
 
   it("backs off to 20 s after a failed read", () => {
-    expect(
-      nextRead({ now, waitingSince: null, lastActivity: now, failed: true }),
-    ).toEqual({ in: 20_000 });
+    expect(read({ failed: true })).toEqual({ in: 20_000 });
   });
 });

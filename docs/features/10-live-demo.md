@@ -109,6 +109,13 @@ start the flow; "Reset" brings the test clinic back to its seeded start.
   strong "Beru", taken ones in a line, "Nechci" and "Neposílat" as quiet links, end states as an
   icon and a heading. Pavel's run showed Jana's open page without a newly freed time: the pages
   still to answer now reload after a new wave too.
+- No timed reading (2026-12-14, Pavel's go): the page re-rendered every 6 s while used. It now
+  reads the clinic only after a cancel (every 2 s until the offers come, at most 30 s) and after
+  a patient answers on a page in the right pane, which tells the demo by a same-origin message;
+  then it reads at once and every 2 s for 20 s, for the wave the move may send, and stops
+  quietly. A failed read still retries every 20 s. Answers from outside the demo show on reload.
+  Checked locally in headless Chromium: no reads in 15 s idle; after the message, reads at 0, 2,
+  … 20 s, then none.
 - Request types (2026-12-14, Pavel's go): the seed spreads the patients over three eligible types
   and one never offered (ticket 02). The calendar shows every type; one never offered carries a
   lock and "nelze nabídnout", and once cancelled stays as a free time nobody is offered. "Zrušit"

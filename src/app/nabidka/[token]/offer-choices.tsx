@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useActionState } from "react";
+import { type ReactNode, useActionState, useEffect, useRef } from "react";
+import { OFFER_ANSWERED } from "@/lib/demo/live";
 import { Icon, type IconName } from "../../line-icon";
 import type { ChoiceState } from "./actions";
 
@@ -33,6 +34,13 @@ export function OfferChoices({
   const [state, formAction, pending] = useActionState(action, {
     notice: null,
   });
+  // Shown in the live demo's right pane: tell the demo the patient answered, so it reads the
+  // clinic again (ticket 10). Each answer returns a new state; the first render is no answer.
+  const first = useRef(state);
+  useEffect(() => {
+    if (state === first.current || window.parent === window) return;
+    window.parent.postMessage({ kind: OFFER_ANSWERED }, window.location.origin);
+  }, [state]);
   return (
     <>
       {state.notice ? (

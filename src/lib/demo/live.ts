@@ -1,16 +1,18 @@
 import type { Demo, OfferState } from "./demo.ts";
 
-// How the live demo (ticket 10) re-reads the clinic by itself. Pure: the client component only
-// runs the timer this decides.
+// How the live demo (ticket 10) re-reads the clinic by itself: only after a cancel or a patient's
+// answer, never on a timer while nothing happens. Pure: the client component only runs the timer
+// this decides.
 
-/** Reading while someone uses the page; a patient's click shows up within this. */
-const CALM_MS = 6_000;
-/** Reading while a cancel's offers are awaited. */
+/** Reading while a cancel's offers, or the wave after an answer, are awaited. */
 const WAITING_MS = 2_000;
 /** Medevio's webhook and the run take seconds; past this the wait ends. */
 const GIVE_UP_MS = 30_000;
-/** Nobody touched the page this long: stop reading the clinic until they do. */
-const IDLE_MS = 5 * 60_000;
+/** A move frees the patient's old time; its wave goes out within this, if anyone fits it. */
+const FOLLOW_MS = 20_000;
+
+/** The message a patient page in the demo sends its parent after an answer. */
+export const OFFER_ANSWERED = "slot-refill:offer-answered";
 /** After a failed read, so a Medevio outage or rate limit is not hammered. */
 const BACK_OFF_MS = 20_000;
 
@@ -45,21 +47,25 @@ export function pagesToReload(before: Page[], after: Page[]): string[] {
     .map((p) => p.path);
 }
 
-export type ReadPlan = { in: number } | { giveUp: true } | { idle: true };
+export type ReadPlan = { in: number } | { giveUp: true } | { stop: true };
 
 export function nextRead(input: {
   now: number;
   /** When the page started waiting for a cancel's offers; null when it is not. */
   waitingSince: number | null;
-  lastActivity: number;
+  /** When a patient last answered on a page in the demo; null when nobody did. */
+  followingSince: number | null;
   failed: boolean;
 }): ReadPlan {
-  const { now, waitingSince, lastActivity, failed } = input;
+  const { now, waitingSince, followingSince, failed } = input;
   if (waitingSince !== null) {
     return now - waitingSince > GIVE_UP_MS
       ? { giveUp: true }
       : { in: WAITING_MS };
   }
-  if (now - lastActivity > IDLE_MS) return { idle: true };
-  return { in: failed ? BACK_OFF_MS : CALM_MS };
+  if (failed) return { in: BACK_OFF_MS };
+  if (followingSince !== null && now - followingSince <= FOLLOW_MS) {
+    return { in: WAITING_MS };
+  }
+  return { stop: true };
 }
