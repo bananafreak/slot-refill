@@ -53,6 +53,7 @@ pnpm seed               # test data plan and roster; --write adds what is missin
 pnpm seed:cancel        # shows the seeded appointment to cancel; --go cancels it (Pavel's go)
 pnpm seed:reschedule    # shows Lucie's move a week later as the patient; --go moves it (Pavel's go)
 pnpm seed:reset         # shows what a reset deletes; --go wipes the test clinic and seeds (Pavel's go)
+pnpm simulate [id]      # the simulation's scenarios against a fake Medevio; no API call (ticket 12)
 ```
 
 ## Reports

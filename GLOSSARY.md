@@ -94,3 +94,8 @@ _Avoid_: login, password, admin link
 The clinic's one switch that halts the extension: no new offers and no moves, and every patient
 keeps their appointment.
 _Avoid_: pause, kill switch, paused
+
+**Simulation**:
+The real extension run against an invented clinic in memory, with a simulated clock: scenarios
+with an expected outcome each, and weeks of operation that give the numbers (ticket 12).
+_Avoid_: mock run, test mode, dry run (that one reads the real clinic)

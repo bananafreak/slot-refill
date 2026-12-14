@@ -22,7 +22,8 @@
     "seed": "node --conditions=react-server --env-file=.env.local scripts/seed.ts",
     "seed:cancel": "node --conditions=react-server --env-file=.env.local scripts/seed-cancel.ts",
     "seed:reschedule": "node --conditions=react-server --env-file=.env.local scripts/seed-reschedule.ts",
-    "seed:reset": "node --conditions=react-server --env-file=.env.local scripts/seed-reset.ts"
+    "seed:reset": "node --conditions=react-server --env-file=.env.local scripts/seed-reset.ts",
+    "simulate": "node --conditions=react-server scripts/simulate.ts"
   },
   "dependencies": {
     "@vercel/schedules": "0.0.4",

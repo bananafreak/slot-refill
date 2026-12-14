@@ -81,12 +81,13 @@ export async function chooseOnOffer(
   link: OfferLinkFacts,
   choice: Choice,
   linkConfig: OfferLinkConfig,
+  /** The clock; the simulation passes its own (ticket 12). */
+  now: () => Date = () => new Date(),
 ): Promise<ChoiceRun> {
   return runChoice(
     {
-      read: () =>
-        readOfferSnapshot(medevio, config, link.requestId, new Date()),
-      execute: (steps) => executeSteps(medevio, steps, linkConfig, new Date()),
+      read: () => readOfferSnapshot(medevio, config, link.requestId, now()),
+      execute: (steps) => executeSteps(medevio, steps, linkConfig, now()),
     },
     link,
     choice,
@@ -103,8 +104,12 @@ export const offerFreedSlot = (
   config: RunConfig,
   linkConfig: OfferLinkConfig,
   reservationId: string,
+  now: Date = new Date(),
 ) =>
-  runOffers(medevio, config, linkConfig, {
-    kind: "announced",
-    reservationIds: [reservationId],
-  });
+  runOffers(
+    medevio,
+    config,
+    linkConfig,
+    { kind: "announced", reservationIds: [reservationId] },
+    now,
+  );

@@ -26,7 +26,7 @@ export type RequestType = {
 export type Tag = { id: string; name: string };
 
 /** The tags the clinic creates once (spec: Tags); the extension finds their ids by name. */
-const EXTENSION_TAG_NAMES = {
+export const EXTENSION_TAG_NAMES = {
   interest: "Dřívější termín: chce",
   optOut: "Dřívější termín: nechce nabídky",
   offerSent: "Dřívější termín: nabídka odeslána",
