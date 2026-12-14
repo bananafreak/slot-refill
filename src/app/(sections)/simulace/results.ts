@@ -3,8 +3,8 @@ import { runScenario, type ScenarioResult } from "@/lib/simulation/report";
 import { SCENARIOS } from "@/lib/simulation/scenarios";
 
 // The scenarios' results, run once per server process and kept: they depend only on the code, and
-// a change of code reloads this module. The first visit gets them one by one as they finish; every
-// later visit has them at once.
+// a change of code reloads this module. The first request gets them one by one as they finish;
+// every later one has them at once.
 
 let results: Promise<ScenarioResult>[] | undefined;
 
@@ -15,7 +15,7 @@ function run(): Promise<ScenarioResult>[] {
     all.push(
       before.then(async () => {
         // The fake Medevio answers in microtasks, so a scenario never lets the event loop turn:
-        // yield before each one, or the page cannot send what is ready.
+        // yield before each one, or the results finished so far cannot go out.
         await new Promise((resolve) => setImmediate(resolve));
         return runScenario(scenario);
       }),
@@ -29,9 +29,4 @@ export function resultAt(index: number): Promise<ScenarioResult> {
   const result = results[index];
   if (!result) throw new Error(`No scenario ${index}`);
   return result;
-}
-
-export function allResults(): Promise<ScenarioResult[]> {
-  results ??= run();
-  return Promise.all(results);
 }

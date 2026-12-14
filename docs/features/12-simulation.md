@@ -105,10 +105,11 @@ Both are shown on a page in the app and printed by a command.
   as such, so `pnpm verify` stays green and the gap stays visible.
 - The page `/simulace`: the findings on top, then every scenario with its story, what the spec
   expects against what happened, the verdict and the timeline; the fake's assumptions at the end.
-  It sits under the sections' menu (Pavel, 2026-12-14), so it renders per request. The results
-  run once per server process and are kept: they depend only on the code, and a code change
-  reloads them. The first visit shows the stories at once and streams each result as it finishes;
-  later visits have them at once (dev: 0.2 s). The fake's slot search got faster (5 s to 3 s
+  It sits under the sections' menu (Pavel, 2026-12-14) and runs nothing itself, so it shows at
+  once (dev: 0.05 s): the intro, titles, stories and assumptions. The browser then reads the
+  results from `/api/simulation`, one JSON line per scenario as it finishes, grey blocks until
+  then. The results run once per server process and are kept: they depend only on the code, and
+  a code change reloads them (dev, first run after a change: first result 0.6 s, all 2.8 s). The fake's slot search got faster (5 s to 3 s
   for all twenty).
 - The hub has a fourth card, Simulace, public, in its own colour; the cards sit two by two. The
   menu on the other pages lists it too.
