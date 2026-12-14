@@ -38,7 +38,8 @@ A hub on the root, in three steps:
 - The demo and the clinic carry a one-line menu instead of the eyebrow breadcrumb: the hub's name
   on the left, the three parts on the right, the current one underlined. It reads the same access
   as the hub's cards, so a part the hub locks is locked in the menu too. Breadcrumbs lost: two
-  levels deep they only linked back to the hub. The offer page has no menu; the product case page
-  is static HTML and keeps none.
+  levels deep they only linked back to the hub. The offer page has no menu. The product case page
+  stays one self-contained file in docs/; its route puts the same menu in as it serves it, so the
+  route now reads the cookie and is no longer static.
 - Checked in the browser with the cookie: clinic on desktop, a menu click to the demo, the demo at
-  phone width.
+  phone width, the product case at both widths and its menu click to the clinic.
