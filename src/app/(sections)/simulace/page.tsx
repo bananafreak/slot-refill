@@ -12,7 +12,7 @@ import "./simulation.css";
 // results endpoint, which runs them once per server process and sends each as it finishes.
 
 export const metadata: Metadata = {
-  title: "Simulace · Medevio Connect",
+  title: "Simulace · Uvolněné termíny",
 };
 
 export default function SimulationPage() {

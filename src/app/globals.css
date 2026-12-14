@@ -270,7 +270,7 @@ main.offer {
   justify-content: space-between;
   gap: 16px;
   padding: 12px 12px 12px 16px;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--med);
   border-radius: 6px;
 }
 
