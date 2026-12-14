@@ -78,7 +78,7 @@ const everyoneDeclines: Scenario = {
   id: "vsichni-odmitnou",
   title: "Všichni z první vlny odmítnou",
   story:
-    "Eva ruší kontrolu za týden. Všichni tři z první vlny v 9:00 kliknou „Nechci“. Další vlna má jít nejpozději po hodině od první (spec, příběh 29).",
+    "Eva ruší kontrolu za týden. Všichni tři z první vlny v 9:00 kliknou „Ponechat původní termín“. Další vlna má jít nejpozději po hodině od první (spec, příběh 29).",
   knownGap: NEXT_WAVE,
   play: (w) => {
     sixCandidates(w);

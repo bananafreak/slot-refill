@@ -122,17 +122,15 @@ function Body({
       const taken = view.slots.filter((slot) => slot.taken);
       return (
         <>
-          <p className="offer-eyebrow">Zpráva od vaší kliniky</p>
-          <h1>
-            {free.length ? copy.offer.openTitle : copy.offer.takenTitle}
-          </h1>
+          <p className="offer-eyebrow">{copy.offer.eyebrow}</p>
+          <h1>{free.length ? copy.offer.openTitle : copy.offer.takenTitle}</h1>
           <Current current={view.current} pick={free.length > 0} />
           {view.queued ? <Queued /> : null}
 
           {free.length ? (
             <section aria-labelledby="free-heading">
               <h2 id="free-heading" className="offer-label">
-                {free.length === 1 ? "Volný termín" : "Volné termíny"}
+                {free.length === 1 ? copy.offer.freeOne : copy.offer.freeMany}
               </h2>
               <ul className="offer-slots">
                 {free.map((slot) => (
@@ -146,17 +144,15 @@ function Body({
                         value="accept"
                         className="offer-primary"
                         disabled={pending}
-                        aria-label={`Beru termín ${slot.label}`}
+                        aria-label={`${copy.offer.acceptLabel} ${slot.label}`}
                       >
-                        Beru
+                        {copy.offer.accept}
                       </button>
                     </form>
                   </li>
                 ))}
               </ul>
-              <p className="offer-hint">
-                {copy.offer.firstWins}
-              </p>
+              <p className="offer-hint">{copy.offer.firstWins}</p>
             </section>
           ) : (
             <>
@@ -167,7 +163,7 @@ function Body({
 
           {taken.length ? (
             <p className="offer-taken">
-              Už obsazeno: {taken.map((slot) => slot.label).join(", ")}
+              {copy.offer.taken} {taken.map((slot) => slot.label).join(", ")}
             </p>
           ) : null}
 
@@ -239,9 +235,7 @@ function Current({
     <div className="offer-current">
       <span className="offer-label">{copy.offer.currentLabel}</span>
       <strong>{current}</strong>
-      <span>
-        {pick ? copy.offer.keepIfNoChoice : copy.offer.kept}
-      </span>
+      <span>{pick ? copy.offer.keepIfNoChoice : copy.offer.kept}</span>
     </div>
   );
 }

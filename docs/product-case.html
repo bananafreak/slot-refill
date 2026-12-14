@@ -163,7 +163,7 @@ code{font:500 13px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap
 @media(max-width:900px){.dpc .foot{grid-column:1}}
 .dpc .foot strong{color:var(--ink);font-weight:600}
 /* roadmap */
-.road{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
 @media(max-width:860px){.road{grid-template-columns:minmax(0,1fr)}}
 .road .card{border-top:3px solid var(--line2)}
 .road .now{border-top-color:var(--ext)}
@@ -325,8 +325,8 @@ footer p{font-size:14px;color:var(--ink2)}
       <g class="rise opt" style="--d:1.12s"><rect class="wl" x="384" y="190" width="156" height="58" rx="9"/><text class="t1" x="398" y="213">pacient D</text><text x="398" y="233">pozdější termín 12. 1.</text></g>
       <g class="out" style="--o:3.5s"><g class="pop" style="--d:2.3s"><circle class="ok" cx="168" cy="194" r="12"/><path d="m162 194 4 4 8-8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>
       <text class="fade" style="--d:2.4s;fill:var(--medt);font-weight:600" x="20" y="270">Beru · první</text>
-      <text class="fade" style="--d:3.6s;fill:var(--hum);font-weight:600" x="202" y="270">pozdě → ve frontě</text>
-      <text class="fade opt" style="--d:3.7s;fill:var(--hum);font-weight:600" x="384" y="270">pozdě → ve frontě</text>
+      <text class="fade" style="--d:3.6s;fill:var(--hum);font-weight:600" x="202" y="270">pozdě → v pořadí</text>
+      <text class="fade opt" style="--d:3.7s;fill:var(--hum);font-weight:600" x="384" y="270">pozdě → v pořadí</text>
 
       <g class="fade chipw" style="--d:2.6s"><g>
         <animateMotion id="hero-fly" begin="indefinite" dur=".9s" fill="freeze" keyPoints="1;1;0" keyTimes="0;.15;1" calcMode="spline" keySplines="0 0 1 1;.77 0 .175 1" path="M340 77C340 150 100 140 86 213"/>
@@ -343,7 +343,7 @@ footer p{font-size:14px;color:var(--ink2)}
 </div></header>
 
 <nav class="sec" aria-label="Sekce"><div class="in">
-  <a href="#problem">Problém</a><a href="#simulace">Simulace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Demo a produkce</a><a href="#mereni">Měření</a><a href="#cena">Cena</a><a href="#dal">Co dál</a>
+  <a href="#problem">Problém</a><a href="#simulace">Simulace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Demo a produkce</a><a href="#bezpecnost">Bezpečnost</a><a href="#mereni">Měření</a><a href="#cena">Cena</a><a href="#dal">Co dál</a>
 </div></nav>
 
 <section class="band alt" id="problem"><div class="in">
@@ -415,19 +415,26 @@ footer p{font-size:14px;color:var(--ink2)}
   <div class="dp" id="dp"></div>
 </div></section>
 
-<section class="band" id="mereni"><div class="in">
+<section class="band" id="bezpecnost"><div class="in">
+  <h2>{{copy:securityTitle}}</h2>
+  <p class="lead">{{copy:securityLead}}</p>
+  <ul class="checks" id="checks"></ul>
+</div></section>
+
+<section class="band alt" id="mereni"><div class="in">
   <h2>{{copy:metricsTitle}}</h2>
   <p class="lead">{{copy:metricsLead}}</p>
   <div class="two" id="metrics"></div>
 </div></section>
 
-<section class="band alt" id="cena"><div class="in">
+<section class="band" id="cena"><div class="in">
   <h2>{{copy:priceTitle}}</h2>
   <p class="lead">{{copy:priceLead}}</p>
   <div class="two" id="economics"></div>
+  <p class="small muted" style="margin-top:14px" id="sources"></p>
 </div></section>
 
-<section class="band" id="dal"><div class="in">
+<section class="band alt" id="dal"><div class="in">
   <h2>{{copy:roadmapTitle}}</h2>
   <div class="road" id="road"></div>
 </div></section>
@@ -441,7 +448,7 @@ footer p{font-size:14px;color:var(--ink2)}
 const ic=(id)=>`<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const esc=(t)=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=(id)=>document.getElementById(id);
-const {facts,who,whyus,route,edges,edgeGroups,dp,metrics,economics,road}={{copy-data}};
+const {facts,who,whyus,route,edges,edgeGroups,dp,checks,metrics,economics,sources,road}={{copy-data}};
 
 
 $('facts').innerHTML=facts.map(f=>`<div class="fact f-${f.c}"><span class="fic">${ic(f.i)}</span><div><p class="fnum"><strong>${f.n}</strong> ${f.u}</p><p class="fdesc">${f.p}</p></div></div>`).join('');
@@ -472,7 +479,11 @@ $('dp').innerHTML=dp.map(x=>`<div class="dpc"><h3><span class="ic i-ext">${ic(x.
 
 $('metrics').innerHTML=metrics.map(([c,i,t,p])=>`<div class="metric"><span class="ic ${c}">${ic(i)}</span><div><p><strong>${t}</strong></p><p class="muted">${p}</p></div></div>`).join('');
 
+$('checks').innerHTML=checks.map(c=>`<li>${ic('check')}<span>${esc(c)}</span></li>`).join('');
+
 $('economics').innerHTML=economics.map(([i,p])=>`<div class="metric"><span class="ic i-ext">${ic(i)}</span><p>${esc(p)}</p></div>`).join('');
+
+$('sources').innerHTML='Zdroje: '+sources.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join(', ')+'. Doručení zprávy podle dokumentace Medevio API.';
 
 $('road').innerHTML=road.map(r=>`<div class="card${r.n?' now':''}"><h3>${r.t}<small>${r.s}</small></h3><ul>${r.p.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 
@@ -489,7 +500,7 @@ function init(){
   cache.cal.clear();cache.phones.clear();$('sim-cal').innerHTML='';delete $('sim-phones').dataset.enter;
   for(const [id,d,tag] of PEOPLE){S.pts[id]={id,day:d,tag:!!tag,since:tag?-8:null,st:'none',offers:[]};S.slots[d]={day:d,occ:id,freed:false,pending:false,wave:0,offered:[],late:0}}
   $('sim-log').innerHTML='';render();
-  hint('Začni tlačítkem „Pacient A zruší termín“. Pacient E má štítek zájmu, je ve frontě.');
+  hint('Začni tlačítkem „Pacient A zruší termín“. Pacient E má štítek zájmu, je v pořadí.');
 }
 const hint=(t)=>{$('sim-hint').textContent=t};
 const tick=(m)=>{S.t+=m};
@@ -505,13 +516,13 @@ function sendWave(slot){
   const size=slot.day<=2?5:3;const pick=candidates(slot).slice(0,size);slot.wave++;
   const steps=[];
   steps.push(()=>log('api',`ověření: termín ${short(slot.day)} je pořád volný`,'POST available-slots/search'));
-  steps.push(()=>log('ext',pick.length?`kandidáti: ${pick.map(p=>p.id+(p.tag?' (fronta)':'')).join(', ')} · vlna ${size}, protože termín je ${slot.day<=2?'do dvou dnů':'za víc než dva dny'}`:'žádný další vhodný kandidát','POST patientRequests/search'));
+  steps.push(()=>log('ext',pick.length?`kandidáti: ${pick.map(p=>p.id+(p.tag?' (v pořadí)':'')).join(', ')} · vlna ${size}, protože termín je ${slot.day<=2?'do dvou dnů':'za víc než dva dny'}`:'žádný další vhodný kandidát','POST patientRequests/search'));
   for(const p of pick){steps.push(()=>{
     slot.offered.push(p.id);const open=p.st==='offered';p.offers.push(slot.day);
     if(!S.order.includes(p.id))S.order.push(p.id);
     if(open){log('ext',`${pName(p.id)} už má otevřenou nabídku, nový termín uvidí v odkazu`)}
     else{p.st='offered';p.sms=slot.day;log('api',`nabídka pro ${pName(p.id)} odešla (zpráva)`,'POST messages');}
-    tr(slot.day,'ext','nabídka',pName(p.id)+(p.tag?' · fronta':''));
+    tr(slot.day,'ext','nabídka',pName(p.id)+(p.tag?' · v pořadí':''));
   })}
   return steps;
 }
@@ -537,8 +548,8 @@ function onQueue(pid,day){
   const p=S.pts[pid],s=S.slots[day];s.late++;p.tag=true;p.since=S.t;p.st='late';tick(1);
   seq([
     ()=>log('neg',`${pName(pid)} chtěl termín ${short(day)}, ten už má ${pName(s.occ)}`),
-    ()=>{log('ext',`${pName(pid)} dostal štítek zájmu a zprávu „jste v pořadí“, jeho termín ${short(p.day)} platí`,'PATCH addTagIds');tr(day,'hum','pozdě → fronta',pName(pid))}
-  ],()=>hint(`${pName(pid)} je první ve frontě. Další uvolněný termín dostane nabídku jako první.`));
+    ()=>{log('ext',`${pName(pid)} dostal štítek zájmu a zprávu „jste v pořadí“, jeho termín ${short(p.day)} platí`,'PATCH addTagIds');tr(day,'hum','pozdě → v pořadí',pName(pid))}
+  ],()=>hint(`${pName(pid)} je v pořadí první. Další uvolněný termín dostane nabídku jako první.`));
 }
 function onDecline(pid){const p=S.pts[pid];p.st='declined';tick(2);seq([()=>{log('ext',`${pName(pid)} nechce, dostal potvrzení a může dostat jiný čas`,'POST messages');tr(p.offers.at(-1),'hum','odmítl',pName(pid))}])}
 function onOptout(pid){const p=S.pts[pid];p.st='optout';tick(2);seq([()=>{log('ext',`${pName(pid)} už nechce nabídky`,'PATCH addTagIds');tr(p.offers.at(-1),'mute','nechce nabídky',pName(pid))}])}
@@ -546,7 +557,7 @@ function onSweep(){
   tick(4);const pend=Object.values(S.slots).filter(s=>s.pending).sort((a,b)=>a.day-b.day);
   const steps=[()=>log('ext',`kontrola: ${pend.length} uvolněný termín čeká`,'POST reservations/search · canceled')];
   for(const s of pend){s.pending=false;steps.push(()=>tr(s.day,'ext','uvolněno přesunem','řetěz'));steps.push(...sendWave(s))}
-  seq(steps,()=>hint('Další vlna odešla. Pacient ve frontě je první. Klikej dál, nebo zkus „Uplyne hodina“.'));
+  seq(steps,()=>hint('Další vlna odešla. Pacient v pořadí je první. Klikej dál, nebo zkus „Uplyne hodina“.'));
 }
 function onHour(){
   tick(60);const open=Object.values(S.slots).filter(s=>s.freed&&s.occ===null&&!s.pending&&s.wave>0);
@@ -591,7 +602,7 @@ function patch(root,store,items){
     prev=c.node;
   }
 }
-const label={offered:'nabídka otevřená',declined:'odmítl',optout:'nechce nabídky',moved:'přesunut',late:'pozdě · ve frontě',paused:'pauza 7 dní'};
+const label={offered:'nabídka otevřená',declined:'odmítl',optout:'nechce nabídky',moved:'přesunut',late:'pozdě · v pořadí',paused:'pauza 7 dní'};
 function phoneView(id){
   const p=S.pts[id];const all=[...new Set(p.offers)].sort((a,b)=>a-b);
   const offers=all.filter(d=>S.slots[d].occ===null);const taken=p.st==='offered'?all.filter(d=>S.slots[d].occ!==null):[];
@@ -599,7 +610,7 @@ function phoneView(id){
   const html=`<div class="phone p-${p.st}" data-ph="${id}"><div class="ph-top"><strong>${pName(id)}</strong><span>termín ${esc(short(p.day))}</span>${p.tag?'<span class="ev e-ext">štítek zájmu</span>':''}</div>
     <p class="sms">Uvolnil se dřívější termín, nejbližší ${esc(DAYS[p.sms])}. Vyberte si v odkazu. Termín dostane ten, kdo potvrdí první. Když nabídku nevezmete, váš termín zůstává.</p>
     ${taken.length?`<p class="taken">${taken.map(d=>`<s>${esc(short(d))}</s> obsazeno`).join(' · ')}</p>`:''}
-    ${act?`<div class="ph-act">${offers.map(d=>`<button type="button" class="btn sm primary" data-a="accept" data-p="${id}" data-d="${d}">Beru ${esc(short(d))}</button>`).join('')}${p.st==='offered'&&!offers.length?`<button type="button" class="btn sm primary" data-a="queue" data-p="${id}" data-d="${taken.at(-1)}">Chci být v pořadí</button>`:''}${p.st==='offered'?`<button type="button" class="btn sm" data-a="decline" data-p="${id}">Nechci</button><button type="button" class="btn sm ghost" data-a="optout" data-p="${id}">Neposílat</button>`:''}</div>`:''}
+    ${act?`<div class="ph-act">${offers.map(d=>`<button type="button" class="btn sm primary" data-a="accept" data-p="${id}" data-d="${d}">Beru ${esc(short(d))}</button>`).join('')}${p.st==='offered'&&!offers.length?`<button type="button" class="btn sm primary" data-a="queue" data-p="${id}" data-d="${taken.at(-1)}">Chci být v pořadí</button>`:''}${p.st==='offered'?`<button type="button" class="btn sm" data-a="decline" data-p="${id}">Ponechat původní termín</button><button type="button" class="btn sm ghost" data-a="optout" data-p="${id}">Neposílat další nabídky</button>`:''}</div>`:''}
     <p class="ph-st">${esc(label[p.st]||'')}</p></div>`;
   return {html,act};
 }

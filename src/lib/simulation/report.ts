@@ -131,7 +131,7 @@ function describe(world: World, event: FakeEvent): string | null {
       const kind = isOffer(message)
         ? `nabídka ${offerSlotLabel(message.text)}`
         : isDeclineMessage(message)
-          ? "potvrzení „Nechci“"
+          ? "potvrzení „Ponechat původní termín“"
           : isQueueMessage(message)
             ? "„Jste v pořadí“"
             : "zpráva";
