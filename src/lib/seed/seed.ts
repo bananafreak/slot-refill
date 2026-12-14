@@ -81,60 +81,23 @@ function describe(step: SeedStep): string {
     : `${who}: eligible request without an appointment, interest tag`;
 }
 
-/**
- * The approved e-mail for the contact patient, checked before anything is written. Only one
- * seeded patient may ever carry it (CLAUDE.md rule 4), so an e-mail already on another one stops
- * the seed: that is a roster from before the contact moved, and wants a reset.
- */
-/** Throws when a write would fail on a setting, before anything is deleted or created. */
-export function assertSeedCanWrite(): void {
-  const role = ROLES.find((r) => SEED_PATIENTS[r].contact);
-  if (role && !process.env.SEED_CONTACT_EMAIL) {
-    throw new Error(
-      `Set SEED_CONTACT_EMAIL: ${patientName(role)} is the patient with an approved e-mail`,
-    );
-  }
-}
-
-function contactEmail(
-  state: RosterState,
-  missing: SeedRole[],
-): string | undefined {
-  const role = missing.find((r) => SEED_PATIENTS[r].contact);
-  if (!role) return undefined;
-  const holder = ROLES.find((r) => state.patients[r]?.hasEmail);
-  if (holder) {
-    throw new Error(
-      `The seeded ${holder} patient (external id "${SEED_PATIENTS[holder].externalId}") already has an e-mail, so ${patientName(role)} cannot get one: reset the clinic (pnpm seed:reset)`,
-    );
-  }
-  const email = process.env.SEED_CONTACT_EMAIL;
-  if (!email) {
-    throw new Error(
-      `Set SEED_CONTACT_EMAIL in .env.local: ${patientName(role)} is the patient with an approved e-mail`,
-    );
-  }
-  return email;
-}
-
 async function importPatient(
   medevio: MedevioClient,
   clinicSlug: string,
   role: SeedRole,
-  email: string | undefined,
 ): Promise<SeededPatient> {
-  const { contact, externalId, ...patient } = SEED_PATIENTS[role];
+  const { externalId, ...patient } = SEED_PATIENTS[role];
   const created = await medevio.post<{ id: string }>("/patients/import", {
     clinicSlug,
     ...patient,
     note: "",
-    email: contact ? email : null,
+    email: null,
     phone: null,
     operation: "ONLY_CREATE",
     externalId,
     externalIdSource: SEED_SOURCE,
   });
-  return { id: created.id, hasEmail: Boolean(contact && email) };
+  return { id: created.id };
 }
 
 async function applyStep(
@@ -241,13 +204,11 @@ export async function runSeed(
     }
     return;
   }
-  const email = contactEmail(state, missing);
   for (const role of missing) {
     state.patients[role] = await importPatient(
       medevio,
       config.clinicSlug,
       role,
-      email,
     );
     console.log(`Imported ${patientName(role)}`);
   }

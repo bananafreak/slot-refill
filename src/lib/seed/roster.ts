@@ -2,8 +2,7 @@ import type { SeedRole } from "./plan.ts";
 
 // The invented test patients (ticket 02). Each carries an external id under SEED_SOURCE, so the
 // seed finds them again and the live demo (ticket 10) can refuse anyone outside this set.
-// No phone and no e-mail, except the one patient Pavel approved, whose address comes from
-// SEED_CONTACT_EMAIL and never enters the repo.
+// No phone and no e-mail: the live demo shows each offer as the patient sees it (ticket 10).
 
 export const SEED_SOURCE = "slot-refill-seed";
 
@@ -22,8 +21,6 @@ export type SeedPatient = {
   surname: string;
   dob: string;
   sex: "FEMALE" | "MALE";
-  /** The one patient with Pavel's e-mail, to see an offer arrive in the patient app. */
-  contact?: true;
 };
 
 // External ids stay stable: the seed finds the patients already in the clinic by them.
@@ -78,7 +75,6 @@ export const SEED_PATIENTS: Record<SeedRole, SeedPatient> = {
     surname: "Vzorový",
     dob: "1986-01-30",
     sex: "MALE",
-    contact: true,
   },
   // Five more candidates, between the weekly ones (ticket 10).
   later7: {

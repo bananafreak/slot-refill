@@ -20,11 +20,10 @@ So the state between cycles lives in Medevio: whoever opted out gets nothing mor
 acceptance carries the interest tag into the next cycle's queue, a moved patient is no longer a
 candidate for a slot after their new time.
 
-**Roster, 10 invented patients without contacts** (one with Pavel's approved e-mail, read from
-`SEED_CONTACT_EMAIL`, never the repo), all in the one shared calendar:
+**Roster, invented patients without contacts** (one had Pavel's approved e-mail until the live
+demo, ticket 10, showed each offer page; dropped 2026-12-14), all in the one shared calendar:
 - the patient who cancels, the same one every cycle, outside the candidates;
 - 6 candidates with an appointment of the eligible type 1 to 6 weeks after the first freed slot;
-  Pavel's e-mail on the latest, the first untagged candidate in every wave;
 - 2 requests of the eligible type with the interest tag and no appointment;
 - 1 follow-up: a request of a non-eligible type after the freed slot, never a candidate.
 

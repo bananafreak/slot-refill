@@ -30,9 +30,9 @@ export const inPrague = (iso: string) =>
     minute: "2-digit",
   });
 
-type PatientRow = { id: string; externalIds: string[]; email: string | null };
+type PatientRow = { id: string; externalIds: string[] };
 
-export type SeededPatient = { id: string; hasEmail: boolean };
+export type SeededPatient = { id: string };
 
 /** The seeded patients already in the clinic, by role. */
 export async function findSeededPatients(
@@ -59,7 +59,7 @@ export async function findSeededPatients(
       throw new Error(`More than one seeded patient "${patient.externalId}"`);
     }
     const match = matches[0];
-    if (match) found[role] = { id: match.id, hasEmail: Boolean(match.email) };
+    if (match) found[role] = { id: match.id };
   }
   return found;
 }

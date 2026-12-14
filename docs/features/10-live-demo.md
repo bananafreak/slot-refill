@@ -92,8 +92,8 @@ start the flow; "Reset" brings the test clinic back to its seeded start.
   line, "Připravit další kolo" and "Zkontrolovat teď" are gone; any appointment's "Zrušit" covers
   the first two, and "Reset" (asks once more, pauses the live reads while it runs) replaces the
   next-cycle booking, so the seed's cycle-only path is gone too. The reset is shared with
-  `pnpm seed:reset` (`src/lib/seed/reset-clinic.ts`) and checks `SEED_CONTACT_EMAIL` before it
-  deletes anything: the deployment needs it set, or the reset refuses. The sweep is no fallback
+  `pnpm seed:reset` (`src/lib/seed/reset-clinic.ts`). No seeded patient has an e-mail any more
+  (2026-12-14): the patient pane shows each offer, and the reset needs no setting. The sweep is no fallback
   for a lost cancel webhook (it never starts an unknown freed slot, ADR-003), so a wait that runs
   out says the offers did not come, without a button.
 - Reset (2026-12-13, Pavel's go): deleted the 10 patients, seeded the 20; Eva's appointment to
