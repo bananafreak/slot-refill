@@ -76,7 +76,7 @@ export default async function DemoPage() {
       </DemoLive>
     );
   }
-  const { clinicName, calendarNames, typeNames, demo } = read;
+  const { calendarNames, typeNames, demo } = read;
   const typeName = (id: string | null) => (id && typeNames.get(id)) ?? "";
   const rows = displayRows(demo.rows, (id) => calendarNames.get(id) ?? "");
   const days = byDay(demo.calendar);
@@ -85,9 +85,14 @@ export default async function DemoPage() {
     <DemoLive arrival={arrival}>
       <main className="demo">
         <SiteNav current="demo" />
-        <header className="overview-header">
-          <p className="eyebrow">Testovací klinika</p>
-          <h1>{clinicName}</h1>
+        <header className="demo-header">
+          <h1 className="visually-hidden">Živá ukázka</h1>
+          <p className="page-intro">
+            Testovací klinika s vymyšlenými pacienty. Zrušte v kalendáři termín:
+            rozšíření ho nabídne pacientům s pozdějším termínem stejného typu
+            požadavku a kdo první potvrdí, toho přesune. Další dva panely
+            ukazují, co rozšíření udělalo a co pacientům přišlo.
+          </p>
           <ResetDemo reset={resetDemo} pristine={read.pristine} />
         </header>
 

@@ -91,6 +91,21 @@ main {
   margin-bottom: 24px;
 }
 
+.page-intro {
+  max-width: 72ch;
+  margin: 0 0 20px;
+  color: var(--ink2);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .overview-header h1 {
   margin-top: 0;
 }
@@ -348,30 +363,6 @@ main.offer {
 .status-stopped {
   color: var(--ext);
   font-weight: 600;
-}
-
-.check-now {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.overview button {
-  font: inherit;
-  padding: 8px 20px;
-  border-radius: 8px;
-  border: 1px solid var(--med);
-  background: var(--med);
-  color: var(--bg);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.overview button:disabled {
-  opacity: 0.5;
-  cursor: progress;
 }
 
 .periods {

@@ -1,6 +1,7 @@
 # ADR-003: One run handles one freed slot; webhook for speed, sweep for safety
 
-Date: 2026-12-11 · Status: accepted
+Date: 2026-12-11 · Status: accepted · Amended 2026-12-14: the "Zkontrolovat teď" button is gone,
+the schedule alone sweeps; the clinic page only reads.
 
 ## Decision
 The core processes one freed slot. New freed slots enter only through two clinic webhooks:

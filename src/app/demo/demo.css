@@ -3,6 +3,10 @@ main.demo {
   max-width: 1560px;
 }
 
+.demo-header {
+  margin-bottom: 24px;
+}
+
 .demo-next {
   margin: 0 0 12px;
 }

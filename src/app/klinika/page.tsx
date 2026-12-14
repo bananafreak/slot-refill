@@ -17,8 +17,6 @@ import { runConfigFromEnv } from "@/lib/run-config";
 import { displayOverview, type Tile } from "../overview-display";
 import { Private } from "../private";
 import { SiteNav } from "../site-nav";
-import { checkNow } from "./actions";
-import { CheckNow } from "./check-now";
 import { SlotTable } from "./slot-table";
 
 // The clinic's overview (ticket 07), moved off the root for the hub (ticket 11). Only the access
@@ -53,12 +51,17 @@ export default async function ClinicOverview({
       </main>
     );
   }
-  const { clinicName, stopped, since, types, lastActionAt, display } = loaded;
+  const { stopped, since, types, lastActionAt, display } = loaded;
   return (
     <main className="overview">
       <SiteNav current="clinic" />
       <header className="overview-header">
-        <h1>{clinicName}</h1>
+        <h1 className="visually-hidden">Klinika</h1>
+        <p className="page-intro">
+          Co rozšíření v klinice udělalo: kolik uvolněných termínů znovu
+          obsadilo, jak rychle a co to stálo pacienty. Pod čísly je každý
+          uvolněný termín na jednom řádku.
+        </p>
         <dl className="status">
           <div>
             <dt>Stav</dt>
@@ -79,7 +82,6 @@ export default async function ClinicOverview({
             <dd>{types.join(", ")}</dd>
           </div>
         </dl>
-        <CheckNow action={checkNow} />
       </header>
 
       <nav className="periods" aria-label="Období">
@@ -130,7 +132,6 @@ async function load(days: number, now: Date) {
   const overview = buildOverview(history);
   const calendars = new Map(context.calendars.map((c) => [c.id, c.name]));
   return {
-    clinicName: clinic.name,
     stopped: config.stopped,
     since,
     types: context.requestTypes

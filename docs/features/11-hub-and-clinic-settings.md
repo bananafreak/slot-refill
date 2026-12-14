@@ -43,3 +43,8 @@ A hub on the root, in three steps:
   route now reads the cookie and is no longer static.
 - Checked in the browser with the cookie: clinic on desktop, a menu click to the demo, the demo at
   phone width, the product case at both widths and its menu click to the clinic.
+- The demo and the clinic open with a short line on what the page shows; the clinic's name and the
+  demo's "Testovací klinika" are gone (the heading stays for screen readers), and the demo's header
+  line under Reset with them. The product case page lost its "stav k" line.
+- "Zkontrolovat teď" is gone from the clinic page, which now only reads: the schedule sweeps (spec
+  story 9 dropped, ADR-003 amended).

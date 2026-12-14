@@ -11,8 +11,8 @@ import { runConfigFromEnv } from "../run-config.ts";
 import { executeSteps, type StepResult } from "./execute.ts";
 import { readSnapshot } from "./read-snapshot.ts";
 
-// One run: read the clinic, plan, carry out the steps. The webhook, the schedule and the
-// "Zkontrolovat teď" button (ticket 08) call it through `runFromEnv`; `pnpm offers` directly.
+// One run: read the clinic, plan, carry out the steps. The webhook and the schedule (ticket 08)
+// call it through `runFromEnv`; `pnpm offers` directly.
 
 export type OfferRun = { plan: RunPlan; results: StepResult[] };
 
@@ -45,8 +45,8 @@ export function runSummary({ plan, results }: OfferRun): RunSummary {
 }
 
 /**
- * A run with the deployment's configuration, logged under `label`: what the webhook, the schedule
- * and "Zkontrolovat teď" call. Throws when the run cannot start or read the clinic.
+ * A run with the deployment's configuration, logged under `label`: what the webhook and the
+ * schedule call. Throws when the run cannot start or read the clinic.
  */
 export async function runFromEnv(
   trigger: Trigger,

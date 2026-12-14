@@ -293,7 +293,6 @@ footer p{font-size:14px;color:var(--ink2)}
 
 <header class="band"><div class="in intro">
   <div>
-    <p class="kicker">Rozšíření pro Medevio · product case · stav k 11. 12. 2026</p>
     <h1>Zrušený termín nemusí zůstat prázdný</h1>
     <p class="lead">Když pacient zruší termín, rozšíření ho samo nabídne pacientům, kteří mají <b>pozdější termín stejného typu požadavku</b>. Kdo první potvrdí, toho přesune. <b>Klinika nic neoznačuje ani nepotvrzuje.</b></p>
     <a class="btn primary cta" href="#simulace">Vyzkoušej simulaci<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
@@ -513,7 +512,7 @@ const dp=[
  {i:'tag',t:'Nastavení typů požadavků',d:'Seznam povolených typů v konfiguraci na Vercelu. Přehled ho jen ukáže.',r:'Lékař typy zaškrtá přímo v přehledu, nastavení se uloží ke klinice.',w:'Demo je jedna klinika bez databáze.',c:'Malé úložiště nastavení na kliniku a formulář v přehledu.'},
  {i:'user',t:'Zájem pacienta o dřívější termín',d:'Štítek zájmu dáme testovacím požadavkům přes API. Sám se přidá pozdnímu „Beru“.',r:'Pacient zaškrtne „Chci dřívější termín“ ve formuláři požadavku v Medevio a rozšíření mu dá štítek.',w:'Do pacientské aplikace Medevio vlastní UI přidat neumíme.',c:'Otázka ve formuláři typu požadavku, nebo nativní volba v Medevio.'},
  {i:'user',t:'Doručení nabídky',d:'Vymyšlení pacienti nemají aplikaci, telefon ani e-mail. Medevio nabídku uloží do vlákna požadavku, ale nedoručí. Demo otevře pacientskou stránku přes odkaz z uložené zprávy.',r:'Pacient s aplikací dostane upozornění. Bez aplikace mu přijde SMS se stejným odkazem. Pacient bez aplikace i telefonu nedostane nic a zabere místo ve vlně.',w:'Testujeme jen na vymyšlených pacientech bez kontaktů.',c:'Ověřit doručení na pacientovi s účtem. Ověřit, jestli zpráva a znovu vyřízený požadavek zanechají stopu v seznamu kliniky.'},
- {i:'clock',t:'Spouštění běhu',d:'Webhooky „Zrušení termínu požadavku“ a „Změna termínu požadavku“, přesun hned spustí další článek řetězu. Kontrola každých 15 minut a tlačítko „Zkontrolovat teď“ hlídají další vlny.',r:'Totéž, jen kontrola každou minutu.',w:'Bezplatný Vercel pouští plánovanou úlohu nejvýš jednou za 15 minut.',c:'Placený plán Vercelu, beze změny kódu.'},
+ {i:'clock',t:'Spouštění běhu',d:'Webhooky „Zrušení termínu požadavku“ a „Změna termínu požadavku“, přesun hned spustí další článek řetězu. Kontrola každých 15 minut hlídá další vlny.',r:'Totéž, jen kontrola každou minutu.',w:'Bezplatný Vercel pouští plánovanou úlohu nejvýš jednou za 15 minut.',c:'Placený plán Vercelu, beze změny kódu.'},
  {i:'key',t:'Napojení a přístup',d:'API klíč jedné kliniky na serveru. Přehled za tajným odkazem.',r:'Každá klinika vloží svůj klíč při instalaci. Přehled otevře tlačítko v menu kliniky v Medevio a lékaře ověří přihlášení přes Medevio.',w:'Recenzenti potřebují jen adresu.',c:'Manifest v Connect Console a schválení od Medevio.'},
  {i:'db',t:'Historie a trace',d:'Skládá se z dat v Medevio při každém otevření přehledu.',r:'Malé úložiště vlastních operací rozšíření: ID, stav, čas, pokusy. Žádné zdravotní údaje. Medevio zůstává zdrojem pravdy o rezervacích, rozšíření o své automatizaci.',w:'Na jedné klinice je to pár volání a opakování po chybě pokryje kontrola nad daty Medevio.',c:'Úložiště operací pomůže s opakováním po chybě, souběhem a delší historií.'}
 ];

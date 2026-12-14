@@ -38,8 +38,7 @@ Produktový záměr s klikací simulací: https://slot-refill.vercel.app/spec
 7. Kdo potvrdí pozdě, nic neztrácí: termín mu zůstává a dostane přednost ve frontě. Kdo neodpoví,
    má týden pauzu.
 
-Kontrola každých 15 minut a tlačítko „Zkontrolovat teď“ pokračují v rozběhnutých nabídkách a
-v řetězu. Nové zrušení začíná jen webhook, protože jen ten pozná pacienta od kliniky.
+Kontrola každých 15 minut pokračuje v rozběhnutých nabídkách a v řetězu. Nové zrušení začíná jen webhook, protože jen ten pozná pacienta od kliniky.
 
 ## Co je v aplikaci
 
