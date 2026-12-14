@@ -43,7 +43,9 @@ v řetězu. Nové zrušení začíná jen webhook, protože jen ten pozná pacie
 
 ## Co je v aplikaci
 
-- **Přehled kliniky** (za tajným odkazem): obnovená kapacita v hodinách, podíl a rychlost obsazení,
+- **Rozcestník** (titulní stránka): product case ve zkratce a karty na product case, živou ukázku a
+  kliniku. Bez tajného odkazu otevře jen product case a o klinice nic neukáže.
+- **Přehled kliniky** (za tajným odkazem, `/klinika`): obnovená kapacita v hodinách, podíl a rychlost obsazení,
   kolik pacientů přišlo dřív, co to stálo pacienty, jeden řádek na uvolněný termín s kroky a
   hledání podle pacienta.
 - **Živá ukázka** (za stejným odkazem, `/demo`): kalendář, kroky rozšíření a stránky nabídek
@@ -75,7 +77,7 @@ založí. Jen proti `api.medevio.dev`.
 - V Medevio klinika zapne webhooky „Zrušení termínu požadavku“ a „Změna termínu požadavku“ na
   `<APP_URL>/api/webhook/<RUN_SECRET>`.
 - Klinika otevře přehled odkazem `<APP_URL>/vstup/<CLINIC_ACCESS_TOKEN>`. Odkaz nastaví cookie na
-  30 dní a přesměruje na čistou adresu.
+  30 dní a přesměruje na rozcestník.
 
 ## Známá omezení
 

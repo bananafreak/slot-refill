@@ -86,8 +86,8 @@ in any way ends it.
 _Avoid_: cooldown, penalty, limit
 
 **Clinic link**:
-The clinic's secret link to the overview; opening it leaves an access cookie for 30 days and lands
-on the clean overview URL. A new token shuts out every old cookie.
+The clinic's secret link to the overview and the live demo; opening it leaves an access cookie
+for 30 days and lands on the hub. A new token shuts out every old cookie.
 _Avoid_: login, password, admin link
 
 **Stop switch**:

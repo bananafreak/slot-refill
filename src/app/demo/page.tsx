@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import {
   ACCESS_COOKIE,
   accessTokenFromEnv,
@@ -82,7 +83,10 @@ export default async function DemoPage() {
     <DemoLive arrival={arrival}>
       <main className="demo">
         <header className="overview-header">
-          <p className="eyebrow">Živá ukázka · testovací klinika</p>
+          <p className="eyebrow">
+            <Link href="/">Medevio Connect</Link> · Živá ukázka · testovací
+            klinika
+          </p>
           <h1>{clinicName}</h1>
           <ResetDemo reset={resetDemo} pristine={read.pristine} />
         </header>

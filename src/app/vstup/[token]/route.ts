@@ -7,8 +7,8 @@ import {
   tokenMatches,
 } from "@/lib/access";
 
-// The clinic's secret link. A matching token leaves the access cookie; any token ends on the clean
-// overview URL, so the address bar, history and referrers never keep it and a wrong one learns nothing.
+// The clinic's secret link. A matching token leaves the access cookie; any token ends on the
+// hub's clean URL, so the address bar, history and referrers never keep it and a wrong one learns nothing.
 export async function GET(
   request: NextRequest,
   ctx: RouteContext<"/vstup/[token]">,

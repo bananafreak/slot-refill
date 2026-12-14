@@ -1,0 +1,135 @@
+/* The hub on the root (ticket 11): one hero with the product case in short, three cards below. */
+main.hub {
+  max-width: 1040px;
+}
+
+.eyebrow a {
+  color: inherit;
+}
+
+.hub-hero {
+  padding: clamp(24px, 5vw, 48px);
+  margin-bottom: 32px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--med);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--med) 6%, var(--bg));
+}
+
+.hub-hero h1 {
+  margin: 8px 0 16px;
+  max-width: 22ch;
+  font-size: clamp(32px, 5.5vw, 52px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.hub-lede {
+  max-width: 60ch;
+  margin: 0 0 20px;
+  font-size: 18px;
+}
+
+.hub-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-facts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hub-facts .icon {
+  color: var(--med);
+}
+
+.hub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hub-primary,
+.hub-secondary {
+  padding: 10px 22px;
+  border: 1px solid var(--med);
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hub-primary {
+  background: var(--med);
+  color: var(--bg);
+}
+
+.hub-secondary {
+  color: var(--med);
+}
+
+.hub-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+a.hub-card:hover,
+a.hub-card:focus-visible {
+  border-color: var(--med);
+}
+
+.hub-card h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+a.hub-card h2::after {
+  content: " →";
+  color: var(--med);
+}
+
+.hub-card p {
+  margin: 0;
+  color: var(--ink2);
+}
+
+/* The state and the lock note sit at the card's foot, level across the row. */
+.hub-card .hub-status,
+.hub-card .hub-note {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.hub-card .hub-note {
+  font-size: 14px;
+}
+
+.hub-card-closed {
+  border-style: dashed;
+}
+
+.hub-card-closed h2 {
+  color: var(--ink2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-card {
+    transition: none;
+  }
+}
