@@ -343,7 +343,7 @@ footer p{font-size:14px;color:var(--ink2)}
 </div></header>
 
 <nav class="sec" aria-label="Sekce"><div class="in">
-  <a href="#problem">Problém</a><a href="#simulace">Simulace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Demo a produkce</a><a href="#bezpecnost">Bezpečnost</a><a href="#mereni">Měření</a><a href="#dal">Co dál</a>
+  <a href="#problem">Problém</a><a href="#simulace">Simulace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Demo a produkce</a><a href="#bezpecnost">Bezpečnost</a><a href="#mereni">Měření</a><a href="#cena">Cena</a><a href="#dal">Co dál</a>
 </div></nav>
 
 <section class="band alt" id="problem"><div class="in">
@@ -428,7 +428,44 @@ footer p{font-size:14px;color:var(--ink2)}
   </div>
 </div></section>
 
-<section class="band alt" id="dal"><div class="in">
+<section class="band alt" id="cena"><div class="in">
+  <h2>Cena a ekonomika</h2>
+  <p class="lead">Hypotéza k ověření v pilotu, ne ceník. Levná služba pro hodně klinik: stojí míň než jeden zachráněný termín za měsíc.</p>
+  <div class="three">
+    <div class="card">
+      <h3>Model</h3>
+      <ul>
+        <li>Měsíční paušál za kliniku přes Connect Console, v CZK i EUR.</li>
+        <li>Řádově stovky korun. Zlomek licence Medevio, za kterou samostatní lékaři platí nízké tisíce korun měsíčně.</li>
+        <li>První měsíc zdarma. Klinika v přehledu uvidí obnovenou kapacitu dřív, než zaplatí.</li>
+        <li>Platba za úspěšný přesun je alternativa, pokud ji Connect umožní.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Náklady</h3>
+      <ul>
+        <li><b>Zprávy.</b> Pacient s aplikací dostane notifikaci, bez aplikace SMS. Jeden uvolněný termín stojí 3 až 5 zpráv za vlnu.</li>
+        <li><b>Jen pro uživatele aplikace.</b> Zprávy by nic nestály a pacienty by to táhlo do aplikace. API ale dnes neukazuje, kdo aplikaci má.</li>
+        <li><b>Provoz.</b> Placený hosting a databáze. Fixní náklad, s počtem klinik roste málo.</li>
+        <li><b>Podpora.</b> Instalace musí proběhnout bez telefonu, jinak levná cena nevydělá.</li>
+        <li><b>Ostatní.</b> Smlouva o zpracování údajů s každou klinikou, fakturace, případná provize Medevio.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Co ověří pilot</h3>
+      <ul>
+        <li>Kolik termínů klinika měsíčně uvolní a kolik se jich zachrání.</li>
+        <li>Kolik zpráv stojí jeden přesun a kolik z nich odejde jako SMS.</li>
+        <li>Zisk na kliniku: paušál minus zprávy minus podíl na provozu a podpoře.</li>
+        <li>Bod zvratu: kolik klinik pokryje fixní náklady.</li>
+        <li>Trh: Medevio používá zhruba 2 500 lékařů a sester a přibývá 30 až 50 měsíčně. Kolik pacientů má aplikaci, veřejně nevíme.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:14px">Zdroje: licence podle <a href="https://www.e15.cz/byznys/obchod-a-sluzby/exmanazer-alzy-tomas-havryluk-digitalizuje-ordinace-jeho-aplikaci-uz-vyuziva-skoro-milion-pacientu-1424730">E15, červen 2025</a>, počty podle <a href="https://www.lupa.cz/clanky/tomas-havryluk-medevio-uz-slysim-jak-ve-zdravotnictvi-praskaji-ledy/">Lupa.cz, srpen 2025</a>. Doručení zprávy podle dokumentace Medevio API.</p>
+</div></section>
+
+<section class="band" id="dal"><div class="in">
   <h2>Co dál</h2>
   <p class="lead">Nejdřív nejštíhlejší verze, která dá efekt. Vylepšení až nad hotovým základem.</p>
   <div class="road" id="road"></div>
