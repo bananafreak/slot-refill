@@ -1,15 +1,7 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import Link from "next/link";
-import {
-  ACCESS_COOKIE,
-  accessTokenFromEnv,
-  cookieGrantsAccess,
-} from "@/lib/access";
-import { demoWrite, refuseDemoWrite } from "@/lib/demo/guard";
-import { medevioConfigFromEnv } from "@/lib/medevio/client";
-import { runConfigFromEnv } from "@/lib/run-config";
-import { type HubAccess, type HubCard, hubCards } from "./hub-display";
+import { hubAccess } from "./hub-access";
+import { type HubCard, hubCards } from "./hub-display";
 import { Icon, type IconName } from "./line-icon";
 import "./hub.css";
 
@@ -45,34 +37,6 @@ export default async function Hub() {
       </main>
     </>
   );
-}
-
-async function hubAccess(): Promise<HubAccess> {
-  const cookie = (await cookies()).get(ACCESS_COOKIE)?.value;
-  if (!cookieGrantsAccess(cookie, accessTokenFromEnv())) {
-    return { kind: "locked" };
-  }
-  return { kind: "open", clinic: clinicState(), demo: demoAvailable() };
-}
-
-function clinicState() {
-  try {
-    const config = runConfigFromEnv();
-    return {
-      stopped: config.stopped,
-      eligibleTypes: config.eligibleTypeIds.length,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function demoAvailable(): boolean {
-  try {
-    return refuseDemoWrite(demoWrite(medevioConfigFromEnv())) === null;
-  } catch {
-    return false;
-  }
 }
 
 const ICONS: Record<HubCard["key"], IconName> = {

@@ -33,3 +33,12 @@ A hub on the root, in three steps:
   link to the demo is gone: the hub carries it. The overview and the demo link back to the hub.
 - Checked in the browser without the cookie, desktop and phone width. The open state is covered by
   tests; Pavel checks it through the clinic link.
+
+## Result (2026-12-14, menu)
+- The demo and the clinic carry a one-line menu instead of the eyebrow breadcrumb: the hub's name
+  on the left, the three parts on the right, the current one underlined. It reads the same access
+  as the hub's cards, so a part the hub locks is locked in the menu too. Breadcrumbs lost: two
+  levels deep they only linked back to the hub. The offer page has no menu; the product case page
+  is static HTML and keeps none.
+- Checked in the browser with the cookie: clinic on desktop, a menu click to the demo, the demo at
+  phone width.

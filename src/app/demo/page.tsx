@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import Link from "next/link";
 import {
   ACCESS_COOKIE,
   accessTokenFromEnv,
@@ -24,6 +23,7 @@ import { runConfigFromEnv } from "@/lib/run-config";
 import { Icon, type IconName } from "../line-icon";
 import { displayRows } from "../overview-display";
 import { Private } from "../private";
+import { SiteNav } from "../site-nav";
 import { cancelAt, resetDemo } from "./actions";
 import { CancelAt } from "./cancel-at";
 import { ResetDemo } from "./demo-controls";
@@ -51,6 +51,7 @@ export default async function DemoPage() {
     if (refuseDemoWrite(demoWrite(config))) {
       return (
         <main>
+          <SiteNav current="demo" />
           <h1>Živá ukázka běží jen nad testovací klinikou.</h1>
         </main>
       );
@@ -69,6 +70,7 @@ export default async function DemoPage() {
     return (
       <DemoLive arrival="" failed>
         <main>
+          <SiteNav current="demo" />
           <h1>Ukázku se teď nepodařilo načíst. Zkouším to znovu…</h1>
         </main>
       </DemoLive>
@@ -82,11 +84,9 @@ export default async function DemoPage() {
   return (
     <DemoLive arrival={arrival}>
       <main className="demo">
+        <SiteNav current="demo" />
         <header className="overview-header">
-          <p className="eyebrow">
-            <Link href="/">Medevio Connect</Link> · Živá ukázka · testovací
-            klinika
-          </p>
+          <p className="eyebrow">Testovací klinika</p>
           <h1>{clinicName}</h1>
           <ResetDemo reset={resetDemo} pristine={read.pristine} />
         </header>

@@ -16,6 +16,7 @@ import { readHistory } from "@/lib/run/read-history";
 import { runConfigFromEnv } from "@/lib/run-config";
 import { displayOverview, type Tile } from "../overview-display";
 import { Private } from "../private";
+import { SiteNav } from "../site-nav";
 import { checkNow } from "./actions";
 import { CheckNow } from "./check-now";
 import { SlotTable } from "./slot-table";
@@ -47,6 +48,7 @@ export default async function ClinicOverview({
     );
     return (
       <main>
+        <SiteNav current="clinic" />
         <h1>Přehled se teď nepodařilo načíst. Zkuste to za chvíli.</h1>
       </main>
     );
@@ -54,10 +56,8 @@ export default async function ClinicOverview({
   const { clinicName, stopped, since, types, lastActionAt, display } = loaded;
   return (
     <main className="overview">
+      <SiteNav current="clinic" />
       <header className="overview-header">
-        <p className="eyebrow">
-          <Link href="/">Medevio Connect</Link> · Klinika
-        </p>
         <h1>{clinicName}</h1>
         <dl className="status">
           <div>

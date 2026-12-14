@@ -36,6 +36,56 @@ main {
   padding: clamp(24px, 4vw, 48px) max(5vw, 16px);
 }
 
+/* The menu on the pages behind the clinic link (site-nav.tsx): one quiet line, the current part
+   underlined. */
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  color: var(--ink2);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--ink);
+}
+
+.site-nav .site-nav-home {
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline 2px var(--med);
+  text-underline-offset: 6px;
+}
+
+.site-nav-closed {
+  color: var(--ink2);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .overview-header {
   border-bottom: 1px solid var(--line);
   margin-bottom: 24px;
