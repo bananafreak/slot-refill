@@ -61,6 +61,8 @@ Cena: bez `price` zdarma; Testing se nefakturuje.
 
 ### Scopes a omezení na pacienta z kontextu
 
+Platí jen pro signed launch. Klinický API klíč s právy Read a Write dosáhne na stejné endpointy bez těchto omezení (potvrzeno v zadání).
+
 `patient_request.read`, `patient_request.list_for_patient`, `clinic_medical_record.write`, `attachment.write`, `patient_request.update`, `tag.read`, `patient.read` (jen `context.patientId`), `reservation.list_for_patient` (povinné `filter.patientRequestFilter.patientId` = kontext; `includeSummary` → 403), `calendar.read` (`filter.patientId` = kontext), `patient_request_type.read`, `patient_request.create` (jen kontext; `externalId` musí začínat `<slug>:`), `patient_request_message.read`, `patient_request_message.send`, `clinic.read`, `reservation.create`, `reservation.reschedule`, `reservation.cancel` (vše vázané na `context.patientId`). Volání mimo scope → `403 EXTENSION_PERMISSION_NOT_GRANTED`.
 
 ### Chyby API
