@@ -8,6 +8,7 @@ import {
   accessTokenFromEnv,
   cookieGrantsAccess,
 } from "@/lib/access";
+import copy from "@/content/copy.cs.json";
 import { readClinicContext } from "@/lib/clinic-context";
 import {
   createMedevioClient,
@@ -48,7 +49,7 @@ export default async function ClinicOverview({
     return (
       <main className="overview">
         <ClinicTabs current="overview" />
-        <h1>Přehled se teď nepodařilo načíst. Zkuste to za chvíli.</h1>
+        <h1>{copy.clinic.loadError}</h1>
       </main>
     );
   }

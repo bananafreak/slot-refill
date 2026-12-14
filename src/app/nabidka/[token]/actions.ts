@@ -6,6 +6,7 @@ import {
   createMedevioClient,
   medevioConfigFromEnv,
 } from "@/lib/medevio/client";
+import copy from "@/content/copy.cs.json";
 import { offerLinkConfigFromEnv, readOfferLink } from "@/lib/offer-link";
 import type { Choice } from "@/lib/planner/choice";
 import { formatPragueSlot } from "@/lib/prague-time";
@@ -18,9 +19,9 @@ import { runConfigFromEnv } from "@/lib/run-config";
 
 export type ChoiceState = { notice: string | null };
 
-const NOT_VALID = "Tento odkaz neplatí.";
+const NOT_VALID = copy.offer.invalidNotice;
 const FAILED =
-  "Teď se to nepovedlo. Váš termín zůstává, zkuste to prosím za chvíli.";
+  copy.offer.failedNotice;
 
 export async function choose(
   token: string,

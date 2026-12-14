@@ -6,6 +6,7 @@ import {
   accessTokenFromEnv,
   cookieGrantsAccess,
 } from "@/lib/access";
+import copy from "@/content/copy.cs.json";
 import { readClinicContext } from "@/lib/clinic-context";
 import { clinicSettings } from "@/lib/clinic-settings";
 import {
@@ -39,7 +40,7 @@ export default async function ClinicSettings() {
     return (
       <main className="overview">
         <ClinicTabs current="settings" />
-        <h1>Nastavení se teď nepodařilo načíst. Zkuste to za chvíli.</h1>
+        <h1>{copy.clinic.settingsError}</h1>
       </main>
     );
   }
@@ -61,7 +62,7 @@ export default async function ClinicSettings() {
 
       {rows.length === 0 ? (
         <p className="settings-note">
-          Klinika v Medeviu nemá žádný typ požadavku.
+          {copy.clinic.noTypes}
         </p>
       ) : (
         <table className="settings-types">

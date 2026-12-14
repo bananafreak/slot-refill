@@ -293,9 +293,9 @@ footer p{font-size:14px;color:var(--ink2)}
 
 <header class="band"><div class="in intro">
   <div>
-    <h1>Zrušený termín nemusí zůstat prázdný</h1>
-    <p class="lead">Když pacient zruší termín, rozšíření ho samo nabídne pacientům, kteří mají <b>pozdější termín stejného typu požadavku</b>. Kdo první potvrdí, toho přesune. <b>Klinika nic neoznačuje ani nepotvrzuje.</b></p>
-    <a class="btn primary cta" href="#simulace">Vyzkoušej simulaci<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+    <h1>{{shared:heroTitle}}</h1>
+    <p class="lead">{{shared:heroLead}}</p>
+    <a class="btn primary cta" href="#simulace">{{copy:cta}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
   </div>
   <figure class="ill" id="hero">
     <button class="replay" type="button" aria-label="Přehrát animaci znovu" title="Přehrát znovu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg></button>
@@ -347,16 +347,16 @@ footer p{font-size:14px;color:var(--ink2)}
 </div></nav>
 
 <section class="band alt" id="problem"><div class="in">
-  <h2>Zrušený termín je ztracený čas ordinace i pacientů</h2>
-  <p class="lead">Místo uvolněné zrušením zůstane prázdné, pokud ho někdo aktivně nenabídne. Přitom jiní pacienti na termín čekají týdny.</p>
+  <h2>{{copy:problemTitle}}</h2>
+  <p class="lead">{{copy:problemLead}}</p>
   <div class="three" id="who"></div>
-  <h3 style="margin-top:30px">Proč zrovna tohle</h3>
+  <h3 style="margin-top:30px">{{copy:whyTitle}}</h3>
   <div class="why-us" id="whyus"></div>
 </div></section>
 
 <section class="band" id="simulace"><div class="in">
-  <h2>Vyzkoušej si to</h2>
-  <p class="lead">Klikací simulace celého toku na jednom místě: vlevo kalendář kliniky, uprostřed co rozšíření volá v Medevio API, vpravo telefony pacientů. Zruš termín a pak klikej za pacienty.</p>
+  <h2>{{copy:simulationTitle}}</h2>
+  <p class="lead">{{copy:simulationLead}}</p>
   <div class="sim" id="sim">
     <div class="sim-bar">
       <span class="clock" aria-label="Simulovaný čas">čt 11. 12. · <strong id="sim-time">9:00</strong></span>
@@ -385,94 +385,93 @@ footer p{font-size:14px;color:var(--ink2)}
         <div class="phones" id="sim-phones"></div>
       </div>
     </div>
-    <h3 class="trace-h">Co vidí klinika v přehledu</h3>
-    <p class="ov-lead">Čísla nahoře, pod nimi jeden řádek na uvolněný termín. Rozkliknutím uvidíš celý průběh, hledáním dohledáš pacienta, který volá na recepci.</p>
+    <h3 class="trace-h">{{copy:traceTitle}}</h3>
+    <p class="ov-lead">{{copy:traceLead}}</p>
     <div class="ov">
       <div class="ov-stats" id="ov-stats"></div>
       <label class="ov-search"><span>Hledat pacienta</span><input id="ov-q" type="search" placeholder="např. B" autocomplete="off"></label>
       <div class="ov-list" id="ov-list"></div>
     </div>
-    <p class="sample">Vymyšlení pacienti. Termín do dvou dnů jde vlně pěti, pozdější vlně tří.</p>
+    <p class="sample">{{copy:simulationNote}}</p>
   </div>
 </div></section>
 
 <section class="band alt" id="reseni"><div class="in">
-  <h2>Řešení krok za krokem</h2>
-  <p class="lead">Klinika rozšíření jednou nastaví a dál nic nedělá. Bez souhlasu pacienta se ale nic nepřesouvá: nejdřív nabídka, potom přesun. Vpravo je, co na to rozšíření volá v Medevio API.</p>
+  <h2>{{copy:solutionTitle}}</h2>
+  <p class="lead">{{copy:solutionLead}}</p>
   <div class="legend"><span><i style="background:var(--hum)"></i>rozhoduje člověk</span><span><i style="background:var(--ext)"></i>dělá rozšíření</span></div>
   <div class="route" id="route"></div>
 </div></section>
 
 <section class="band" id="okraje"><div class="in">
-  <h2>Okrajové případy</h2>
-  <p class="lead">Co se stane, když tok nejde podle plánu.</p>
+  <h2>{{copy:edgeTitle}}</h2>
   <div class="edges" id="edges"></div>
 </div></section>
 
 <section class="band alt" id="demo-prod"><div class="in">
-  <h2>Demo a produkce</h2>
-  <p class="lead">Demo běží na jedné testovací klinice bez databáze. Tady je jen to, co se na produkci řeší jinak, proč a jak se tam dostat.</p>
+  <h2>{{copy:productionTitle}}</h2>
+  <p class="lead">{{copy:productionLead}}</p>
   <div class="dp" id="dp"></div>
 </div></section>
 
 <section class="band" id="bezpecnost"><div class="in two">
   <div>
-    <h2>Bezpečnost a data</h2>
-    <p class="lead">Podle průvodce rozšířeními Medevio. Rozšíření mění data kliniky, proto je všechno zamčené.</p>
+    <h2>{{copy:securityTitle}}</h2>
+    <p class="lead">{{copy:securityLead}}</p>
     <ul class="checks" id="checks"></ul>
   </div>
   <div id="mereni">
-    <h2>Jak poznáme, že to funguje</h2>
-    <p class="lead">Měříme hodnotu, ne aktivitu. Řetěz přesunů je jeden zachráněný termín, ne pět.</p>
+    <h2>{{copy:metricsTitle}}</h2>
+    <p class="lead">{{copy:metricsLead}}</p>
     <div id="metrics"></div>
   </div>
 </div></section>
 
 <section class="band alt" id="cena"><div class="in">
-  <h2>Cena a ekonomika</h2>
-  <p class="lead">Hypotéza k ověření v pilotu, ne ceník. Levná služba pro hodně klinik: stojí míň než jeden zachráněný termín za měsíc.</p>
+  <h2>{{copy:priceTitle}}</h2>
+  <p class="lead">{{copy:priceLead}}</p>
   <div class="three">
     <div class="card">
-      <h3>Model</h3>
+      <h3>{{copy:priceModel}}</h3>
       <ul>
-        <li>Měsíční paušál za kliniku přes Connect Console, v CZK i EUR.</li>
-        <li>Řádově stovky korun. Zlomek licence Medevio, za kterou samostatní lékaři platí nízké tisíce korun měsíčně.</li>
-        <li>První měsíc zdarma. Klinika v přehledu uvidí obnovenou kapacitu dřív, než zaplatí.</li>
-        <li>Platba za úspěšný přesun je alternativa, pokud ji Connect umožní.</li>
+        <li>{{copy:model1}}</li>
+        <li>{{copy:model2}}</li>
+        <li>{{copy:model3}}</li>
+        <li>{{copy:model4}}</li>
       </ul>
     </div>
     <div class="card">
       <h3>Náklady</h3>
       <ul>
-        <li><b>Zprávy.</b> Pacient s aplikací dostane notifikaci, bez aplikace SMS. Jeden uvolněný termín stojí 3 až 5 zpráv za vlnu.</li>
-        <li><b>Jen pro uživatele aplikace.</b> Zprávy by nic nestály a pacienty by to táhlo do aplikace. API ale dnes neukazuje, kdo aplikaci má.</li>
-        <li><b>Provoz.</b> Placený hosting a databáze. Fixní náklad, s počtem klinik roste málo.</li>
-        <li><b>Podpora.</b> Instalace musí proběhnout bez telefonu, jinak levná cena nevydělá.</li>
-        <li><b>Ostatní.</b> Smlouva o zpracování údajů s každou klinikou, fakturace, případná provize Medevio.</li>
+        <li><b>Zprávy.</b> {{copy:cost1}}</li>
+        <li><b>Jen pro uživatele aplikace.</b> {{copy:cost2}}</li>
+        <li><b>Provoz.</b> {{copy:cost3}}</li>
+        <li><b>Podpora.</b> {{copy:cost4}}</li>
+        <li><b>Ostatní.</b> {{copy:cost5}}</li>
       </ul>
     </div>
     <div class="card">
       <h3>Co ověří pilot</h3>
       <ul>
-        <li>Kolik termínů klinika měsíčně uvolní a kolik se jich zachrání.</li>
-        <li>Kolik zpráv stojí jeden přesun a kolik z nich odejde jako SMS.</li>
-        <li>Zisk na kliniku: paušál minus zprávy minus podíl na provozu a podpoře.</li>
-        <li>Bod zvratu: kolik klinik pokryje fixní náklady.</li>
-        <li>Trh: Medevio používá zhruba 2 500 lékařů a sester a přibývá 30 až 50 měsíčně. Kolik pacientů má aplikaci, veřejně nevíme.</li>
+        <li>{{copy:pilot1}}</li>
+        <li>{{copy:pilot2}}</li>
+        <li>{{copy:pilot3}}</li>
+        <li>{{copy:pilot4}}</li>
+        <li>{{copy:pilot5}}</li>
       </ul>
     </div>
   </div>
-  <p class="small muted" style="margin-top:14px">Zdroje: licence podle <a href="https://www.e15.cz/byznys/obchod-a-sluzby/exmanazer-alzy-tomas-havryluk-digitalizuje-ordinace-jeho-aplikaci-uz-vyuziva-skoro-milion-pacientu-1424730">E15, červen 2025</a>, počty podle <a href="https://www.lupa.cz/clanky/tomas-havryluk-medevio-uz-slysim-jak-ve-zdravotnictvi-praskaji-ledy/">Lupa.cz, srpen 2025</a>. Doručení zprávy podle dokumentace Medevio API.</p>
+  <p class="small muted" style="margin-top:14px">{{copy:marketContext}}</p>
+  <p class="small muted">Zdroje: licence podle <a href="https://www.e15.cz/byznys/obchod-a-sluzby/exmanazer-alzy-tomas-havryluk-digitalizuje-ordinace-jeho-aplikaci-uz-vyuziva-skoro-milion-pacientu-1424730">E15, červen 2025</a>, počty podle <a href="https://www.lupa.cz/clanky/tomas-havryluk-medevio-uz-slysim-jak-ve-zdravotnictvi-praskaji-ledy/">Lupa.cz, srpen 2025</a>. Doručení zprávy podle dokumentace Medevio API.</p>
 </div></section>
 
 <section class="band" id="dal"><div class="in">
-  <h2>Co dál</h2>
-  <p class="lead">Nejdřív nejštíhlejší verze, která dá efekt. Vylepšení až nad hotovým základem.</p>
+  <h2>{{copy:roadmapTitle}}</h2>
   <div class="road" id="road"></div>
 </div></section>
 
 <footer class="band"><div class="in">
-  <p>Běží proti testovací klinice s vymyšlenými pacienty. Žádné skutečné osobní ani zdravotní údaje. Neoficiální rozšíření, nejde o službu Medevio.</p>
+  <p>{{copy:footer}}</p>
 </div></footer>
 
 <script>
@@ -480,37 +479,17 @@ footer p{font-size:14px;color:var(--ink2)}
 const ic=(id)=>`<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const esc=(t)=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=(id)=>document.getElementById(id);
+const {facts,who,whyus,route,edges,edgeGroups,dp,checks,metrics,road}={{copy-data}};
 
-const facts=[
- {c:'ext',i:'doc',n:'0',u:'kliknutí kliniky',p:'Po jednorázovém nastavení běží samo. Rozhoduje jen pacient.'},
- {c:'hum',i:'tap',n:'1',u:'klik pacienta',p:'Potvrzení odkazem ze zprávy, přesun proběhne sám.'},
- {c:'med',i:'move',n:'1',u:'transakce',p:'Zrušení starého a založení nového termínu najednou.'}
-];
+
 $('facts').innerHTML=facts.map(f=>`<div class="fact f-${f.c}"><span class="fic">${ic(f.i)}</span><div><p class="fnum"><strong>${f.n}</strong> ${f.u}</p><p class="fdesc">${f.p}</p></div></div>`).join('');
 
-const who=[
- {c:'i-med',i:'doc',t:'Lékař a klinika',p:'Prázdný termín znamená <b>nevyužitý čas ordinace</b>. Pacient přitom mohl přijít dřív a s menšími obtížemi.'},
- {c:'i-hum',i:'nurse',t:'Sestra',p:'Aby místo zaplnila, musí zjistit, kdo by chtěl dřív, <b>obvolat ho a ručně přeplánovat</b>. V provozu ordinace na to není čas.'},
- {c:'i-ext',i:'user',t:'Pacient',p:'Čeká na termín <b>týdny</b>, i když se mezitím uvolňují dřívější. O nich se nedozví.'}
-];
+
 $('who').innerHTML=who.map(w=>`<div class="card"><div class="who"><span class="ic ${w.c}">${ic(w.i)}</span><h3 style="margin:0">${w.t}</h3></div><p>${w.p}</p></div>`).join('');
-const whyus=[
- ['Každodenní problém','Řeší ho každá ambulance s objednávkami a efekt je vidět hned: místo prázdného termínu ošetřený pacient.'],
- ['V Medevio zatím chybí','Ve veřejné nápovědě ani v API Medevio obdobnou funkci není. Po zrušení si náhradní termín může vybrat jen pacient, který rušil, a volný termín jde obsadit ručně.'],
- ['Stavebnice už existuje','API má štítky, zprávy, hledání volných slotů i přesun termínu za kliniku v jedné transakci. Rozšíření je skládá do toku a data neopouštějí Medevio.']
-];
+
 $('whyus').innerHTML=whyus.map(([t,p])=>`<div><h3>${t}</h3><p>${p}</p></div>`).join('');
 
-const route=[
- {h:1,i:'tag',t:'Klinika jednou nastaví rozšíření',w:'klinika, jen jednou',p:'Povolí typy požadavků, u kterých je posun dopředu bezpečný: <b>prohlídka znamének ano, kontrola po zákroku ne</b>. Založí tři štítky a vydá API klíč. Pak už nic nedělá.',a:['POST /patientRequestTypes/search','GET /tags']},
- {h:1,i:'x',t:'Pacient zruší termín',w:'pacient',p:'Zruší ho v Medevio, jak je zvyklý. Klinika o tom dostane upozornění od Medevio jako dosud.',a:['webhook PatientRequestReservationCanceled']},
- {i:'search',t:'Rozšíření se o zrušení dozví',p:'Spustí ho <b>událost od Medevio</b>: pacient termín zrušil, nebo si ho sám přesunul. Uvolněný termín po našem přesunu nabídne hned a kontrola každých 15 minut hlídá další vlny. Bere zrušení od zapnutí rozšíření, v nejbližších <b>60 dnech</b>, nejvýš 10 termínů za běh od nejbližšího. Každý ověří proti volným slotům, mezitím ho mohla obsadit recepce.',a:['POST /calendar/reservations/search','POST /calendar/available-slots/search']},
- {i:'sort',t:'Najde a seřadí kandidáty',p:'Kandidát má <b>pozdější termín stejného povoleného typu požadavku u stejného lékaře</b> (do 6 měsíců), nebo jeho požadavek nese štítek zájmu. Nejdřív <b>fronta</b> se štítkem podle toho, kdo zájem projevil dřív. Potom ostatní od nejpozdějšího termínu: nejvíc získají a jejich přesun uvolní další termín. Přeskočí ty, kdo nabídky nechtějí, kdo poslední nabídku ignorovali, hotové požadavky a série.',a:['POST /calendar/reservations/search','POST /patientRequests/search']},
- {i:'send',t:'Pošle nabídku první vlně',p:'Nabídka jde <b>pacientovi, ne termínu</b>, jedna zpráva na pacienta. Vlna má <b>pět</b> kandidátů, když termín začíná do dvou dnů, jinak <b>tři</b>, ať je zklamaných co nejméně. Mezi 20:00 a 8:00 zprávy čekají do rána. Opakovaný běh stejnou nabídku znovu nepošle.',a:['POST /patientRequests/{id}/messages','clientMessageId · max. 700 znaků']},
- {h:1,i:'tap',t:'Pacient rozhodne',w:'pacient',p:'Osobní odkaz (platí 24 hodin) živě ukáže <b>všechny uvolněné termíny, které mu sedí</b>, a volby <b>Beru</b>, <b>Nechci</b>, <b>Neposílat další nabídky</b>. Kdo klikne pozdě nebo po vypršení, nic neztrácí: dostane štítek a je <b>ve frontě</b> na další termín.',a:['podepsaný odkaz s expirací','bez jména a bez zdravotních údajů']},
- {i:'move',t:'Rozšíření termín přesune',p:'Starý termín se zruší a nový založí <b>v jedné transakci</b>, pacientovi přijde potvrzení od Medevio a rezervace dostane interní poznámku „přesunuto z termínu …; nabídnuto 5, pozdě 3“. Pacient se štítkem a bez termínu dostane termín ke svému požadavku. Když nikdo nepotvrdí do hodiny, další běh nabídne termín další vlně.',a:['POST …/reschedule-by-clinic · rejectOverlap','POST /patientRequests/{id}/reservations','PATCH /patientRequests/{id}']},
- {i:'chain',t:'Řetěz',n:'a znovu od hledání kandidátů',p:'Přesunem se uvolní <b>pozdější termín pacienta</b>. Najde ho nejbližší kontrola (přesun vyvolá v Medevio událost „změněn“, ne „zrušen“) a nabídne ho dalším kandidátům. Řetěz končí sám, protože každý další termín je pozdější.',a:['zrušená původní rezervace z přesunu']}
-];
+
 $('route').innerHTML=route.map(r=>`<div class="rs${r.h?' hum':''}"><span class="dot">${ic(r.i)}</span><div><h3>${r.t}${r.w?`<small>rozhoduje ${r.w}</small>`:r.n?`<small>${r.n}</small>`:''}</h3><div class="body"><p>${r.p}</p><div class="api">${r.a.map(x=>`<span class="chip ${/^(POST|GET|PATCH)/.test(x)?'c-med':'c-ext'}">${x}</span>`).join('')}</div></div></div></div>`).join('');
 
 /* dashed loop: the chain step goes back to finding candidates */
@@ -519,66 +498,19 @@ $('route').innerHTML=route.map(r=>`<div class="rs${r.h?' hum':''}"><span class="
   loop.style.top=(a.top+a.height/2-r.top)+'px';loop.style.height=(b.top-a.top)+'px'};
  new ResizeObserver(place).observe(rt);}
 
-const edges=[
- ['Dva pacienti potvrdí ve stejnou chvíli','Přesun jde s kontrolou obsazenosti, takže API pustí jen prvního. Druhému odkaz ukáže jiné volné termíny, nebo ho zařadí do fronty.'],
- ['Pacient potvrdí pozdě','Jeho termín se nemění, dostane štítek zájmu a je ve frontě na další uvolněný termín. Žádná pauza. Pozdní potvrzení počítáme, a když jich přibývá, vlnu zmenšíme.',`Tento termín už je obsazený. Jste v pořadí na další uvolněný termín a váš termín 20. 1. v 10:00 zatím platí.`],
- ['Pacient klikne „Beru“ ve dvou záložkách','Po prvním přesunu odkaz už nic nepřesune a ukáže jen „Hotovo“. Totéž platí pro přeposlaný odkaz. Druhý přesun téže rezervace by navíc odmítlo i API.'],
- ['Přesun projde, ale odpověď se ztratí','Další běh vidí pacienta už na novém termínu a znovu ho nepřesune. Doplní jen chybějící štítky a potvrzení.'],
- ['Klinika rozšíření zastaví','Jeden vypínač zastaví nové nabídky i přesuny. Kdo klikne „Beru“, uvidí: Nabídky jsou teď pozastavené, váš termín zůstává.'],
- ['Odkaz otevřený po 24 hodinách','Nabídka vypršela, ale tlačítko „Chci být v pořadí“ ho zařadí do fronty. Ani pomalý zájemce nepřijde zkrátka.'],
- ['Dva uvolněné termíny v jeden den','Nabídka jde pacientovi, ne termínu. Odkaz ukáže oba časy a pacient si vybere. Kdo nabídku už má, nedostane další zprávu.'],
- ['Kdo dostane nabídku první','Nejdřív pacienti, kteří o dřívější termín požádali, podle toho, kdy se přihlásili. Pak ti s nejpozdějším termínem: získají nejvíc času a uvolní termín, který jde nabídnout dál. Nemusí to být ti, kdo čekají nejdéle; přehled ukáže, kdo kolik dní získal.'],
- ['Stejní lidé v každém článku řetězu','Pacient s nejpozdějším termínem je na špičce pokaždé. Má ale jednu otevřenou nabídku a nové termíny vidí v ní, druhou zprávu nedostane.'],
- ['Pacient nereaguje','Jen on má pauzu 7 dní, aby ho nabídky nezahltily. Jakákoli reakce pauzu ruší.'],
- ['Pacient nechce další nabídky','Klikne „Neposílat“ a rozšíření mu požadavek označí. Další nabídky už nedostane.'],
- ['Termín domluvený po telefonu','Když termín naklikne sestra, Medevio požadavek hned označí jako vyřízený, i když návštěva je teprve před ním. Proto stav požadavku ve výběru kandidátů nehraje roli. Naše zpráva ale vyřízený požadavek znovu otevře, takže ho rozšíření hned po odeslání zase označí jako vyřízený. Zatímní řešení: ověříme, jestli si klinika krátkého otevření všimne, a případně ho změníme.'],
- ['Pacient odpoví do zprávy','Nabídka končí větou „Na zprávu neodpovídejte, volbu udělejte v odkazu“, aby klinice nenaskakovaly nepřečtené zprávy.'],
- ['Požadavek, který se posouvat nesmí','Kontrola, která má být až za tři měsíce, se nenabízí vůbec: její typ požadavku klinika nepovolí.'],
- ['Série termínů','Požadavek s více budoucími termíny (třeba rehabilitace) se přeskočí, přesun jednoho by rozbil návaznost.'],
- ['Termín zrušila klinika, lékař neordinuje','Medevio v události rozliší pacienta od kliniky a zrušení klinikou rozšíření ignoruje. V datech rezervace to poznat nejde, proto pravidelná kontrola nový uvolněný termín sama nezačne, jen pokračuje v těch rozběhnutých. Ztracená událost tak znamená propadlý termín, nikdy nabídku za nepřítomného lékaře.'],
- ['Pacient si termín přesune sám','Jeho původní čas se uvolní stejně jako při zrušení a rozšíření ho nabídne dalším.'],
- ['První běh po zapnutí','Bere jen zrušení od zapnutí rozšíření, aby nerozeslal nabídky na dávno zrušené termíny.'],
- ['Zrušení v noci nebo těsně před termínem','Zprávy mezi 20:00 a 8:00 čekají do rána a termín za méně než 3 hodiny se nenabízí. Občas tím jeden termín propadne, zpráva ve dvě ráno je horší.'],
- ['Požadavek čeká na platbu nebo jde o skupinový termín','Přesun to API nedovolí, proto se takový kandidát nenabízí.']
-];
-const edgeGroups=[['Souběh a pořadí','sync','ext',['Dva pacienti potvrdí ve stejnou chvíli','Pacient klikne „Beru“ ve dvou záložkách','Přesun projde, ale odpověď se ztratí','Dva uvolněné termíny v jeden den','Kdo dostane nabídku první','Stejní lidé v každém článku řetězu']],['Pacient','user','hum',['Pacient potvrdí pozdě','Pacient nereaguje','Pacient nechce další nabídky','Pacient odpoví do zprávy','Pacient si termín přesune sám']],['Klinika a požadavky','doc','med',['Klinika rozšíření zastaví','Termín domluvený po telefonu','Požadavek, který se posouvat nesmí','Série termínů','Termín zrušila klinika, lékař neordinuje','Požadavek čeká na platbu nebo jde o skupinový termín']],['Čas','clock','ink',['Odkaz otevřený po 24 hodinách','První běh po zapnutí','Zrušení v noci nebo těsně před termínem']]];
+
+
 const edgeBy=Object.fromEntries(edges.map(e=>[e[0],e]));
 $('edges').innerHTML=edgeGroups.map(([g,i,c,ts])=>`<section class="eg eg-${c}"><h3>${g}</h3><div class="eg-list">${ts.map(t=>{const [,p,q]=edgeBy[t];return `<div class="edge">${ic(i)}<div><p><strong>${t}</strong></p><p class="then">${p}</p>${q?`<div class="quote">${q}</div>`:''}</div></div>`}).join('')}</div></section>`).join('');
 
-const dp=[
- {i:'tag',t:'Nastavení typů požadavků',d:'Seznam povolených typů v konfiguraci na Vercelu. Přehled ho jen ukáže.',r:'Lékař typy zaškrtá přímo v přehledu, nastavení se uloží ke klinice.',w:'Demo je jedna klinika bez databáze.',c:'Malé úložiště nastavení na kliniku a formulář v přehledu.'},
- {i:'user',t:'Zájem pacienta o dřívější termín',d:'Štítek zájmu dáme testovacím požadavkům přes API. Sám se přidá pozdnímu „Beru“.',r:'Pacient zaškrtne „Chci dřívější termín“ ve formuláři požadavku v Medevio a rozšíření mu dá štítek.',w:'Do pacientské aplikace Medevio vlastní UI přidat neumíme.',c:'Otázka ve formuláři typu požadavku, nebo nativní volba v Medevio.'},
- {i:'user',t:'Doručení nabídky',d:'Vymyšlení pacienti nemají aplikaci, telefon ani e-mail. Medevio nabídku uloží do vlákna požadavku, ale nedoručí. Demo otevře pacientskou stránku přes odkaz z uložené zprávy.',r:'Pacient s aplikací dostane upozornění. Bez aplikace mu přijde SMS se stejným odkazem. Pacient bez aplikace i telefonu nedostane nic a zabere místo ve vlně.',w:'Testujeme jen na vymyšlených pacientech bez kontaktů.',c:'Ověřit doručení na pacientovi s účtem. Ověřit, jestli zpráva a znovu vyřízený požadavek zanechají stopu v seznamu kliniky.'},
- {i:'clock',t:'Spouštění běhu',d:'Webhooky „Zrušení termínu požadavku“ a „Změna termínu požadavku“, přesun hned spustí další článek řetězu. Kontrola každých 15 minut hlídá další vlny.',r:'Totéž, jen kontrola každou minutu.',w:'Bezplatný Vercel pouští plánovanou úlohu nejvýš jednou za 15 minut.',c:'Placený plán Vercelu, beze změny kódu.'},
- {i:'key',t:'Napojení a přístup',d:'API klíč jedné kliniky na serveru. Přehled za tajným odkazem.',r:'Každá klinika vloží svůj klíč při instalaci. Přehled otevře tlačítko v menu kliniky v Medevio a lékaře ověří přihlášení přes Medevio.',w:'Recenzenti potřebují jen adresu.',c:'Manifest v Connect Console a schválení od Medevio.'},
- {i:'db',t:'Historie a trace',d:'Skládá se z dat v Medevio při každém otevření přehledu.',r:'Malé úložiště vlastních operací rozšíření: ID, stav, čas, pokusy. Žádné zdravotní údaje. Medevio zůstává zdrojem pravdy o rezervacích, rozšíření o své automatizaci.',w:'Na jedné klinice je to pár volání a opakování po chybě pokryje kontrola nad daty Medevio.',c:'Úložiště operací pomůže s opakováním po chybě, souběhem a delší historií.'}
-];
+
 $('dp').innerHTML=dp.map(x=>`<div class="dpc"><h3><span class="ic i-ext">${ic(x.i)}</span>${x.t}</h3><div class="col demo"><h4>Demo teď</h4><p>${x.d}</p></div><div class="col prod"><h4>Produkce</h4><p>${x.r}</p></div><div class="foot"><span><strong>Proč:</strong> ${x.w}</span><span><strong>Cesta na produkci:</strong> ${x.c}</span></div></div>`).join('');
 
-const checks=[
- 'API klíč a všechna volání Medevio jen na serveru, nikdy v prohlížeči ani v logu.',
- 'Prohlížeč dostane jen pole, která UI zobrazuje.',
- 'Kliniku a pacienta nikdy nebere z adresy. Přesun ověří, že pacient sedí s rezervací (API to vynucuje).',
- 'V přehledu je vidět, pod jakou klinikou rozšíření běží.',
- 'Pacientský odkaz je podepsaný, platí 24 hodin a po přesunu už nic nepřesune. Neukazuje jméno ani zdravotní údaje.',
- 'Adresa pro webhook a kontrolu je chráněná tajemstvím.',
- 'Data zůstávají v Medevio, rozšíření nemá vlastní databázi.',
- 'Testovací klinika s vymyšlenými pacienty bez telefonu a e-mailu.'
-];
+
 $('checks').innerHTML=checks.map(c=>`<li>${ic('check')}<span>${c}</span></li>`).join('');
-const metrics=[
- ['i-ext','chart','Obnovená kapacita v hodinách','Hlavní číslo. Řetěz se počítá jednou. Když poslední uvolněný termín zůstane prázdný, čas se jen posunul.'],
- ['i-med','timer','Podíl a rychlost obsazení','Kolik uvolněných termínů se zaplnilo a za jak dlouho od zrušení.'],
- ['i-hum','user','Zkrácení čekání','Kolik pacientů přišlo dřív a o kolik dní celkem.'],
- ['i-neg','mail','Zbytečně obtěžovaní pacienti','Kolik zpráv odejde na jeden přesun, kolik pacientů potvrdí pozdě a kolik nabídky odhlásí. Když čísla rostou, vlny jsou moc velké.']
-];
+
 $('metrics').innerHTML=metrics.map(([c,i,t,p])=>`<div class="metric"><span class="ic ${c}">${ic(i)}</span><div><p><strong>${t}</strong></p><p class="muted">${p}</p></div></div>`).join('');
-const road=[
- {n:1,t:'První verze',s:'do odevzdání',p:['Spuštění webhookem, kontrolou a tlačítkem','Kandidáti podle povolených typů a štítku, fronta, vlny','Potvrzení odkazem, automatický přesun, řetěz','Přehled: čísla, řádek na uvolněný termín, hledání pacienta','Živé demo: tahle simulace nad testovací klinikou']},
- {t:'Pilot nanečisto',s:'první týden u kliniky',p:['Rozšíření týden plánuje nabídky, ale nic neposílá ani nepřesouvá','Klinika uvidí, kolik termínů by šlo zachránit a pro kolik kandidátů','Simulace týdnů provozu: porovnání velikostí vln','Rozbor rušení: kdy a u jakých návštěv vzniká volná kapacita']},
- {t:'Plná verze',s:'po základu',p:['Nastavení typů a vypínač přímo v přehledu','Zaškrtávátko zájmu ve formuláři požadavku','Vlny, které se přizpůsobí reakcím pacientů','Stránka pacienta jako osobní hlídač dřívějšího termínu','Nabídka i jiným typům stejné délky','Preference pacienta: jen dopoledne či odpoledne, dny, lékař']},
- {t:'Uvnitř Medevio',s:'s Medevio',p:['Tlačítko v menu kliniky a přihlášení personálu přes Medevio; automatizace dál s klíčem kliniky','Instalace pro víc klinik přes Connect Console','Zájem o dřívější termín jako nativní volba v Medevio']}
-];
+
 $('road').innerHTML=road.map(r=>`<div class="card${r.n?' now':''}"><h3>${r.t}<small>${r.s}</small></h3><ul>${r.p.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 
 /* ---------- simulation ---------- */

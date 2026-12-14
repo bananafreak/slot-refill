@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import copy from "@/content/copy.cs.json";
 import { hubAccess } from "./hub-access";
 import { type HubCard, hubCards } from "./hub-display";
 import { Icon, type IconName } from "./line-icon";
@@ -11,7 +12,7 @@ import "./hub.css";
 // does not.
 
 export const metadata: Metadata = {
-  title: "Medevio Connect · Uvolněné termíny",
+  title: copy.site.title,
 };
 
 export default async function Hub() {
@@ -21,12 +22,10 @@ export default async function Hub() {
     <>
       <header className="hub-hero">
         <div className="hub-hero-inner">
-          <p className="eyebrow">Medevio Connect · product case</p>
-          <h1>Zrušený termín nemusí zůstat prázdný</h1>
+          <p className="eyebrow">{copy.hub.eyebrow}</p>
+          <h1>{copy.site.heroTitle}</h1>
           <p className="hub-lede">
-            Když pacient zruší termín, rozšíření ho samo nabídne pacientům,
-            kteří mají pozdější termín stejného typu požadavku. Kdo první
-            potvrdí, toho přesune. Klinika nic neoznačuje ani nepotvrzuje.
+            {copy.site.heroLead}
           </p>
         </div>
       </header>
@@ -69,7 +68,7 @@ function card({ key, title, text, href, note, status }: HubCard) {
           </span>
         ) : (
           <span className="hub-open">
-            Otevřít <Icon name="arrow" />
+            {copy.hub.open} <Icon name="arrow" />
           </span>
         )}
       </div>

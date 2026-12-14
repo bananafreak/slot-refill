@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/app/page-intro";
+import copy from "@/content/copy.cs.json";
 import { FAKE_ASSUMPTIONS } from "@/lib/simulation/fake-medevio";
 import { SCENARIOS } from "@/lib/simulation/scenarios";
 import { SimulationLive } from "./simulation-live";
@@ -27,10 +28,9 @@ export default function SimulationPage() {
         }))}
       />
       <section className="sim-assumptions" aria-labelledby="assumptions">
-        <h2 id="assumptions">Předpoklady falešného Medevia</h2>
+        <h2 id="assumptions">{copy.simulation.assumptionsTitle}</h2>
         <p>
-          Chování nad rámec specifikace OpenAPI 1.0.46 a ověřených faktů ze
-          zadání:
+          {copy.simulation.assumptionsLead}
         </p>
         <ul>
           {FAKE_ASSUMPTIONS.map((assumption) => (

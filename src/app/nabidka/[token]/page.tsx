@@ -3,6 +3,7 @@ import {
   createMedevioClient,
   medevioConfigFromEnv,
 } from "@/lib/medevio/client";
+import copy from "@/content/copy.cs.json";
 import { offerLinkConfigFromEnv, readOfferLink } from "@/lib/offer-link";
 import { formatPragueSlot } from "@/lib/prague-time";
 import { type OfferPage, readOfferPage } from "@/lib/run/offer-page";
@@ -36,8 +37,8 @@ export default async function OfferLinkPage({
       );
       return (
         <main className="offer">
-          <h1>Nabídku se teď nepodařilo načíst.</h1>
-          <p>Váš termín zůstává. Zkuste to prosím za chvíli.</p>
+          <h1>{copy.offer.loadTitle}</h1>
+          <p>{copy.offer.loadText}</p>
         </main>
       );
     }

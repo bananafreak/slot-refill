@@ -9,6 +9,7 @@ import {
   accessTokenFromEnv,
   cookieGrantsAccess,
 } from "@/lib/access";
+import copy from "@/content/copy.cs.json";
 import type { CalendarEntry } from "@/lib/demo/demo";
 import { demoWrite, refuseDemoWrite } from "@/lib/demo/guard";
 import { demoVersion } from "@/lib/demo/live";
@@ -51,7 +52,7 @@ export default async function DemoPage() {
     if (refuseDemoWrite(demoWrite(config))) {
       return (
         <main>
-          <h1>Živá ukázka běží jen nad testovací klinikou.</h1>
+          <h1>{copy.demo.testOnly}</h1>
         </main>
       );
     }
@@ -69,7 +70,7 @@ export default async function DemoPage() {
     return (
       <DemoLive arrival="" failed>
         <main>
-          <h1>Ukázku se teď nepodařilo načíst. Zkouším to znovu…</h1>
+          <h1>{copy.demo.loadError}</h1>
         </main>
       </DemoLive>
     );
@@ -140,9 +141,9 @@ export default async function DemoPage() {
           </section>
 
           <section className="pane" aria-labelledby="pane-steps">
-            <h2 id="pane-steps">Co rozšíření udělalo</h2>
+            <h2 id="pane-steps">{copy.demo.stepsTitle}</h2>
             <p className="pane-sub">
-              uvolněné termíny za poslední den · kroky po kliknutí
+              {copy.demo.stepsLead}
             </p>
             <DemoTrace rows={rows} />
           </section>
@@ -150,7 +151,7 @@ export default async function DemoPage() {
           <section className="pane" aria-labelledby="pane-patients">
             <h2 id="pane-patients">Pacienti s nabídkou</h2>
             <p className="pane-sub">
-              stránka z odkazu ve zprávě, jak ji vidí pacient
+              {copy.demo.patientsLead}
             </p>
             <OfferPreview
               offers={demo.offers.map((offer) => ({

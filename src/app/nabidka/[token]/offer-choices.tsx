@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useActionState, useEffect, useRef } from "react";
+import copy from "@/content/copy.cs.json";
 import { OFFER_ANSWERED } from "@/lib/demo/live";
 import { Icon, type IconName } from "../../line-icon";
 import type { ChoiceState } from "./actions";
@@ -69,34 +70,33 @@ function Body({
         className="offer-primary"
         disabled={pending}
       >
-        Chci být v pořadí
+        {copy.offer.joinQueue}
       </button>
     </form>
   );
   switch (view.kind) {
     case "unknown":
       return (
-        <Status icon="freed" title="Tento odkaz neplatí">
-          Otevřete prosím odkaz ze zprávy od kliniky.
+        <Status icon="freed" title={copy.offer.unknownTitle}>
+          {copy.offer.unknownText}
         </Status>
       );
     case "settled":
       return (
-        <Status icon="check" title="Hotovo, termín je váš" tone="done">
-          Podrobnosti najdete ve zprávách od kliniky.
+        <Status icon="check" title={copy.offer.doneTitle} tone="done">
+          {copy.offer.doneText}
         </Status>
       );
     case "gone":
       return (
-        <Status icon="freed" title="Nabídka už neplatí">
-          Váš termín se mezitím změnil. Podrobnosti najdete ve zprávách od
-          kliniky.
+        <Status icon="freed" title={copy.offer.goneTitle}>
+          {copy.offer.goneText}
         </Status>
       );
     case "expired":
       return (
         <>
-          <Status icon="clock" title="Nabídka vypršela" />
+          <Status icon="clock" title={copy.offer.expiredTitle} />
           <Current current={view.current} />
           {view.queued ? <Queued /> : view.current ? joinQueue : null}
         </>
@@ -104,8 +104,8 @@ function Body({
     case "declined":
       return (
         <>
-          <Status icon="check" title="Rozumíme">
-            Tento termín vám nedržíme. Další nabídky vám rádi pošleme.
+          <Status icon="check" title={copy.offer.declinedTitle}>
+            {copy.offer.declinedText}
           </Status>
           <Current current={view.current} />
         </>
@@ -113,7 +113,7 @@ function Body({
     case "opted-out":
       return (
         <>
-          <Status icon="check" title="Další nabídky vám neposíláme" />
+          <Status icon="check" title={copy.offer.optedOutTitle} />
           <Current current={view.current} />
         </>
       );
@@ -124,7 +124,7 @@ function Body({
         <>
           <p className="offer-eyebrow">Zpráva od vaší kliniky</p>
           <h1>
-            {free.length ? "Můžete přijít dřív" : "Dřívější termín je pryč"}
+            {free.length ? copy.offer.openTitle : copy.offer.takenTitle}
           </h1>
           <Current current={view.current} pick={free.length > 0} />
           {view.queued ? <Queued /> : null}
@@ -155,12 +155,12 @@ function Body({
                 ))}
               </ul>
               <p className="offer-hint">
-                Termín dostane ten, kdo potvrdí první.
+                {copy.offer.firstWins}
               </p>
             </section>
           ) : (
             <>
-              <p>Teď pro vás žádný volný termín nemáme.</p>
+              <p>{copy.offer.noFree}</p>
               {view.joinQueue ? joinQueue : null}
             </>
           )}
@@ -178,7 +178,7 @@ function Body({
               value="decline"
               disabled={pending}
             >
-              Nechci, nechám si svůj termín
+              {copy.offer.decline}
             </button>
             <button
               type="submit"
@@ -186,7 +186,7 @@ function Body({
               value="opt-out"
               disabled={pending}
             >
-              Neposílat další nabídky
+              {copy.offer.optOut}
             </button>
           </form>
         </>
@@ -222,7 +222,7 @@ function Queued() {
   return (
     <p className="offer-queued">
       <Icon name="user" />
-      Jste v pořadí na další uvolněný termín.
+      {copy.offer.queued}
     </p>
   );
 }
@@ -237,10 +237,10 @@ function Current({
   if (!current) return null;
   return (
     <div className="offer-current">
-      <span className="offer-label">Váš termín teď</span>
+      <span className="offer-label">{copy.offer.currentLabel}</span>
       <strong>{current}</strong>
       <span>
-        {pick ? "Zůstává vám, pokud si nevyberete jiný." : "Zůstává vám."}
+        {pick ? copy.offer.keepIfNoChoice : copy.offer.kept}
       </span>
     </div>
   );
