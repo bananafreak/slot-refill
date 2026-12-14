@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { OfferState } from "@/lib/demo/demo";
 import { useDemoLive } from "./demo-live";
 import { Icon, type IconName } from "./line-icon";
+import { keepOpened } from "./opened-pages";
 
 // The offered patients on one screen: every name with where their offer stands, the ones still to
 // answer first; one patient's page open beside them, as the patient sees it. A page once opened
@@ -35,7 +36,7 @@ export function OfferPreview({ offers }: { offers: OfferChoice[] }) {
   // Keep every page once opened.
   useEffect(() => {
     if (shown && !loaded.includes(shown.path)) {
-      setLoaded((paths) => [...paths, shown.path]);
+      setLoaded((paths) => keepOpened(paths, shown.path));
     }
   }, [shown, loaded]);
 
@@ -79,7 +80,7 @@ export function OfferPreview({ offers }: { offers: OfferChoice[] }) {
       </div>
     ) : null;
 
-  const pages = loaded.includes(shown.path) ? loaded : [...loaded, shown.path];
+  const pages = keepOpened(loaded, shown.path);
   return (
     <div className="offer-preview">
       {group("Čekají na odpověď", waiting, false)}
