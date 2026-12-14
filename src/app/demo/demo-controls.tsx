@@ -31,32 +31,49 @@ export function ResetDemo({
     },
     { notice: null },
   );
-  if (asking && !resetting) {
-    return (
-      <form action={action} className="demo-buttons">
-        <span>Smazat, co se v ukázce stalo, a začít znovu?</span>
-        <button type="submit" className="primary">
-          Ano, resetovat
-        </button>
-        <button type="button" onClick={() => setAsking(false)}>
-          Zpět
-        </button>
-      </form>
-    );
-  }
+  // The question opens under the button, over the panes: nothing in the header moves.
   return (
     <div className="demo-buttons">
-      <button
-        type="button"
-        className="reset-button"
-        disabled={pristine || waiting || resetting}
-        aria-busy={resetting}
-        title={pristine ? "Testovací data jsou ve výchozím stavu." : undefined}
-        onClick={() => setAsking(true)}
-      >
-        <Icon name="reset" />
-        Reset
-      </button>
+      <div className="reset-wrap">
+        <button
+          type="button"
+          className="reset-button"
+          disabled={pristine || waiting || resetting}
+          aria-busy={resetting}
+          aria-expanded={asking && !resetting}
+          title={
+            pristine ? "Testovací data jsou ve výchozím stavu." : undefined
+          }
+          onClick={() => setAsking((open) => !open)}
+        >
+          <Icon name="reset" />
+          Reset
+        </button>
+        {asking && !resetting ? (
+          <form
+            action={action}
+            className="reset-confirm"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setAsking(false);
+            }}
+          >
+            <p>Smazat, co se v ukázce stalo, a začít znovu?</p>
+            <div>
+              <button type="submit" className="primary">
+                Ano, resetovat
+              </button>
+              <button
+                type="button"
+                // biome-ignore lint/a11y/noAutofocus: the question just opened; the safe choice takes focus
+                autoFocus
+                onClick={() => setAsking(false)}
+              >
+                Zpět
+              </button>
+            </div>
+          </form>
+        ) : null}
+      </div>
       {state.notice ? <output>{state.notice}</output> : null}
     </div>
   );
