@@ -98,7 +98,7 @@
       "metricsTitle": "Jak poznat, že to funguje",
       "metricsLead": "Rozhoduje přínos pro kliniku a pacienty, ne počet odeslaných zpráv.",
       "priceTitle": "Jeden zachráněný termín může zaplatit celý měsíc.",
-      "priceLead": "Cenový model k ověření v pilotu.",
+      "priceLead": "Cenová hypotéza: měsíční paušál nižší než hodnota jedné návštěvy, která by jinak neproběhla.",
       "roadmapTitle": "Nejdřív ověřit hodnotu. Potom škálovat.",
       "footer": "Neoficiální rozšíření pro Medevio. Živá ukázka běží na testovací klinice s fiktivními pacienty."
     },
@@ -473,28 +473,12 @@
       ],
       "economics": [
         [
-          "tag",
-          "Paušál za kliniku v řádu stovek Kč měsíčně"
+          "doc",
+          "Lepší využití kapacity ordinace."
         ],
         [
           "clock",
-          "První měsíc zdarma"
-        ],
-        [
-          "mail",
-          "Hlavní náklady: SMS, hosting a podpora"
-        ],
-        [
-          "plug",
-          "Samoobslužná instalace přes Medevio Connect"
-        ],
-        [
-          "chart",
-          "Pilot: přínos pro kliniku a náklady na jeden přesun"
-        ],
-        [
-          "check",
-          "Bod zvratu: potřebný počet platících klinik"
+          "Méně času personálu stráveného přeobjednáváním."
         ]
       ]
     }
