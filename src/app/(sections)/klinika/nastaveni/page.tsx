@@ -48,7 +48,6 @@ export default async function ClinicSettings() {
   const { rows, unknownEligibleIds } = settings;
   return (
     <main className="overview">
-
       <ClinicTabs current="settings" />
       <PageIntro part="clinic-settings" />
 

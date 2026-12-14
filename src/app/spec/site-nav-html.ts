@@ -1,3 +1,4 @@
+import copy from "@/content/copy.cs.json";
 import type { HubCard } from "../hub-display";
 import { SITE_NAV_STYLE } from "../site-nav-style";
 
@@ -16,7 +17,7 @@ export function siteNavHtml(cards: readonly HubCard[]): string {
       return `<li class="site-nav-${key}"><a href="${href}">${escapeHtml(title)}</a></li>`;
     })
     .join("");
-  return `<style>${SITE_NAV_STYLE}</style><nav class="site-nav" aria-label="Menu"><div class="in"><a href="/" class="site-nav-home"><span class="site-nav-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M6 10l6-6 6 6M4 20h16"/></svg></span>Slot Refill</a><ul>${items}</ul></div></nav>`;
+  return `<style>${SITE_NAV_STYLE}</style><nav class="site-nav" aria-label="Menu"><div class="in"><a href="/" class="site-nav-home"><span class="site-nav-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M6 10l6-6 6 6M4 20h16"/></svg></span>${escapeHtml(copy.hub.name)}</a><ul>${items}</ul></div></nav>`;
 }
 
 /** Puts the menu first in the body; the page unchanged if it has no body tag. */

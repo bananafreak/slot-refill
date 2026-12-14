@@ -22,7 +22,10 @@ export default function DemoLoading() {
         <div className="demo-grid">
           {PANES.map(({ title, icon }) => (
             <section key={title} className="pane">
-              <h2><Icon name={icon} />{title}</h2>
+              <h2>
+                <Icon name={icon} />
+                {title}
+              </h2>
               <Bar width="70%" />
               {[0, 1, 2, 3, 4].map((i) => (
                 <Bar key={i} height={48} />

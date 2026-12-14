@@ -5,13 +5,22 @@ export const SITE_NAV_STYLE = `
   flex-wrap:wrap;
   align-items:center;
   justify-content:space-between;
-  gap:14px 24px;
-  margin-bottom:32px;
+  gap:8px 24px;
   font-size:14px;
 }
-body > .site-nav { max-width:1440px; margin-inline:auto; padding:clamp(20px,3vw,40px) max(5vw,20px) 0; }
-.site-nav .in { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 24px; width:100%; max-width:none; }
-.site-nav ul { display:flex; flex-wrap:wrap; gap:4px 18px; margin:0; padding:0; list-style:none; }
+body > .site-nav {
+  position:sticky;
+  top:0;
+  z-index:6;
+  display:flex;
+  align-items:center;
+  min-height:52px;
+  padding:8px max(5vw,16px);
+  border-bottom:1px solid var(--line);
+  background:var(--bg);
+}
+.site-nav .in { flex:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; }
+.site-nav ul { display:flex; flex-wrap:wrap; gap:4px 20px; margin:0; padding:0; list-style:none; }
 .site-nav li { margin:0; }
 .site-nav a { color:var(--ink2); text-decoration:none; }
 .site-nav a:hover { color:var(--ink); }
@@ -24,5 +33,12 @@ body > .site-nav { max-width:1440px; margin-inline:auto; padding:clamp(20px,3vw,
 .site-nav-simulation { --nav-tone:var(--simulation,light-dark(#2e7d4f,#6cc58f)); }
 .site-nav a[aria-current="page"] { color:var(--nav-tone,var(--med)); font-weight:600; }
 .site-nav-closed { color:var(--ink2); opacity:.5; cursor:not-allowed; }
-.site-nav a:focus-visible { outline:2px solid var(--nav-tone,var(--med)); outline-offset:4px; }
+.site-nav a:focus-visible { outline:2px solid var(--nav-tone,var(--med)); outline-offset:3px; }
+@media(min-width:900px){nav.sec{top:52px}body:has(> .site-nav) {scroll-padding-top:124px}html:has(body > .site-nav){scroll-padding-top:124px}}
+@media(max-width:899px){html:has(body > .site-nav){scroll-padding-top:72px}}
+@media(max-width:640px){
+  .site-nav,.site-nav .in,.site-nav ul{flex-wrap:nowrap}
+  .site-nav ul{overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding:4px}
+  .site-nav .site-nav-home,.site-nav li{flex-shrink:0;white-space:nowrap}
+}
 `;

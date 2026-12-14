@@ -9,7 +9,7 @@
     "privateText": "Otevřete stránku odkazem pro svou kliniku."
   },
   "hub": {
-    "eyebrow": "Medevio Connect · Product case",
+    "eyebrow": "Product case / Medevio Connect",
     "open": "Otevřít",
     "specTitle": "Product case",
     "specText": "Proč má řešení smysl, jak funguje a co ověřit v pilotu. Včetně interaktivní ukázky.",
@@ -20,7 +20,9 @@
     "simulationTitle": "Simulace",
     "simulationText": "Skutečný kód, fiktivní klinika. Scénáře porovnávají očekávané a skutečné chování.",
     "locked": "Otevřete odkazem pro kliniku.",
-    "testOnly": "Běží jen nad testovací klinikou."
+    "testOnly": "Běží jen nad testovací klinikou.",
+    "name": "Slot Refill",
+    "index": "Obsah"
   },
   "intros": {
     "demo": "Zrušte termín v kalendáři testovací kliniky. Sledujte nabídky a přesuny, nebo rozhodněte za pacienta.",

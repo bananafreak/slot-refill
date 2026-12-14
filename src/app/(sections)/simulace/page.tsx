@@ -18,7 +18,6 @@ export const metadata: Metadata = {
 export default function SimulationPage() {
   return (
     <main className="simulation">
-
       <PageIntro part="simulation" />
       <SimulationLive
         scenarios={SCENARIOS.map(({ id, title, story }) => ({

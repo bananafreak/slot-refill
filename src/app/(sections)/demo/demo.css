@@ -1,8 +1,4 @@
 /* The live demo (ticket 10): three panes side by side, like the product case's simulation. */
-main.demo {
-  max-width: 1560px;
-}
-
 .demo-header {
   display: flex;
   flex-wrap: wrap;
@@ -558,7 +554,7 @@ main.demo {
 .reset-confirm {
   position: absolute;
   top: calc(100% + 8px);
-  left: 0;
+  right: 0;
   z-index: 10;
   width: max-content;
   max-width: min(22rem, 90vw);
@@ -576,4 +572,11 @@ main.demo {
 .reset-confirm div {
   display: flex;
   gap: 8px;
+}
+
+@media (max-width: 700px) {
+  .reset-confirm {
+    right: auto;
+    left: 0;
+  }
 }

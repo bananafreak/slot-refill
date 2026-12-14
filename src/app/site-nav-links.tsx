@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import copy from "@/content/copy.cs.json";
 import type { HubCard } from "./hub-display";
 import { Icon } from "./line-icon";
 import { SITE_NAV_STYLE } from "./site-nav-style";
@@ -13,15 +14,14 @@ type Item = Pick<HubCard, "key" | "title" | "href" | "note">;
 export function SiteNavLinks({ items }: { items: Item[] }) {
   const path = usePathname();
   return (
-    // The demo's panes run wider than the clinic's page; the menu lines up with either.
-    <div
-      className={path === "/demo" ? "site-nav-frame wide" : "site-nav-frame"}
-    >
+    <div className="site-nav-frame">
       <style>{SITE_NAV_STYLE}</style>
       <nav className="site-nav" aria-label="Menu">
         <Link href="/" className="site-nav-home">
-          <span className="site-nav-mark"><Icon name="move" /></span>
-          Slot Refill
+          <span className="site-nav-mark">
+            <Icon name="move" />
+          </span>
+          {copy.hub.name}
         </Link>
         <ul>
           {items.map(({ key, title, href, note }) => (

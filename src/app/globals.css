@@ -11,6 +11,18 @@
   --demo: var(--ext);
   --clinic: light-dark(#5b4fb0, #a59cf0);
   --simulation: light-dark(#2e7d4f, #6cc58f);
+  /* Two content widths, as on the product case page: every page uses the standard one, the demo's
+     three panes the wide one. The gutter sits outside them. */
+  --page: 1180px;
+  --page-wide: 1560px;
+  --frame: var(--page);
+  --gutter: max(5vw, 16px);
+  --nav-height: 52px;
+}
+
+/* An anchor or a scrolled-to card stops below the sticky menu, not under it. */
+html {
+  scroll-padding-top: var(--nav-height);
 }
 
 * {
@@ -31,31 +43,43 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-plex), system-ui, sans-serif;
   font-weight: 500;
   letter-spacing: -0.025em;
 }
 
 main {
-  max-width: 1180px;
+  max-width: calc(var(--frame) + 2 * var(--gutter));
   margin-inline: auto;
-  padding: clamp(24px, 4vw, 48px) max(5vw, 20px);
+  padding: clamp(24px, 4vw, 48px) var(--gutter);
 }
 
 .overview-header {
   margin-bottom: 30px;
 }
 
-/* The demo and the clinic under one menu (sections layout): the menu frame lines up with the page
-   under it, which then needs no top padding of its own. */
-.site-nav-frame {
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: clamp(20px, 3vw, 40px) max(5vw, 20px) 0;
+/* The menu bar (sections layout): sticky at the top, its line across the window, its links as wide
+   as the page under it. The page says how wide it is by its main element, so the menu needs no path. */
+.sections:has(main.demo) {
+  --frame: var(--page-wide);
 }
 
-.sections main {
-  padding-top: 0;
+.site-nav-frame {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  min-height: var(--nav-height);
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.site-nav-frame .site-nav {
+  flex: 1;
+  max-width: calc(var(--frame) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
 
 /* Loading states (skeleton.tsx): grey blocks in the shape of what is coming. */
@@ -211,7 +235,6 @@ main.offer {
 .offer-eyebrow,
 .offer-label {
   margin: 0;
-  font-family: var(--font-plex), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;
