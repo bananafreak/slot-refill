@@ -23,12 +23,12 @@
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--medw)}
-.band{padding-block:clamp(36px,5vw,70px);padding-inline:max(5vw,20px)}
-.in{max-width:1300px;margin-inline:auto}
+.band{padding-block:clamp(32px,4vw,56px);padding-inline:max(5vw,20px)}
+.in{max-width:1080px;margin-inline:auto}
 .alt{background:color-mix(in srgb,var(--raised) 38%,var(--bg))}
 h1,h2,h3{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:500;letter-spacing:-.025em}
-h1{font-size:clamp(40px,5.3vw,68px);line-height:1.09;letter-spacing:-.055em;margin:0 0 14px;text-wrap:balance}
-h2{font-size:clamp(27px,3.2vw,38px);line-height:1.15;letter-spacing:-.04em;margin:0 0 8px;text-wrap:balance}
+h1{font-size:clamp(36px,4.6vw,56px);line-height:1.09;letter-spacing:-.055em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.04em;margin:0 0 8px;text-wrap:balance}
 h3{font-size:19px;line-height:1.3;margin:0 0 6px}
 p{margin:0 0 10px;max-width:72ch;text-wrap:pretty}
 .lead{color:var(--ink2);margin-bottom:22px;font-size:17.5px}
@@ -39,7 +39,7 @@ a{color:var(--medt);text-underline-offset:3px}
 .muted{color:var(--ink2)}.small{font-size:14px}
 /* section links */
 nav.sec{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}
-nav.sec .in{display:flex;gap:4px 22px;overflow-x:auto;padding:6px max(5vw,16px);white-space:nowrap;max-width:none;scrollbar-width:none}
+nav.sec .in{display:flex;gap:4px 22px;overflow-x:auto;padding:6px 0;white-space:nowrap;max-width:1080px;width:calc(100% - 2 * max(5vw,20px));scrollbar-width:none}
 nav.sec .in::-webkit-scrollbar{display:none}
 @media(min-width:1240px){nav.sec .in{padding-inline:calc((100vw - 1180px)/2)}}
 nav.sec a{flex:none;color:var(--ink2);text-decoration:none;padding:10px 0;font-weight:500;position:relative;transition:color 150ms ease}

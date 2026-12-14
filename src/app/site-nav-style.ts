@@ -19,7 +19,7 @@ body > .site-nav {
   border-bottom:1px solid var(--line);
   background:var(--bg);
 }
-.site-nav .in { flex:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; }
+.site-nav .in { flex:1; max-width:1080px; margin-inline:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; }
 .site-nav ul { display:flex; flex-wrap:wrap; gap:4px 20px; margin:0; padding:0; list-style:none; }
 .site-nav li { margin:0; }
 .site-nav a { color:var(--ink2); text-decoration:none; }

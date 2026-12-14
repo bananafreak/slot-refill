@@ -41,13 +41,13 @@ export function PageIntro({ part }: { part: Part }) {
   const { icon, title, text } = INTRO[part];
   return (
     <div className={`page-intro page-intro-${TONE[part]}`}>
-      <span className="page-intro-icon" aria-hidden="true">
-        <Icon name={icon} />
-      </span>
-      <div>
-        <h1>{title}</h1>
-        <p>{text}</p>
-      </div>
+      <h1>
+        <span className="page-intro-icon" aria-hidden="true">
+          <Icon name={icon} />
+        </span>
+        {title}
+      </h1>
+      <p>{text}</p>
     </div>
   );
 }
