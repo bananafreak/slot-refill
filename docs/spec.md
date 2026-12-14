@@ -58,7 +58,7 @@ Choosing candidates
 23. As a clinic, I want requests with a series of appointments skipped, so that moving one does not break the sequence.
 24. As a clinic, I want a request that was done before an offer to be marked done again right after the offer is sent, so that offers do not fill my list of open requests.
 25. As a clinic, I want requests from sister clinics, waiting for payment, or in group slots skipped, so that the extension never attempts a move the API refuses.
-26. As a patient, I want at most one open offer at a time, so that I do not get several messages for the same morning.
+26. As a patient, I want at most one open offer at a time, so that I do not get several messages for the same morning. Exception (ADR-007): a freed slot nobody else can take goes to the best candidate whose offer is still open, or it would be lost.
 
 Sending offers
 

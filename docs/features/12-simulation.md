@@ -112,11 +112,12 @@ Both are shown on a page in the app and printed by a command.
 - Checked in the browser over a local production build: the hub at desktop width, the page at
   desktop and phone width, a scenario's timeline open. Not checked on Vercel.
 
-### Findings (17 match, 3 known gaps)
-- **Bug** (`dva-terminy-jeden-pacient`): a freed slot a webhook announces while its only candidate
-  holds an open offer is offered to nobody, and is then lost: the offer page does not show it
-  (spec story 35) and the sweep does not take it, since it continues only slots already offered or
-  freed by our move. Fix test first, separately, after Pavel's go.
+### Findings (18 match, 2 known gaps after the fix)
+- **Bug, fixed** (`dva-terminy-jeden-pacient`): a freed slot a webhook announced while its only
+  candidate held an open offer went to nobody and was then lost: the offer page did not show it
+  (spec story 35) and the sweep did not take it. Pavel chose (2026-12-14): such a slot goes to the
+  best candidate whose link still runs, a second message rather than a lost slot; the pause holds
+  (ADR-007, planner test first).
 - **Not built** (`nikdo-neodpovi`, `vsichni-odmitnou`): the next wave after an hour or half the
   time to the slot (ticket 05's second pass); a slot whose first wave stays silent or declines is
   never offered further.

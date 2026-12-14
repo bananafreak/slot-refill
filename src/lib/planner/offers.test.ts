@@ -240,6 +240,25 @@ describe("planRun: offers", () => {
     ).toContain("Petr");
   });
 
+  /** Petr alone fits the slot. */
+  const petrAlone = (state: Snapshot) => ({
+    ...state,
+    requests: state.requests.filter((r) => r.patientName === "Petr"),
+  });
+
+  it("offers a slot nobody else can take to a patient whose offer is still open: otherwise it is lost", () => {
+    // No offer means no trace in Medevio: later runs and his page would never see the slot again.
+    const { state, trigger } = petrOffered(at("2026-12-14T07:00"));
+    const alone = petrAlone(state);
+    expect(offeredTo(alone, planRun(alone, trigger, CONFIG))).toEqual(["Petr"]);
+  });
+
+  it("keeps the pause even for a slot nobody else can take", () => {
+    const { state, trigger } = petrOffered(at("2026-12-06T09:01"));
+    const alone = petrAlone(state);
+    expect(offeredTo(alone, planRun(alone, trigger, CONFIG))).toEqual([]);
+  });
+
   it("offers again right away once the patient reacted (the tag is gone)", () => {
     const { state, trigger } = petrOffered(at("2026-12-14T07:00"), false);
     expect(offeredTo(state, planRun(state, trigger, CONFIG))).toContain("Petr");

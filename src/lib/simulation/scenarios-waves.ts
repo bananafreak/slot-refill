@@ -99,11 +99,7 @@ const twoSlotsOnePatient: Scenario = {
   id: "dva-terminy-jeden-pacient",
   title: "Jednomu pacientovi sedí dva uvolněné termíny",
   story:
-    "Ve stejnou chvíli Eva ruší kontrolu ve čtvrtek a Marek v úterý. Petrovi s pozdějším termínem sedí oba; webhook za Evu přijde první.",
-  knownGap: {
-    kind: "bug",
-    text: "Markův termín ohlášený webhookem nedostal nikdo, protože jediný kandidát už měl otevřenou nabídku. Pak se neukáže ani na Petrově stránce, ani ho nevezme kontrola podle rozvrhu (bere jen termíny už nabídnuté nebo uvolněné naším přesunem), takže propadne. Spec, příběh 35: odkaz ukazuje každý uvolněný termín, který pacientovi právě sedí.",
-  },
+    "Ve stejnou chvíli Eva ruší kontrolu ve čtvrtek a Marek v úterý. Petrovi s pozdějším termínem sedí oba a nikomu jinému; webhook za Evu přijde první.",
   play: (w) => {
     w.patient("Eva Ukázková", { exams: ["2027-01-14T09:00"] });
     w.patient("Marek Ukázkový", { exams: ["2027-01-12T10:00"] });
@@ -117,9 +113,9 @@ const twoSlotsOnePatient: Scenario = {
   until: "2027-01-04T12:00",
   checks: (w) => [
     expectThat(
-      "Petr dostane jedinou nabídku, na bližší termín",
+      "Petr dostane nabídku na oba: Markův termín nemůže dostat nikdo jiný a bez nabídky by propadl (výjimka z jedné otevřené nabídky, ADR-007)",
       offered(w, "Petr"),
-      [slot("2027-01-12T10:00")],
+      [slot("2027-01-14T09:00"), slot("2027-01-12T10:00")],
     ),
     expectThat("Na stránce nabídky vidí oba termíny", pageSlots(w, "Petr"), [
       slot("2027-01-12T10:00"),

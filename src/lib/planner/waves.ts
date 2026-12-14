@@ -17,8 +17,10 @@ export type Wave = {
 };
 
 const HOUR = 60 * 60_000;
+/** An offer's link runs this long (offer-link.ts). */
+const LINK_MS = 24 * HOUR;
 /** No other offer this long after one without a reaction: its 24-hour link, then the 7-day pause. */
-const PAUSE_MS = (24 + 7 * 24) * HOUR;
+const PAUSE_MS = LINK_MS + 7 * 24 * HOUR;
 
 export function planWaves<
   T extends { slot: FreedSlot; candidates: Candidate[] },
@@ -39,13 +41,22 @@ export function planWaves<
     return sentAt && snapshot.now.getTime() - Date.parse(sentAt) < PAUSE_MS;
   });
   const withOpenOffer = new Set(waiting.map((r) => r.patientId));
+  // Of those, the ones whose link still runs (not yet paused).
+  const linkOpen = new Set(
+    waiting
+      .filter(
+        (r) =>
+          snapshot.now.getTime() - Date.parse(lastOfferAt(r) ?? "") < LINK_MS,
+      )
+      .map((r) => r.patientId),
+  );
   const planned = slots.map((planning) => {
     const { slot, candidates } = planning;
     const size = waveSize(slot, snapshot.now, config);
     const offeredBefore = patientsOffered(snapshot, slot.start, slot.freedAt);
     const room = Math.max(0, size - offeredBefore.length);
     // The stop switch: nothing new starts (spec: Stop switch).
-    const sending = config.stopped
+    let sending = config.stopped
       ? []
       : candidates
           .filter(
@@ -54,8 +65,17 @@ export function planWaves<
               !withOpenOffer.has(candidate.patientId),
           )
           .slice(0, room);
+    // A slot never offered leaves no trace in Medevio (ADR-004): no later run and no offer page
+    // would see it again. When every candidate is held by an offer whose link still runs, the best
+    // of them gets this one too; a second message beats a lost slot (Pavel, 2026-12-14). The
+    // pause holds.
+    if (!config.stopped && sending.length === 0 && offeredBefore.length === 0) {
+      const held = candidates.find((c) => linkOpen.has(c.patientId));
+      if (held) sending = [held];
+    }
     for (const candidate of sending) {
       withOpenOffer.add(candidate.patientId);
+      linkOpen.add(candidate.patientId);
       steps.push(
         {
           kind: "send-offer",

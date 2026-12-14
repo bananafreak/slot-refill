@@ -36,7 +36,9 @@ after 1 h or half the time to the slot.
   `offered`), a slot's wave counts patients already offered, and a repeat sends nothing.
   `clientMessageId` is `offer:<calendar>:<slot start>` as the second guard.
 - One open offer per patient: a patient whose tagged request got our offer in the last 24 h + 7 days
-  gets no new one (the open link, then the pause; this closes 04's second pass). A reaction removes
+  gets no new one (the open link, then the pause; this closes 04's second pass). Exception
+  (ADR-007, 2026-12-14): a slot never offered whose every candidate holds an open link goes to the
+  best of them, or it would be lost. A reaction removes
   the tag (06) and ends it. Within a run a patient gets one offer, for the nearest slot whose wave
   takes them.
 - Offer text (`offerText`): the brief's copy without "nejbližší", since the named slot is the one
