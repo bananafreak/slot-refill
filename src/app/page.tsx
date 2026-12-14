@@ -6,7 +6,7 @@ import { Icon, type IconName } from "./line-icon";
 import "./hub.css";
 
 // The hub on the root (ticket 11): the product case in short across the full width, then cards for
-// the product case page, the live demo and the clinic. Public; the clinic's state appears only with
+// the product case page, the live demo, the clinic and the simulation, all on one desktop screen. Public; the clinic's state appears only with
 // the cookie from the clinic link. It reads settings only, never Medevio, so it loads when Medevio
 // does not.
 
@@ -49,10 +49,12 @@ const ICONS: Record<HubCard["key"], IconName> = {
 function card({ key, title, text, href, note, status }: HubCard) {
   const body = (
     <>
-      <span className="hub-card-icon">
-        <Icon name={ICONS[key]} />
-      </span>
-      <h2>{title}</h2>
+      <div className="hub-card-head">
+        <span className="hub-card-icon">
+          <Icon name={ICONS[key]} />
+        </span>
+        <h2>{title}</h2>
+      </div>
       <p>{text}</p>
       <div className="hub-card-foot">
         {status ? (

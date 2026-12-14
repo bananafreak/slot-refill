@@ -1,5 +1,5 @@
-/* The hub on the root (ticket 11): a full-width hero with the product case in short, three cards
-   below, each in its own colour. */
+/* The hub on the root (ticket 11): a short full-width hero with the product case in short, four
+   cards below in one row on a desktop, each in its own colour; the whole hub fits one screen. */
 .eyebrow a {
   color: inherit;
 }
@@ -20,15 +20,15 @@
 }
 
 .hub-hero-inner {
-  max-width: 1040px;
+  max-width: 1180px;
   margin-inline: auto;
-  padding: clamp(40px, 8vw, 96px) max(5vw, 16px) clamp(32px, 6vw, 72px);
+  padding: clamp(32px, 5vw, 56px) max(5vw, 16px) clamp(24px, 4vw, 44px);
 }
 
 .hub-hero h1 {
-  margin: 12px 0 20px;
-  max-width: 22ch;
-  font-size: clamp(34px, 6vw, 60px);
+  margin: 8px 0 14px;
+  max-width: 30ch;
+  font-size: clamp(32px, 4.5vw, 48px);
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -36,19 +36,28 @@
 .hub-lede {
   max-width: 58ch;
   margin: 0;
-  font-size: clamp(17px, 2vw, 20px);
+  font-size: clamp(16px, 1.6vw, 18px);
   color: var(--ink2);
 }
 
-main.hub {
-  max-width: 1040px;
-}
-
+/* Four cards: one row on a desktop, two by two on a tablet, one column on a phone. Fixed steps,
+   so the row never breaks three and one. */
 .hub-cards {
   display: grid;
-  /* Four cards: two by two, one column on a phone. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: 20px;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .hub-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .hub-cards {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .hub-card-spec {
@@ -71,7 +80,7 @@ main.hub {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 28px;
+  padding: 22px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -103,29 +112,38 @@ a.hub-card:focus-visible {
   box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--tone) 45%, transparent);
 }
 
+/* Icon beside the title, to keep the card short. */
+.hub-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
 .hub-card-icon {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 20px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--tone) 16%, var(--bg));
   color: var(--tone);
 }
 
 .hub-card-icon .icon {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 
 .hub-card h2 {
-  margin: 0 0 8px;
-  font-size: 24px;
+  margin: 0;
+  font-size: 20px;
 }
 
 .hub-card p {
   margin: 0;
+  font-size: 15px;
   color: var(--ink2);
 }
 
@@ -137,7 +155,7 @@ a.hub-card:focus-visible {
   justify-content: space-between;
   gap: 8px 16px;
   margin-top: auto;
-  padding-top: 24px;
+  padding-top: 18px;
 }
 
 .hub-open,
