@@ -1,6 +1,7 @@
 # 12 · Simulation
 
-Status: decided (grilled 2026-12-14, Pavel accepted every recommendation); slices 1 and 2 built (2026-12-14)
+Status: decided (grilled 2026-12-14, Pavel accepted every recommendation); slices 1 and 2 built
+(2026-12-14); slice 3, the weeks of operation, after the submission
 
 ## What to build
 The real extension run against an invented clinic in memory, in two parts that share one engine:
@@ -56,13 +57,16 @@ Both are shown on a page in the app and printed by a command.
 8. **Strategies compared:** today's waves (3, urgent 5) against one variant with larger waves.
    More strategies later, from the product case's roadmap.
 9. **The page:** in the app, public and `noindex` (invented data only, nothing of the clinic),
-   computed at build time from the same code, so it never drifts from it. Per scenario: the story,
+   under the sections' menu. It runs the same code on the server, once per server process, so it
+   never drifts from it; the page shows at once and loads the results after (changed 2026-12-14:
+   build time first, then the menu made the page per request). Per scenario: the story,
    a timeline (who got which message when, what moved), expected against actual, the verdict.
    Weeks: the numbers and one chart. Linked from the hub (coordinate with ticket 11's session).
 10. **The command:** the same report in the terminal.
 11. **Slices:** (1) fake Medevio, five core scenarios (no candidate, first Beru wins, chain,
     expired link, opted out) and the command; (2) the remaining scenarios and the page; (3) weeks
-    of operation. Slices 1 and 2 before the submission (2026-12-15).
+    of operation. Slices 1 and 2 before the submission (2026-12-15); slice 3 after it (Pavel,
+    2026-12-14).
 12. **Live checks** of three scenarios in the test clinic (first Beru wins, chain, expired link)
     are not part of this ticket: each run only with Pavel's go.
 
@@ -109,12 +113,13 @@ Both are shown on a page in the app and printed by a command.
   once (dev: 0.05 s): the intro, titles, stories and assumptions. The browser then reads the
   results from `/api/simulation`, one JSON line per scenario as it finishes, grey blocks until
   then. The results run once per server process and are kept: they depend only on the code, and
-  a code change reloads them (dev, first run after a change: first result 0.6 s, all 2.8 s). The fake's slot search got faster (5 s to 3 s
-  for all twenty).
+  a code change reloads them (dev, first run after a change: first result 0.6 s, all 2.8 s). The
+  fake's slot search got faster (5 s to 3 s for all twenty).
 - The hub has a fourth card, Simulace, public, in its own colour; the cards sit two by two. The
   menu on the other pages lists it too.
 - Checked in the browser over a local production build: the hub at desktop width, the page at
-  desktop and phone width, a scenario's timeline open. Not checked on Vercel.
+  desktop and phone width, a scenario's timeline open. The page under the menu with results
+  loading after: in the browser over the dev server. Not checked on Vercel yet.
 
 ### Findings (18 match, 2 known gaps after the fix)
 - **Bug, fixed** (`dva-terminy-jeden-pacient`): a freed slot a webhook announced while its only
