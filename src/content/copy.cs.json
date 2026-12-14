@@ -512,7 +512,7 @@
         "Odkaz pro pacienta je podepsaný, platí 24 hodin a po přesunu už nic nepřesune. Neukazuje jméno ani zdravotní údaje.",
         "Odkaz funguje jako klíč: kdo ho má, může nabídku přijmout. Ochranu přeposlaného odkazu řeší přechod na produkci.",
         "Webhook má tajnou adresu. Pravidelnou kontrolu spouští jen plánovač Vercelu.",
-        "Data zůstávají v Medevio, rozšíření nemá vlastní databázi.",
+        "Údaje pacientů zůstávají v Medevio. Rozšíření nemá vlastní databázi.",
         "Testovací klinika s vymyšlenými pacienty."
       ]
     }
