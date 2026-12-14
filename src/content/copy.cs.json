@@ -30,7 +30,7 @@
   },
   "demo": {
     "testOnly": "Ukázka je dostupná jen na testovací klinice.",
-    "loadError": "Ukázku se nepodařilo načíst. Zkoušíme to znovu…",
+    "loadError": "Ukázku se nepodařilo načíst. Probíhá další pokus…",
     "stepsTitle": "Kroky rozšíření",
     "stepsLead": "Uvolněné termíny za poslední den. Rozklikněte průběh.",
     "patientsLead": "Nabídka tak, jak ji vidí pacient.",
@@ -40,7 +40,7 @@
     "loadError": "Přehled se nepodařilo načíst. Zkuste to za chvíli.",
     "settingsError": "Nastavení se nepodařilo načíst. Zkuste to za chvíli.",
     "noTypes": "Klinika nemá žádné typy požadavků.",
-    "noPatient": "V tomto období jsme u pacienta nenašli žádný uvolněný termín.",
+    "noPatient": "V tomto období není u pacienta evidován žádný uvolněný termín.",
     "noSlots": "V tomto období se žádný termín neuvolnil."
   },
   "simulation": {
@@ -58,7 +58,7 @@
     "goneText": "Váš termín se mezitím změnil. Podrobnosti najdete ve zprávách od kliniky.",
     "declinedText": "Váš původní termín platí. Další nabídky můžete dostávat.",
     "firstWins": "Termín získá první, kdo ho potvrdí.",
-    "noFree": "Momentálně pro vás nemáme volný dřívější termín.",
+    "noFree": "Momentálně není k dispozici žádný dřívější termín.",
     "decline": "Ponechat původní termín",
     "optOut": "Neposílat další nabídky",
     "queued": "Jste v pořadí na další uvolněný termín.",
@@ -91,13 +91,11 @@
       "simulationNote": "Ilustrační simulace s fiktivními daty. Ukazuje cílové chování včetně dalších vln, které v živém demu ještě nejsou.",
       "solutionTitle": "Klinika nastavuje. Rozšíření nabízí. Pacient rozhoduje.",
       "solutionLead": "Jednorázové nastavení, automatický provoz. Žádný přesun bez souhlasu pacienta.",
-      "edgeTitle": "Když věci nejdou podle plánu",
+      "edgeTitle": "Okrajové případy",
       "productionTitle": "Od dema k produkci",
       "productionLead": "Demo běží na jedné testovací klinice bez vlastní databáze. Co je potřeba změnit pro produkční provoz?",
-      "securityTitle": "Přístup jen tam, kde je potřeba.",
-      "securityLead": "Rozšíření využívá serverový přístup k API. Před nasazením je třeba ověřit jeho bezpečnostní hranice.",
-      "metricsTitle": "Měříme přínos, ne aktivitu.",
-      "metricsLead": "Zachráněná kapacita, kratší čekání a co to stojí pacienty.",
+      "metricsTitle": "Jak poznat, že to funguje",
+      "metricsLead": "Rozhoduje přínos pro kliniku a pacienty, ne počet odeslaných zpráv.",
       "priceTitle": "Jeden zachráněný termín může zaplatit celý měsíc.",
       "priceLead": "Cenová hypotéza k ověření v pilotu, ne ceník.",
       "roadmapTitle": "Nejdřív ověřit hodnotu. Potom škálovat.",
@@ -117,7 +115,7 @@
       "pilot3": "Převýší přínos pro kliniku cenu služby?",
       "pilot4": "Při kolika klinikách bude služba zisková?",
       "pilot5": "Oslovitelný trh a podíl pacientů s aplikací.",
-      "marketContext": "Kontext trhu (2025): přibližně 2 500 lékařů a sester, růst o 30–50 měsíčně. Nejde o počet klinik. Podíl pacientů s aplikací neznáme."
+      "marketContext": "Kontext trhu (2025): přibližně 2 500 lékařů a sester, růst o 30–50 měsíčně. Nejde o počet klinik. Podíl pacientů s aplikací není veřejně známý."
     },
     "data": {
       "facts": [
@@ -148,19 +146,19 @@
           "c": "i-med",
           "i": "doc",
           "t": "Lékař a klinika",
-          "p": "<b>Nevyužitá kapacita.</b> Uvolněný čas může propadnout."
+          "p": "Prázdný termín znamená <b>nevyužitý čas ordinace</b>. Místo něj mohl přijít jiný pacient, který na vyšetření čeká."
         },
         {
           "c": "i-hum",
           "i": "nurse",
           "t": "Sestra",
-          "p": "<b>Práce navíc.</b> Hledání náhradníků, telefonáty a přesuny."
+          "p": "Aby místo zaplnila, musí zjistit, kdo by chtěl přijít dřív, <b>obvolat pacienty a ručně přeplánovat termín</b>. V běžném provozu na to často není čas."
         },
         {
           "c": "i-ext",
           "i": "user",
           "t": "Pacient",
-          "p": "<b>Delší čekání.</b> O dřívějším termínu se často nedozví."
+          "p": "Na vyšetření čeká <b>týdny</b>, i když se mezitím uvolňují dřívější termíny. Nemá se o nich jak dozvědět."
         }
       ],
       "whyus": [
@@ -170,7 +168,7 @@
         ],
         [
           "Příležitost pro Medevio",
-          "Ve zkoumané veřejné dokumentaci jsme automatické nabízení po zrušení nenašli."
+          "Ve veřejné dokumentaci Medevia není automatické nabízení uvolněných termínů popsané. Volný termín lze obsadit ručně."
         ],
         [
           "Existující API",
@@ -183,7 +181,7 @@
           "i": "tag",
           "t": "Jednorázové nastavení",
           "w": "klinika, jen jednou",
-          "p": "Klinika povolí typy požadavků, které se smějí posouvat: <b>např. prohlídka znamének, ne časovaná kontrola po zákroku</b>. Založí tři štítky a vydá API klíč.",
+          "p": "Klinika určí, které typy požadavků lze bezpečně posouvat: <b>např. prohlídku znamének, ne časovanou kontrolu po zákroku.</b>",
           "a": [
             "POST /patientRequestTypes/search",
             "GET /tags"
@@ -202,7 +200,7 @@
         {
           "i": "search",
           "t": "Ověření uvolněného termínu",
-          "p": "Webhook oznámí změnu od pacienta. Rozšíření zkontroluje živý kalendář, nejbližších 60 dní a minimální předstih 3 hodiny. Nejvýše 10 termínů na běh. Kontrola každých 15 minut navazuje na známé termíny; neobnovuje neznámé ztracené události.",
+          "p": "Rozšíření ověří, že je termín stále volný a lze ho nabídnout. Zrušení ze strany kliniky ignoruje.",
           "a": [
             "POST /calendar/reservations/search",
             "POST /calendar/available-slots/search"
@@ -219,8 +217,8 @@
         },
         {
           "i": "send",
-          "t": "První vlna nabídek",
-          "p": "Do 48 hodin až pět pacientů, jinak tři. Zpravidla jedna otevřená nabídka na pacienta; výjimkou je termín bez jiného dostupného kandidáta. Opakování stejné nabídky brání clientMessageId. <b>Další vlny a noční klid jsou zatím plán.</b>",
+          "t": "Rozeslání nabídek",
+          "p": "Termín do 48 hodin dostane v nabídce až pět pacientů, pozdější termín až tři. Každý dostane zprávu s odkazem na výběr dřívějšího termínu.",
           "a": [
             "POST /patientRequests/{id}/messages",
             "clientMessageId · max. 700 znaků"
@@ -393,7 +391,7 @@
         {
           "i": "tag",
           "t": "Nastavení typů požadavků",
-          "d": "Povolené typy v konfiguraci Vercelu; klinika je zatím jen čte.",
+          "d": "Povolené typy zatím nastavuje administrátor. Při instalaci připraví API klíč a tři štítky v Medevio.",
           "r": "Lékař typy zaškrtá přímo v přehledu, nastavení se uloží ke klinice.",
           "w": "Jedna testovací klinika bez databáze.",
           "c": "Malé úložiště nastavení na kliniku a formulář v přehledu."
@@ -403,7 +401,7 @@
           "t": "Zájem pacienta o dřívější termín",
           "d": "Štítky zájmu na testovacích požadavcích; přidají se i po pozdním přijetí.",
           "r": "Pacient s rezervací projeví zájem ve formuláři nebo nativním UI Medevia.",
-          "w": "Do pacientské aplikace Medevio vlastní UI přidat neumíme.",
+          "w": "Pacientská aplikace Medevio zatím neumožňuje přidat vlastní rozhraní rozšíření.",
           "c": "Otázka ve formuláři typu požadavku, nebo nativní volba v Medevio."
         },
         {
@@ -418,7 +416,7 @@
           "i": "clock",
           "t": "Spouštění běhu",
           "d": "Webhooky a přímé navázání řetězu po přesunu. Kontrola známých termínů každých 15 minut.",
-          "r": "Doplnit další vlny, noční klid a spolehlivější provozní dohled; interval ověřit v pilotu.",
+          "r": "Doplnit další vlny nabídek, noční klid a spolehlivější provozní dohled; interval ověřit v pilotu.",
           "w": "Bezplatný Vercel pouští plánovanou úlohu nejvýš jednou za 15 minut.",
           "c": "Doplnit logiku dalších vln a ověřit vhodný plán Vercelu."
         },
@@ -428,7 +426,7 @@
           "d": "Klinický API klíč na serveru. Přehled za tajným odkazem.",
           "r": "Klinický klíč pro automatizaci, přihlášení personálu přes Medevio pro přehled.",
           "w": "Jednoduchý přístup pro review.",
-          "c": "Manifest v Connect Console a schválení od Medevio."
+          "c": "Manifest v Connect Console, schválení Medevio a bezpečné ověření personálu i kliniky."
         },
         {
           "i": "db",
@@ -439,40 +437,30 @@
           "c": "Navrhnout obnovu po chybě, souběh, audit a retenci."
         }
       ],
-      "checks": [
-        "API klíč a volání Medevio jen na serveru, bez klíče v prohlížeči nebo aplikačních logách.",
-        "Prohlížeč dostane jen pole, která UI zobrazuje.",
-        "Identita pacienta vychází z podepsaného odkazu. Před přesunem se kontroluje původní rezervace a volný termín.",
-        "Před produkcí ověřit identitu a oprávnění personálu ke konkrétní klinice.",
-        "Odkaz má platnost 24 hodin a po přesunu už nepřesune původní rezervaci. Neobsahuje zobrazené jméno ani zdravotní údaje; před prvním použitím se musí chránit proti přeposlání.",
-        "Webhook a kontrola jsou chráněny tajemstvím; před produkcí řešit únik tajemství z URL a logů.",
-        "Demo neukládá vlastní kopii pacientských dat.",
-        "Testovací klinika s vymyšlenými pacienty bez telefonu a e-mailu."
-      ],
       "metrics": [
         [
-          "i-ext",
-          "chart",
-          "Zachráněná kapacita",
-          "Hodiny získané zpět. Řetěz se počítá až po zaplnění posledního uvolněného termínu; jinak se volno jen posunulo."
+          "i-hum",
+          "user",
+          "Zkrácení čekání",
+          "Kolik pacientů získalo dřívější termín a o kolik dní celkem."
         ],
         [
           "i-med",
           "timer",
           "Podíl a rychlost obsazení",
-          "Podíl znovu obsazených termínů a čas od uvolnění."
+          "Kolik uvolněných termínů se zaplnilo a za jak dlouho od zrušení."
         ],
         [
-          "i-hum",
-          "user",
-          "Zkrácení čekání",
-          "Počet přesunutých pacientů a celkový počet získaných dní."
+          "i-ext",
+          "chart",
+          "Obnovená kapacita v hodinách",
+          "Přesuny samy počet rezervací nezvyšují. Kapacita se počítá až tehdy, když poslední termín v řetězci obsadí běžná rezervace."
         ],
         [
           "i-neg",
           "mail",
-          "Zátěž pro pacienty",
-          "Zprávy na přesun, pozdní potvrzení a odhlášení. Podle nich ladíme nabídky."
+          "Zbytečně obtěžovaní pacienti",
+          "Kolik zpráv odejde na jeden přesun, kolik pacientů potvrdí pozdě a kolik se odhlásí z nabídek. Výsledky pomohou nastavit velikost vln."
         ]
       ],
       "road": [

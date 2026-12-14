@@ -343,7 +343,7 @@ footer p{font-size:14px;color:var(--ink2)}
 </div></header>
 
 <nav class="sec" aria-label="Sekce"><div class="in">
-  <a href="#problem">Problém</a><a href="#simulace">Simulace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Demo a produkce</a><a href="#bezpecnost">Bezpečnost</a><a href="#mereni">Měření</a><a href="#cena">Cena</a><a href="#dal">Co dál</a>
+  <a href="#problem">Problém</a><a href="#simulace">Simulace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Demo a produkce</a><a href="#mereni">Měření</a><a href="#cena">Cena</a><a href="#dal">Co dál</a>
 </div></nav>
 
 <section class="band alt" id="problem"><div class="in">
@@ -414,17 +414,10 @@ footer p{font-size:14px;color:var(--ink2)}
   <div class="dp" id="dp"></div>
 </div></section>
 
-<section class="band" id="bezpecnost"><div class="in two">
-  <div>
-    <h2>{{copy:securityTitle}}</h2>
-    <p class="lead">{{copy:securityLead}}</p>
-    <ul class="checks" id="checks"></ul>
-  </div>
-  <div id="mereni">
-    <h2>{{copy:metricsTitle}}</h2>
-    <p class="lead">{{copy:metricsLead}}</p>
-    <div id="metrics"></div>
-  </div>
+<section class="band" id="mereni"><div class="in">
+  <h2>{{copy:metricsTitle}}</h2>
+  <p class="lead">{{copy:metricsLead}}</p>
+  <div class="two" id="metrics"></div>
 </div></section>
 
 <section class="band alt" id="cena"><div class="in">
@@ -479,7 +472,7 @@ footer p{font-size:14px;color:var(--ink2)}
 const ic=(id)=>`<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const esc=(t)=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=(id)=>document.getElementById(id);
-const {facts,who,whyus,route,edges,edgeGroups,dp,checks,metrics,road}={{copy-data}};
+const {facts,who,whyus,route,edges,edgeGroups,dp,metrics,road}={{copy-data}};
 
 
 $('facts').innerHTML=facts.map(f=>`<div class="fact f-${f.c}"><span class="fic">${ic(f.i)}</span><div><p class="fnum"><strong>${f.n}</strong> ${f.u}</p><p class="fdesc">${f.p}</p></div></div>`).join('');
@@ -507,7 +500,6 @@ $('edges').innerHTML=edgeGroups.map(([g,i,c,ts])=>`<section class="eg eg-${c}"><
 $('dp').innerHTML=dp.map(x=>`<div class="dpc"><h3><span class="ic i-ext">${ic(x.i)}</span>${x.t}</h3><div class="col demo"><h4>Demo teď</h4><p>${x.d}</p></div><div class="col prod"><h4>Produkce</h4><p>${x.r}</p></div><div class="foot"><span><strong>Proč:</strong> ${x.w}</span><span><strong>Cesta na produkci:</strong> ${x.c}</span></div></div>`).join('');
 
 
-$('checks').innerHTML=checks.map(c=>`<li>${ic('check')}<span>${c}</span></li>`).join('');
 
 $('metrics').innerHTML=metrics.map(([c,i,t,p])=>`<div class="metric"><span class="ic ${c}">${ic(i)}</span><div><p><strong>${t}</strong></p><p class="muted">${p}</p></div></div>`).join('');
 

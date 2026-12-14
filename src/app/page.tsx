@@ -24,9 +24,7 @@ export default async function Hub() {
         <div className="hub-hero-inner">
           <p className="eyebrow">{copy.hub.eyebrow}</p>
           <h1>{copy.site.heroTitle}</h1>
-          <p className="hub-lede">
-            {copy.site.heroLead}
-          </p>
+          <p className="hub-lede">{copy.site.heroLead}</p>
         </div>
       </header>
       <main className="hub">
@@ -45,7 +43,7 @@ const ICONS: Record<HubCard["key"], IconName> = {
   simulation: "flask",
 };
 
-function card({ key, title, text, href, note, status }: HubCard) {
+function card({ key, title, text, href, note }: HubCard) {
   const body = (
     <>
       <div className="hub-card-head">
@@ -56,11 +54,6 @@ function card({ key, title, text, href, note, status }: HubCard) {
       </div>
       <p>{text}</p>
       <div className="hub-card-foot">
-        {status ? (
-          <span className={`hub-status status-${status.tone}`}>
-            {status.label}
-          </span>
-        ) : null}
         {note ? (
           <span className="hub-note">
             <Icon name="lock" />
