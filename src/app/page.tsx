@@ -6,35 +6,9 @@ import { type HubCard, hubCards } from "./hub-display";
 import { Icon, type IconName } from "./line-icon";
 import "./hub.css";
 
-// The hub on the root (ticket 11): the product case in short across the full width, then cards for
-// the product case page, the live demo, the clinic and the simulation, all on one desktop screen. Public; the clinic's state appears only with
-// the cookie from the clinic link. It reads settings only, never Medevio, so it loads when Medevio
-// does not.
-
 export const metadata: Metadata = {
   title: copy.site.title,
 };
-
-export default async function Hub() {
-  const access = await hubAccess();
-  const cards = hubCards(access);
-  return (
-    <>
-      <header className="hub-hero">
-        <div className="hub-hero-inner">
-          <p className="eyebrow">{copy.hub.eyebrow}</p>
-          <h1>{copy.site.heroTitle}</h1>
-          <p className="hub-lede">{copy.site.heroLead}</p>
-        </div>
-      </header>
-      <main className="hub">
-        <nav className="hub-cards" aria-label="Rozcestník">
-          {cards.map(card)}
-        </nav>
-      </main>
-    </>
-  );
-}
 
 const ICONS: Record<HubCard["key"], IconName> = {
   spec: "doc",
@@ -43,44 +17,76 @@ const ICONS: Record<HubCard["key"], IconName> = {
   simulation: "flask",
 };
 
-function card({ key, title, text, href, note }: HubCard) {
-  const body = (
+export default async function Hub() {
+  const cards = hubCards(await hubAccess());
+
+  return (
+    <main className="hub">
+      <header className="hub-header">
+        <Link href="/" className="hub-brand">
+          <span className="hub-mark">
+            <Icon name="move" />
+          </span>
+          {copy.hub.name}
+        </Link>
+      </header>
+      <div className="hub-layout">
+        <div className="hub-copy">
+          <p className="hub-kicker">{copy.hub.eyebrow}</p>
+          <h1>{copy.site.heroTitle}</h1>
+          <p className="hub-lede">{copy.site.heroLead}</p>
+          <span className="hub-footer">{copy.hub.footer}</span>
+        </div>
+        <nav className="hub-index" aria-label={copy.hub.index}>
+          <p className="hub-kicker">
+            {copy.hub.index} <span>01 — 04</span>
+          </p>
+          {cards.map((card) => (
+            <Destination key={card.key} card={card} />
+          ))}
+        </nav>
+      </div>
+    </main>
+  );
+}
+
+function Destination({ card }: { card: HubCard }) {
+  const className = `hub-row hub-row-${card.key}${card.href ? "" : " hub-row-locked"}`;
+  const content = (
     <>
-      <div className="hub-card-head">
-        <span className="hub-card-icon">
-          <Icon name={ICONS[key]} />
-        </span>
-        <h2>{title}</h2>
+      <span className="hub-row-icon">
+        <Icon name={ICONS[card.key]} />
+      </span>
+      <div>
+        <h2>{card.title}</h2>
+        <p>{card.text}</p>
       </div>
-      <p>{text}</p>
-      <div className="hub-card-foot">
-        {note ? (
-          <span className="hub-note">
+      <span className="hub-action">
+        {card.note ? (
+          <>
             <Icon name="lock" />
-            {note}
-          </span>
+            {card.note}
+          </>
         ) : (
-          <span className="hub-open">
-            {copy.hub.open} <Icon name="arrow" />
-          </span>
+          <Icon name="arrow" />
         )}
-      </div>
+      </span>
     </>
   );
-  if (!href) {
+
+  if (!card.href) {
+    return <div className={className}>{content}</div>;
+  }
+  if (card.href === "/spec") {
     return (
-      <div key={key} className={`hub-card hub-card-${key} hub-card-closed`}>
-        {body}
-      </div>
+      <a className={className} href={card.href}>
+        {content}
+      </a>
     );
   }
-  return href === "/spec" ? (
-    <a key={key} className={`hub-card hub-card-${key}`} href={href}>
-      {body}
-    </a>
-  ) : (
-    <Link key={key} className={`hub-card hub-card-${key}`} href={href}>
-      {body}
+  return (
+    <Link className={className} href={card.href}>
+      {content}
     </Link>
   );
 }

@@ -9,7 +9,7 @@
     "privateText": "Otevřete stránku odkazem pro svou kliniku."
   },
   "hub": {
-    "eyebrow": "Medevio Connect · Product case",
+    "eyebrow": "Product case / Medevio Connect",
     "open": "Otevřít",
     "specTitle": "Product case",
     "specText": "Proč má řešení smysl, jak funguje a co ověřit v pilotu. Včetně interaktivní ukázky.",
@@ -20,7 +20,10 @@
     "simulationTitle": "Simulace",
     "simulationText": "Skutečný kód, fiktivní klinika. Scénáře porovnávají očekávané a skutečné chování.",
     "locked": "Otevřete odkazem pro kliniku.",
-    "testOnly": "Běží jen nad testovací klinikou."
+    "testOnly": "Běží jen nad testovací klinikou.",
+    "name": "Slot Refill",
+    "index": "Obsah",
+    "footer": "Produktový návrh · testovací klinika"
   },
   "intros": {
     "demo": "Zrušte termín v kalendáři testovací kliniky. Sledujte nabídky a přesuny, nebo rozhodněte za pacienta.",
@@ -528,51 +531,6 @@
         "Údaje pacientů zůstávají v Medevio. Rozšíření nemá vlastní databázi.",
         "Testovací klinika s vymyšlenými pacienty."
       ]
-    }
-  },
-  "hubPrototypes": {
-    "name": "Slot Refill",
-    "switchLabel": "Varianty rozcestníku",
-    "original": "Původní",
-    "variants": {
-      "editorial": "Editorial",
-      "system": "System map",
-      "minimal": "Minimal"
-    },
-    "editorial": {
-      "chapter": "01 / Produktový záměr",
-      "evidence": "02–04 / Ověření řešení",
-      "cta": "Přečíst product case",
-      "visualLabel": "Princip rozšíření · ilustrační příklad",
-      "before": "Před přesunem",
-      "after": "Po přesunu",
-      "earlier": "Bližší termín",
-      "later": "Pozdější termín",
-      "free": "Volno",
-      "booked": "Pacient B",
-      "caption": "Volný termín se posouvá do budoucnosti."
-    },
-    "system": {
-      "label": "Čtyři pohledy na jedno řešení",
-      "roles": {
-        "spec": "Produktový záměr",
-        "demo": "Skutečný průběh",
-        "clinic": "Dopad na kliniku",
-        "simulation": "Ověření chování"
-      },
-      "center": "Uvolněný termín",
-      "flow": [
-        "Zrušení",
-        "Nabídka",
-        "Potvrzení",
-        "Přesun"
-      ],
-      "caption": "Další uvolněný termín může spustit nový cyklus."
-    },
-    "minimal": {
-      "label": "Product case / Medevio Connect",
-      "index": "Obsah",
-      "footer": "Produktový návrh · testovací klinika"
     }
   }
 }
