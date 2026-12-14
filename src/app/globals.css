@@ -6,6 +6,10 @@
   --line: light-dark(#dfe5e4, #283033);
   --med: light-dark(#0b5d63, #5fb3b0);
   --ext: light-dark(#a4883e, #c8a750);
+  /* One colour per part, on the hub's cards and each page's intro. */
+  --spec: var(--med);
+  --demo: var(--ext);
+  --clinic: light-dark(#5b4fb0, #a59cf0);
 }
 
 * {
@@ -91,10 +95,47 @@ main {
   margin-bottom: 24px;
 }
 
+/* What the page shows (page-intro.tsx), in its part's colour and icon from the hub's card. */
 .page-intro {
-  max-width: 72ch;
-  margin: 0 0 20px;
-  color: var(--ink2);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 820px;
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line));
+  border-left: 4px solid var(--tone);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 8%, var(--bg));
+}
+
+.page-intro-demo {
+  --tone: var(--demo);
+}
+
+.page-intro-clinic {
+  --tone: var(--clinic);
+}
+
+.page-intro-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone) 18%, var(--bg));
+  color: var(--tone);
+}
+
+.page-intro-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.page-intro p {
+  margin: 0;
+  align-self: center;
 }
 
 .visually-hidden {

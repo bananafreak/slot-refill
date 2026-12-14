@@ -15,6 +15,7 @@ import { formatPragueDateTime } from "@/lib/prague-time";
 import { readHistory } from "@/lib/run/read-history";
 import { runConfigFromEnv } from "@/lib/run-config";
 import { displayOverview, type Tile } from "../overview-display";
+import { PageIntro } from "../page-intro";
 import { Private } from "../private";
 import { SiteNav } from "../site-nav";
 import { SlotTable } from "./slot-table";
@@ -57,11 +58,11 @@ export default async function ClinicOverview({
       <SiteNav current="clinic" />
       <header className="overview-header">
         <h1 className="visually-hidden">Klinika</h1>
-        <p className="page-intro">
+        <PageIntro tone="clinic">
           Co rozšíření v klinice udělalo: kolik uvolněných termínů znovu
           obsadilo, jak rychle a co to stálo pacienty. Pod čísly je každý
           uvolněný termín na jednom řádku.
-        </p>
+        </PageIntro>
         <dl className="status">
           <div>
             <dt>Stav</dt>

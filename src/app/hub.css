@@ -45,9 +45,6 @@ main.hub {
 }
 
 .hub-cards {
-  --spec: var(--med);
-  --demo: var(--ext);
-  --clinic: light-dark(#5b4fb0, #a59cf0);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
   gap: 20px;

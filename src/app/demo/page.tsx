@@ -22,6 +22,7 @@ import {
 import { runConfigFromEnv } from "@/lib/run-config";
 import { Icon, type IconName } from "../line-icon";
 import { displayRows } from "../overview-display";
+import { PageIntro } from "../page-intro";
 import { Private } from "../private";
 import { SiteNav } from "../site-nav";
 import { cancelAt, resetDemo } from "./actions";
@@ -87,12 +88,12 @@ export default async function DemoPage() {
         <SiteNav current="demo" />
         <header className="demo-header">
           <h1 className="visually-hidden">Živá ukázka</h1>
-          <p className="page-intro">
+          <PageIntro tone="demo">
             Testovací klinika s vymyšlenými pacienty. Zrušte v kalendáři termín:
             rozšíření ho nabídne pacientům s pozdějším termínem stejného typu
             požadavku a kdo první potvrdí, toho přesune. Další dva panely
             ukazují, co rozšíření udělalo a co pacientům přišlo.
-          </p>
+          </PageIntro>
           <ResetDemo reset={resetDemo} pristine={read.pristine} />
         </header>
 

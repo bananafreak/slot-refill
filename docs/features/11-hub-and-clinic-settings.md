@@ -46,5 +46,7 @@ A hub on the root, in three steps:
 - The demo and the clinic open with a short line on what the page shows; the clinic's name and the
   demo's "Testovací klinika" are gone (the heading stays for screen readers), and the demo's header
   line under Reset with them. The product case page lost its "stav k" line.
+- The intro is a callout in its part's colour and icon from the hub's card; the part colours moved
+  from the hub to the root variables so both use them.
 - "Zkontrolovat teď" is gone from the clinic page, which now only reads: the schedule sweeps (spec
   story 9 dropped, ADR-003 amended).
