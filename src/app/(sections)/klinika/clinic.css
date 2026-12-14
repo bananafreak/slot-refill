@@ -1,15 +1,13 @@
 /* The clinic's tabs and its settings tab (ticket 11). */
 .clinic-tabs {
   display: flex;
-  gap: 24px;
+  gap: 8px;
   margin: 0 0 24px;
-  border-bottom: 1px solid var(--line);
 }
 
 .clinic-tabs a {
-  padding: 0 0 10px;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
+  padding: 7px 12px;
+  border-radius: 5px;
   color: var(--ink2);
   text-decoration: none;
 }
@@ -19,8 +17,8 @@
 }
 
 .clinic-tabs a[aria-current="page"] {
-  border-bottom-color: var(--clinic);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--clinic) 13%, transparent);
+  color: var(--clinic);
   font-weight: 600;
 }
 

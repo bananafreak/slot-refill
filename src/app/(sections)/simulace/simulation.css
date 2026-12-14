@@ -1,12 +1,19 @@
 /* The simulation's page (ticket 12): a summary, the findings, one card per scenario. */
 main.simulation {
-  max-width: 980px;
+  max-width: 1180px;
   --tone: var(--simulation);
 }
 
 .sim-summary {
   margin: 0 0 32px;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
   font-size: 18px;
+}
+
+.sim-summary b {
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
 }
 
 .sim-heading,
@@ -17,10 +24,9 @@ main.simulation {
 }
 
 .sim-findings {
-  padding: 4px 24px 12px;
-  border: 1px solid color-mix(in srgb, var(--ext) 40%, var(--line));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--ext) 7%, var(--bg));
+  padding: 0 0 12px;
+  border: 0;
+  border-radius: 0;
 }
 
 .sim-findings h2 {
@@ -51,9 +57,8 @@ main.simulation {
 
 .sim-scenario {
   margin: 0 0 20px;
-  padding: 20px 24px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
   scroll-margin-top: 16px;
 }
 
@@ -85,7 +90,7 @@ main.simulation {
 .sim-verdict {
   display: inline-block;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: 5px;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -189,7 +194,7 @@ main.simulation {
 
 @media (max-width: 600px) {
   .sim-scenario {
-    padding: 16px;
+    padding: 18px 0;
   }
 
   .sim-checks td:first-child {

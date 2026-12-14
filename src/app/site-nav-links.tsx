@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { HubCard } from "./hub-display";
+import { Icon } from "./line-icon";
+import { SITE_NAV_STYLE } from "./site-nav-style";
 
 // The menu's links: the layout keeps them across a move, so the current part comes from the path.
 
@@ -15,13 +17,15 @@ export function SiteNavLinks({ items }: { items: Item[] }) {
     <div
       className={path === "/demo" ? "site-nav-frame wide" : "site-nav-frame"}
     >
+      <style>{SITE_NAV_STYLE}</style>
       <nav className="site-nav" aria-label="Menu">
         <Link href="/" className="site-nav-home">
-          Medevio Connect
+          <span className="site-nav-mark"><Icon name="move" /></span>
+          Slot Refill
         </Link>
         <ul>
           {items.map(({ key, title, href, note }) => (
-            <li key={key}>
+            <li key={key} className={`site-nav-${key}`}>
               {href === null ? (
                 <span className="site-nav-closed" title={note}>
                   {title}

@@ -7,21 +7,25 @@ import { Icon, type IconName } from "./line-icon";
 
 type Part = "demo" | "clinic" | "clinic-settings" | "simulation";
 
-const INTRO: Record<Part, { icon: IconName; text: string }> = {
+const INTRO: Record<Part, { icon: IconName; title: string; text: string }> = {
   demo: {
     icon: "play",
+    title: copy.hub.demoTitle,
     text: copy.intros.demo,
   },
   clinic: {
     icon: "chart",
+    title: copy.hub.clinicTitle,
     text: copy.intros.clinic,
   },
   simulation: {
     icon: "flask",
+    title: copy.hub.simulationTitle,
     text: copy.intros.simulation,
   },
   "clinic-settings": {
     icon: "chart",
+    title: "Nastavení kliniky",
     text: copy.intros.clinicSettings,
   },
 };
@@ -34,13 +38,16 @@ const TONE: Record<Part, "demo" | "clinic" | "simulation"> = {
 };
 
 export function PageIntro({ part }: { part: Part }) {
-  const { icon, text } = INTRO[part];
+  const { icon, title, text } = INTRO[part];
   return (
     <div className={`page-intro page-intro-${TONE[part]}`}>
       <span className="page-intro-icon" aria-hidden="true">
         <Icon name={icon} />
       </span>
-      <p>{text}</p>
+      <div>
+        <h1>{title}</h1>
+        <p>{text}</p>
+      </div>
     </div>
   );
 }

@@ -84,14 +84,14 @@ export default async function DemoPage() {
     <DemoLive arrival={arrival}>
       <main className="demo">
         <header className="demo-header">
-          <h1 className="visually-hidden">Živá ukázka</h1>
+
           <PageIntro part="demo" />
           <ResetDemo reset={resetDemo} pristine={read.pristine} />
         </header>
 
         <div className="demo-grid">
           <section className="pane" aria-labelledby="pane-calendar">
-            <h2 id="pane-calendar">Kalendář kliniky</h2>
+            <h2 id="pane-calendar"><Icon name="freed" />Kalendář kliniky</h2>
             <p className="pane-sub">
               {[...new Set(calendarNames.values())].join(", ")} · povolené typy,{" "}
               {WINDOW_DAYS} dní dopředu
@@ -141,13 +141,13 @@ export default async function DemoPage() {
           </section>
 
           <section className="pane" aria-labelledby="pane-steps">
-            <h2 id="pane-steps">{copy.demo.stepsTitle}</h2>
+            <h2 id="pane-steps"><Icon name="move" />{copy.demo.stepsTitle}</h2>
             <p className="pane-sub">{copy.demo.stepsLead}</p>
             <DemoTrace rows={rows} />
           </section>
 
           <section className="pane" aria-labelledby="pane-patients">
-            <h2 id="pane-patients">Pacienti s nabídkou</h2>
+            <h2 id="pane-patients"><Icon name="user" />Pacienti s nabídkou</h2>
             <p className="pane-sub">{copy.demo.patientsLead}</p>
             <OfferPreview
               offers={demo.offers.map((offer) => ({
