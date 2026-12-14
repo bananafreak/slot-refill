@@ -44,8 +44,8 @@ export async function readDemo(
       filter: {
         since: now.toISOString(),
         until: until.toISOString(),
+        // Every type: the calendar shows the ones never offered too.
         canceled: false,
-        patientRequestFilter: { userECRFIds: config.eligibleTypeIds },
       },
     }),
     findSeededPatients(medevio),
@@ -54,16 +54,18 @@ export async function readDemo(
         since: now.toISOString(),
         until: until.toISOString(),
         canceled: true,
-        patientRequestFilter: { userECRFIds: config.eligibleTypeIds },
       },
       pagination: { limit: 100 },
     }),
   ]);
-  const appointments = rows.map((row) => ({
-    ...toBooking(row),
-    patientId: row.patientRequest?.patientId ?? null,
-    typeId: row.patientRequest?.userECRF.id ?? null,
-  }));
+  // Only appointments with a request: a time blocked in the calendar has no patient to show.
+  const appointments = rows
+    .filter((row) => row.patientRequest)
+    .map((row) => ({
+      ...toBooking(row),
+      patientId: row.patientRequest?.patientId ?? null,
+      typeId: row.patientRequest?.userECRF.id ?? null,
+    }));
   return {
     clinicName: clinic.name,
     calendarNames: new Map(context.calendars.map((c) => [c.id, c.name])),
@@ -73,6 +75,18 @@ export async function readDemo(
       history,
       appointments,
       Object.values(seeded).map((patient) => patient.id),
+      config.eligibleTypeIds,
+      cancelled.flatMap((row) =>
+        row.patientRequest
+          ? [
+              {
+                start: row.start,
+                calendarId: row.calendarId,
+                typeId: row.patientRequest.userECRF.id,
+              },
+            ]
+          : [],
+      ),
     ),
   };
 }

@@ -35,6 +35,8 @@ describe("the calendar pane", () => {
     const demo = buildDemo(
       history({ cancelled: [eva.cancelled], requests: [eva.request, jana] }),
       [{ ...booked(JANA_AT, at("2026-12-01T09:00"), "Jana"), typeId: EXAM }],
+      [],
+      [EXAM],
     );
     expect(demo.calendar).toEqual([
       {
@@ -44,6 +46,7 @@ describe("the calendar pane", () => {
         offered: 1,
         cancellable: false,
         typeId: EXAM,
+        offerable: true,
       },
       {
         start: JANA_AT,
@@ -52,6 +55,7 @@ describe("the calendar pane", () => {
         offered: 0,
         cancellable: false,
         typeId: EXAM,
+        offerable: true,
       },
     ]);
   });
@@ -71,6 +75,8 @@ describe("the calendar pane", () => {
         bookings: [petr.booking],
       }),
       [{ ...petr.booking, typeId: EXAM }],
+      [],
+      [EXAM],
     );
     expect(demo.calendar).toEqual([
       {
@@ -80,6 +86,7 @@ describe("the calendar pane", () => {
         offered: 0,
         cancellable: false,
         typeId: EXAM,
+        offerable: true,
       },
       {
         start: PETR_OLD,
@@ -88,6 +95,7 @@ describe("the calendar pane", () => {
         offered: 0,
         cancellable: false,
         typeId: EXAM,
+        offerable: true,
       },
     ]);
   });
@@ -153,6 +161,46 @@ describe("the offered patients pane", () => {
         state: "waiting",
         typeId: EXAM,
         appointment: JANA_AT,
+      },
+    ]);
+  });
+});
+
+describe("types that are never offered", () => {
+  it("shows an appointment of a type outside the eligible ones as one the extension never offers", () => {
+    const demo = buildDemo(
+      history(),
+      [
+        {
+          ...booked(JANA_AT, at("2026-12-01T09:00"), "Karel"),
+          typeId: "type-blood",
+        },
+      ],
+      [],
+      [EXAM],
+    );
+    expect(demo.calendar.map((e) => [e.patient, e.offerable])).toEqual([
+      ["Karel", false],
+    ]);
+  });
+
+  it("shows such an appointment, once cancelled, as a free time nobody is offered", () => {
+    const demo = buildDemo(
+      history(),
+      [],
+      [],
+      [EXAM],
+      [{ start: JANA_AT, calendarId: "calendar-1", typeId: "type-blood" }],
+    );
+    expect(demo.calendar).toEqual([
+      {
+        start: JANA_AT,
+        kind: "freed",
+        patient: null,
+        offered: 0,
+        cancellable: false,
+        typeId: "type-blood",
+        offerable: false,
       },
     ]);
   });

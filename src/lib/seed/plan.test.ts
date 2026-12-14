@@ -2,13 +2,18 @@ import { describe, expect, it } from "vitest";
 import {
   nextAppointment,
   planSeed,
+  ROLE_TYPE,
   type SeedInput,
+  type SeedRole,
   type SeedStep,
+  type SeedType,
   type Slot,
 } from "./plan.ts";
 
 const ELIGIBLE = "eligible-type";
 const FOLLOW_UP = "follow-up-type";
+const WORK = "work-check-type";
+const DRIVING = "driving-check-type";
 const INTEREST = "interest-tag";
 const CALENDAR = "calendar-1";
 
@@ -62,9 +67,22 @@ const ALL_ROLES = [
   "soon5",
 ] as const;
 
+const TYPE_IDS: Record<SeedType, string> = {
+  eligible: ELIGIBLE,
+  work: WORK,
+  driving: DRIVING,
+  followUp: FOLLOW_UP,
+};
+
+/** A request of the role's own type, its appointment long past. */
+const served = (role: SeedRole) => [request(TYPE_IDS[ROLE_TYPE[role]])];
+
 /** Every patient but the one who cancels, with a request whose appointment is long past. */
 const everyoneServed = Object.fromEntries(
-  ALL_ROLES.map((role) => [role, [request(ELIGIBLE)]]),
+  [...ALL_ROLES, "followUp2", "followUp3"].map((role) => [
+    role,
+    served(role as SeedRole),
+  ]),
 );
 
 const bookedAt = (plan: { steps: SeedStep[] }) =>
@@ -73,11 +91,31 @@ const bookedAt = (plan: { steps: SeedStep[] }) =>
     step.kind === "book" && step.slot.start,
   ]);
 
+/** A 20-minute type's slots: Tuesdays and Thursdays at 13:00 and 14:00 Prague. */
+const SHORT_SLOTS: Slot[] = CALENDAR_SLOTS.map((s) => {
+  const start = new Date(new Date(s.start).getTime() + 3 * 60 * 60_000);
+  return {
+    ...s,
+    start: start.toISOString(),
+    end: new Date(start.getTime() + 20 * 60_000).toISOString(),
+  };
+});
+
+/** Room for the second and third follow-up when a test gives the first one its own slots. */
+const LATER_FOLLOW_UPS = [
+  slot("2026-12-16T15:00:00.000Z"),
+  slot("2026-12-16T16:00:00.000Z"),
+];
+
 function input(overrides: Partial<SeedInput> = {}): SeedInput {
   return {
     now: NOW,
     eligibleTypeId: ELIGIBLE,
+    workTypeId: WORK,
+    drivingTypeId: DRIVING,
     followUpTypeId: FOLLOW_UP,
+    workSlots: SHORT_SLOTS,
+    drivingSlots: SHORT_SLOTS,
     interestTagId: INTEREST,
     minLeadHours: 3,
     existing: {},
@@ -123,31 +161,49 @@ describe("planSeed", () => {
     ]);
   });
 
-  it("books five more later candidates, on the Thursdays between the weekly ones", () => {
-    const booked = Object.fromEntries(bookedAt(planSeed(input())));
+  it("books five more later candidates of the two other eligible types, on the Thursdays between", () => {
+    const plan = planSeed(input());
+    const booked = (role: string) =>
+      plan.steps.find((step) => step.role === role && step.kind === "book");
     expect(
-      ["later7", "later8", "later9", "later10", "later11"].map(
-        (r) => booked[r],
-      ),
+      ["later7", "later8", "later9", "later10", "later11"].map((r) => {
+        const step = booked(r);
+        return step?.kind === "book" && [step.typeId, step.slot.start];
+      }),
     ).toEqual([
-      "2026-12-24T09:00:00.000Z",
-      "2026-12-31T09:00:00.000Z",
-      "2027-01-07T09:00:00.000Z",
-      "2027-01-14T09:00:00.000Z",
-      "2027-01-21T09:00:00.000Z",
+      [WORK, "2026-12-24T12:00:00.000Z"],
+      [DRIVING, "2026-12-31T12:00:00.000Z"],
+      [WORK, "2027-01-07T12:00:00.000Z"],
+      [DRIVING, "2027-01-14T12:00:00.000Z"],
+      [WORK, "2027-01-21T12:00:00.000Z"],
     ]);
   });
 
-  it("books five appointments to cancel on the next slots after the freed one nobody else took", () => {
-    const booked = Object.fromEntries(bookedAt(planSeed(input())));
+  it("books three appointments of the type that cannot be moved, none of them a candidate", () => {
+    const plan = planSeed(input());
+    const followUps = plan.steps.filter(
+      (step) => step.kind === "book" && step.typeId === FOLLOW_UP,
+    );
+    expect(followUps.map((step) => step.role)).toEqual([
+      "followUp",
+      "followUp2",
+      "followUp3",
+    ]);
+  });
+
+  it("books five appointments to cancel, of all three eligible types, on the next slots nobody took", () => {
+    const plan = planSeed(input());
     expect(
-      ["soon1", "soon2", "soon3", "soon4", "soon5"].map((r) => booked[r]),
+      ["soon1", "soon2", "soon3", "soon4", "soon5"].map((r) => {
+        const step = plan.steps.find((s) => s.role === r);
+        return step?.kind === "book" && [step.typeId, step.slot.start];
+      }),
     ).toEqual([
-      "2026-12-15T10:00:00.000Z",
-      "2026-12-17T09:00:00.000Z",
-      "2026-12-17T10:00:00.000Z",
-      "2026-12-22T10:00:00.000Z",
-      "2026-12-24T10:00:00.000Z",
+      [ELIGIBLE, "2026-12-15T10:00:00.000Z"],
+      [WORK, "2026-12-15T12:00:00.000Z"],
+      [DRIVING, "2026-12-15T13:00:00.000Z"],
+      [ELIGIBLE, "2026-12-17T09:00:00.000Z"],
+      [WORK, "2026-12-17T12:00:00.000Z"],
     ]);
   });
 
@@ -168,7 +224,8 @@ describe("planSeed", () => {
       input({
         followUpSlots: [
           slot("2026-12-15T08:00:00.000Z"),
-          slot("2026-12-15T12:00:00.000Z"),
+          slot("2026-12-15T14:30:00.000Z"),
+          ...LATER_FOLLOW_UPS,
         ],
       }),
     );
@@ -176,7 +233,7 @@ describe("planSeed", () => {
       role: "followUp",
       kind: "book",
       typeId: FOLLOW_UP,
-      slot: slot("2026-12-15T12:00:00.000Z"),
+      slot: slot("2026-12-15T14:30:00.000Z"),
     });
   });
 
@@ -190,6 +247,7 @@ describe("planSeed", () => {
               slot("2026-12-15T10:00:00.000Z"),
               slot("2026-12-15T10:15:00.000Z"),
               slot("2026-12-15T11:00:00.000Z"),
+              ...LATER_FOLLOW_UPS,
             ],
           }),
         ),
@@ -241,10 +299,9 @@ describe("planSeed", () => {
           tagged2: [request(ELIGIBLE)],
           followUp: [request(FOLLOW_UP)],
           ...Object.fromEntries(
-            ALL_ROLES.filter((r) => !r.match(/^later[1-6]$/)).map((r) => [
-              r,
-              [request(ELIGIBLE)],
-            ]),
+            [...ALL_ROLES, "followUp2", "followUp3"]
+              .filter((r) => !r.match(/^later[1-6]$/))
+              .map((r) => [r, served(r as SeedRole)]),
           ),
         },
       }),

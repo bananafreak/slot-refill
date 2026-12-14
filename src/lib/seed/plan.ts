@@ -37,13 +37,47 @@ const LATER_ROLES = [
 const SOON_ROLES = ["soon1", "soon2", "soon3", "soon4", "soon5"] as const;
 /** Candidates with the interest tag and no appointment. */
 const TAGGED_ROLES = ["tagged1", "tagged2"] as const;
+/** Requests of the type that is never moved (not eligible): never candidates, never offered. */
+const FOLLOW_UP_ROLES = ["followUp", "followUp2", "followUp3"] as const;
+
+/**
+ * The seed's request types (ticket 10): three eligible ones, so a freed slot goes only to its own
+ * type's candidates, and one that is never moved.
+ */
+export type SeedType = "eligible" | "work" | "driving" | "followUp";
+
+/** Each role's type: the weekly candidates and the patient who cancels take the main one. */
+export const ROLE_TYPE: Record<SeedRole, SeedType> = {
+  freed: "eligible",
+  later1: "eligible",
+  later2: "eligible",
+  later3: "eligible",
+  later4: "eligible",
+  later5: "eligible",
+  later6: "eligible",
+  later7: "work",
+  later8: "driving",
+  later9: "work",
+  later10: "driving",
+  later11: "work",
+  soon1: "eligible",
+  soon2: "work",
+  soon3: "driving",
+  soon4: "eligible",
+  soon5: "work",
+  tagged1: "eligible",
+  tagged2: "eligible",
+  followUp: "followUp",
+  followUp2: "followUp",
+  followUp3: "followUp",
+};
 
 export type SeedRole =
   | "freed"
   | (typeof LATER_ROLES)[number]
   | (typeof TAGGED_ROLES)[number]
   | (typeof SOON_ROLES)[number]
-  | "followUp";
+  | (typeof FOLLOW_UP_ROLES)[number];
 
 export type SeedStep =
   /** Create a request with an appointment on the slot. */
@@ -54,6 +88,8 @@ export type SeedStep =
 export type SeedInput = {
   now: Date;
   eligibleTypeId: string;
+  workTypeId: string;
+  drivingTypeId: string;
   followUpTypeId: string;
   interestTagId: string;
   /** No slot starting sooner is offered (MIN_LEAD_HOURS), so an appointment that close is spent. */
@@ -61,6 +97,8 @@ export type SeedInput = {
   /** The requests of each seeded patient in the clinic; a role without an entry is not imported. */
   existing: Partial<Record<SeedRole, SeededRequest[]>>;
   eligibleSlots: Slot[];
+  workSlots: Slot[];
+  drivingSlots: Slot[];
   followUpSlots: Slot[];
   /**
    * Cancelled appointments ahead, of any cycle: a free slot overlapping one of these times is
@@ -96,7 +134,19 @@ export function nextAppointment<T extends { start: string }>(
 }
 
 export function planSeed(input: SeedInput): SeedPlan {
-  const { existing, eligibleTypeId, followUpTypeId } = input;
+  const { existing, eligibleTypeId } = input;
+  const typeIds: Record<SeedType, string> = {
+    eligible: eligibleTypeId,
+    work: input.workTypeId,
+    driving: input.drivingTypeId,
+    followUp: input.followUpTypeId,
+  };
+  const slotsOf: Record<SeedType, Slot[]> = {
+    eligible: input.eligibleSlots,
+    work: input.workSlots,
+    driving: input.drivingSlots,
+    followUp: input.followUpSlots,
+  };
   const steps: SeedStep[] = [];
   // One patient per time: the request types share the calendar, so a slot overlapping one booked
   // here is gone for the next role, whatever its type.
@@ -117,8 +167,12 @@ export function planSeed(input: SeedInput): SeedPlan {
             toMs(slot.start) < taken.end && taken.start < toMs(slot.end),
         ),
     );
-  const hasRequest = (role: SeedRole, typeId: string) =>
-    existing[role]?.some((request) => request.typeId === typeId) ?? false;
+  const typeOf = (role: SeedRole) => typeIds[ROLE_TYPE[role]];
+  const hasRequest = (role: SeedRole) =>
+    existing[role]?.some((request) => request.typeId === typeOf(role)) ?? false;
+  /** The role's first free slot of its type from `from` on. */
+  const bookFrom = (role: SeedRole, from: number) =>
+    book(role, typeOf(role), firstFrom(unused(slotsOf[ROLE_TYPE[role]]), from));
 
   // The one rule that runs every cycle: an appointment to cancel beyond the lead time.
   const now = input.now.getTime();
@@ -154,19 +208,18 @@ export function planSeed(input: SeedInput): SeedPlan {
     used.push({ start, end: start + 1 });
   }
   for (const [index, role] of LATER_ROLES.entries()) {
-    if (hasRequest(role, eligibleTypeId)) continue;
-    const from =
+    if (hasRequest(role)) continue;
+    bookFrom(
+      role,
       toMs(freedStart) +
-      (index < 6 ? (index + 1) * WEEK : (index - 5) * WEEK + 2 * DAY);
-    book(role, eligibleTypeId, firstFrom(unused(input.eligibleSlots), from));
+        (index < 6 ? (index + 1) * WEEK : (index - 5) * WEEK + 2 * DAY),
+    );
   }
   for (const role of SOON_ROLES) {
-    if (hasRequest(role, eligibleTypeId)) continue;
-    const after = toMs(freedStart) + 1;
-    book(role, eligibleTypeId, firstFrom(unused(input.eligibleSlots), after));
+    if (!hasRequest(role)) bookFrom(role, toMs(freedStart) + 1);
   }
   for (const role of TAGGED_ROLES) {
-    if (hasRequest(role, eligibleTypeId)) continue;
+    if (hasRequest(role)) continue;
     steps.push({
       role,
       kind: "tag",
@@ -174,13 +227,8 @@ export function planSeed(input: SeedInput): SeedPlan {
       tagId: input.interestTagId,
     });
   }
-  if (!hasRequest("followUp", followUpTypeId)) {
-    const afterFreed = toMs(freedStart) + 1;
-    book(
-      "followUp",
-      followUpTypeId,
-      firstFrom(unused(input.followUpSlots), afterFreed),
-    );
+  for (const role of FOLLOW_UP_ROLES) {
+    if (!hasRequest(role)) bookFrom(role, toMs(freedStart) + 1);
   }
   return { freedStart, steps };
 }

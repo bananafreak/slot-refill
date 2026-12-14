@@ -48,14 +48,14 @@ export async function findAppointmentToCancel(
 }
 
 /**
- * A seeded patient's active appointment of an eligible type starting at `start`, for the demo's
- * cancel button on any test appointment (ticket 10). Null when no seeded patient holds that time.
+ * A seeded patient's active appointment of any type starting at `start`, for the demo's cancel
+ * button on any test appointment (ticket 10), with its request type: only an eligible one brings
+ * offers. Null when no seeded patient holds that time.
  */
 export async function findSeededAppointmentAt(
   medevio: MedevioClient,
   start: string,
-  eligibleTypeIds: string[],
-): Promise<AppointmentToCancel | null> {
+): Promise<(AppointmentToCancel & { typeId: string }) | null> {
   const seeded = await findSeededPatients(medevio);
   const seededPatientIds = Object.values(seeded).map((patient) => patient.id);
   const at = Date.parse(start);
@@ -66,7 +66,6 @@ export async function findSeededAppointmentAt(
         since: new Date(at).toISOString(),
         until: new Date(at + 60_000).toISOString(),
         canceled: false,
-        patientRequestFilter: { userECRFIds: eligibleTypeIds },
       },
       pagination: { limit: 100 },
     },
@@ -83,6 +82,7 @@ export async function findSeededAppointmentAt(
     start: row.start,
     patientId: row.patientRequest.patientId,
     seededPatientIds,
+    typeId: row.patientRequest.userECRF.id,
   };
 }
 

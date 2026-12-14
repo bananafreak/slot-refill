@@ -109,6 +109,10 @@ start the flow; "Reset" brings the test clinic back to its seeded start.
   strong "Beru", taken ones in a line, "Nechci" and "Neposílat" as quiet links, end states as an
   icon and a heading. Pavel's run showed Jana's open page without a newly freed time: the pages
   still to answer now reload after a new wave too.
+- Request types (2026-12-14, Pavel's go): the seed spreads the patients over three eligible types
+  and one never offered (ticket 02). The calendar shows every type; one never offered carries a
+  lock and "nelze nabídnout", and once cancelled stays as a free time nobody is offered. "Zrušit"
+  works on it too, without waiting for offers.
 - Reset (2026-12-13, Pavel's go): deleted the 10 patients, seeded the 20; Eva's appointment to
   cancel is Tue 15 Dec 9:00.
 

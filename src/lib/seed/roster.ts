@@ -13,6 +13,9 @@ export const TEST_CLINIC_SLUG = "connect-test-pavel-bukartyk";
 export const SEED_TYPES = {
   eligible: "a62ea4f5-4f75-427f-8f0e-d93b66aa7d23", // Objednání vyšetření
   followUp: "cd016512-2ca5-4a87-bf3d-3e870b483764", // Objednání na odběr
+  // Two more eligible types (ticket 10): a freed slot goes only to its own type's candidates.
+  work: "6308ee61-017f-41b8-95c0-22d2b5177cb3", // Pracovně-lékařská prohlídka
+  driving: "f751f4ff-616a-4b3b-852a-d540642f6cef", // Posudek o zdravotní způsobilosti k řízení vozidla
 } as const;
 
 export type SeedPatient = {
@@ -167,6 +170,21 @@ export const SEED_PATIENTS: Record<SeedRole, SeedPatient> = {
     name: "Karel",
     surname: "Odběrový",
     dob: "1969-09-08",
+    sex: "MALE",
+  },
+  // Two more of the type that is never moved, to see it is never offered (ticket 10).
+  followUp2: {
+    externalId: "follow-up-2",
+    name: "Božena",
+    surname: "Nalačno",
+    dob: "1958-05-19",
+    sex: "FEMALE",
+  },
+  followUp3: {
+    externalId: "follow-up-3",
+    name: "Vojtěch",
+    surname: "Odběrný",
+    dob: "1975-10-02",
     sex: "MALE",
   },
 };

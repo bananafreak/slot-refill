@@ -13,8 +13,8 @@ import {
   type Setup,
   toSeededRequest,
 } from "./clinic.ts";
-import { planSeed, type SeedRole, type SeedStep } from "./plan.ts";
-import { SEED_PATIENTS, SEED_SOURCE, SEED_TYPES } from "./roster.ts";
+import { planSeed, ROLE_TYPE, type SeedRole, type SeedStep } from "./plan.ts";
+import { SEED_PATIENTS, SEED_SOURCE } from "./roster.ts";
 
 // The seed run (ticket 02): reads the test clinic, plans what is missing, and with `write`
 // creates it. Prints the plan and the roster's state, from which a cycle's candidates are counted
@@ -45,6 +45,8 @@ async function readRoster(
     if (!patient) continue;
     requests[role] = await readRequests(medevio, patient.id, [
       setup.eligibleTypeId,
+      setup.workTypeId,
+      setup.drivingTypeId,
       setup.followUpTypeId,
     ]);
   }
@@ -75,9 +77,9 @@ function printRoster(state: RosterState) {
 }
 
 function describe(step: SeedStep): string {
-  const who = `${step.role.padEnd(8)} ${patientName(step.role)}`;
+  const who = `${step.role.padEnd(9)} ${patientName(step.role)}`;
   return step.kind === "book"
-    ? `${who}: book ${step.typeId === SEED_TYPES.eligible ? "eligible" : "follow-up"} ${inPrague(step.slot.start)}`
+    ? `${who}: book ${ROLE_TYPE[step.role]} ${inPrague(step.slot.start)}`
     : `${who}: eligible request without an appointment, interest tag`;
 }
 
@@ -148,31 +150,28 @@ async function planNow(medevio: MedevioClient) {
   );
   const now = new Date();
   const until = new Date(now.getTime() + SEARCH_DAYS * DAY);
-  const [eligibleSlots, followUpSlots, freedInPlay] = await Promise.all([
-    readAvailableSlots(
-      medevio,
-      setup.eligibleTypeId,
-      setup.calendarId,
-      now,
-      until,
-    ),
-    readAvailableSlots(
-      medevio,
-      setup.followUpTypeId,
-      setup.calendarId,
-      now,
-      until,
-    ),
-    readCancelledTimes(medevio, setup.calendarId, now, until),
-  ]);
+  const slots = (typeId: string) =>
+    readAvailableSlots(medevio, typeId, setup.calendarId, now, until);
+  const [eligibleSlots, workSlots, drivingSlots, followUpSlots, freedInPlay] =
+    await Promise.all([
+      slots(setup.eligibleTypeId),
+      slots(setup.workTypeId),
+      slots(setup.drivingTypeId),
+      slots(setup.followUpTypeId),
+      readCancelledTimes(medevio, setup.calendarId, now, until),
+    ]);
   const plan = planSeed({
     now,
     eligibleTypeId: setup.eligibleTypeId,
+    workTypeId: setup.workTypeId,
+    drivingTypeId: setup.drivingTypeId,
     followUpTypeId: setup.followUpTypeId,
     interestTagId: setup.interestTagId,
     minLeadHours: minLeadHours(),
     existing,
     eligibleSlots,
+    workSlots,
+    drivingSlots,
     followUpSlots,
     freedInPlay,
   });

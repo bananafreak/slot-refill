@@ -27,6 +27,14 @@ demo, ticket 10, showed each offer page; dropped 2026-12-14), all in the one sha
 - 2 requests of the eligible type with the interest tag and no appointment;
 - 1 follow-up: a request of a non-eligible type after the freed slot, never a candidate.
 
+Since ticket 10 (2026-12-14) the roster has 22 patients over four request types in the one
+calendar: "Objednání vyšetření" for the patient who cancels, the six weekly candidates, two of
+the five appointments to cancel and the tagged requests; "Pracovně-lékařská prohlídka" and
+"Posudek o zdravotní způsobilosti k řízení vozidla" (both eligible, 20 minutes) for the five
+Thursday candidates and three appointments to cancel; "Objednání na odběr" (never eligible) for
+three patients. A freed slot goes only to its own type's candidates. The seed checks every type
+against `ELIGIBLE_REQUEST_TYPE_IDS` and the shared calendar before a reset deletes anything.
+
 No patient starts with an answer (opt-out, late acceptance): behaviour comes from Pavel's clicks.
 Time thins the pool: a candidate whose appointment the freed slot passes drops out, so three
 cycles fit a day or two; then reset.

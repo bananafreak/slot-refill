@@ -155,6 +155,17 @@ main.demo {
   color: var(--med);
 }
 
+/* A type the extension never offers: a lock, muted, and a freed one without the pulse. */
+.demo-calendar .never-offered .icon,
+.demo-calendar .never-offered small {
+  color: var(--ink2);
+}
+
+.demo-calendar .freed.never-offered {
+  background: light-dark(#f1f4f3, #182022);
+  animation: none;
+}
+
 /* Trace: one line per freed slot with what matters; the steps behind a click. */
 .demo-trace {
   list-style: none;

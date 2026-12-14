@@ -160,6 +160,8 @@ export async function readCancelledTimes(
 
 export type Setup = {
   eligibleTypeId: string;
+  workTypeId: string;
+  drivingTypeId: string;
   followUpTypeId: string;
   calendarId: string;
   interestTagId: string;
@@ -174,27 +176,34 @@ export async function readSetup(medevio: MedevioClient): Promise<Setup> {
     return found;
   };
   const eligible = requestType(SEED_TYPES.eligible);
+  const work = requestType(SEED_TYPES.work);
+  const driving = requestType(SEED_TYPES.driving);
   const followUp = requestType(SEED_TYPES.followUp);
   const eligibleIds = (process.env.ELIGIBLE_REQUEST_TYPE_IDS ?? "")
     .split(",")
     .map((id) => id.trim())
     .filter(Boolean);
-  if (eligibleIds.length > 0 && !eligibleIds.includes(eligible.id)) {
-    throw new Error(
-      `ELIGIBLE_REQUEST_TYPE_IDS lacks ${eligible.name} ${eligible.id}`,
-    );
+  for (const type of [eligible, work, driving]) {
+    if (eligibleIds.length > 0 && !eligibleIds.includes(type.id)) {
+      throw new Error(
+        `ELIGIBLE_REQUEST_TYPE_IDS lacks ${type.name} ${type.id}`,
+      );
+    }
   }
   if (eligibleIds.includes(followUp.id)) {
     throw new Error(`The follow-up type ${followUp.id} must not be eligible`);
   }
   const calendarId = eligible.calendarIds[0];
-  if (!calendarId || !followUp.calendarIds.includes(calendarId)) {
-    throw new Error(
-      "The eligible and the follow-up type need one shared calendar",
-    );
+  if (
+    !calendarId ||
+    [work, driving, followUp].some((t) => !t.calendarIds.includes(calendarId))
+  ) {
+    throw new Error("The seed's request types need one shared calendar");
   }
   return {
     eligibleTypeId: eligible.id,
+    workTypeId: work.id,
+    drivingTypeId: driving.id,
     followUpTypeId: followUp.id,
     calendarId,
     interestTagId: findExtensionTags(context.tags).interest,

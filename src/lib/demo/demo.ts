@@ -22,6 +22,15 @@ export type CalendarEntry = {
   cancellable: boolean;
   /** The request type; a freed slot goes only to candidates of its own type. */
   typeId: string | null;
+  /** Of an eligible type: the extension offers this time when it frees. */
+  offerable: boolean;
+};
+
+/** A cancelled appointment ahead, as the calendar search returns it. */
+export type CancelledAhead = {
+  start: string;
+  calendarId: string;
+  typeId: string;
 };
 
 /** An appointment ahead; `patientId` decides whether the demo may cancel it. */
@@ -84,11 +93,21 @@ export function buildDemo(
   history: History,
   appointments: Appointment[],
   seededPatientIds: string[] = [],
+  eligibleTypeIds: string[] = [],
+  cancelledAhead: CancelledAhead[] = [],
 ): Demo {
   const { slots: rows } = buildOverview(history);
   const seeded = new Set(seededPatientIds);
+  const eligible = new Set(eligibleTypeIds);
   return {
-    calendar: calendar(appointments, rows, history, seeded),
+    calendar: calendar(
+      appointments,
+      rows,
+      history,
+      seeded,
+      eligible,
+      cancelledAhead,
+    ),
     rows,
     offers: liveOffers(history, history.now),
   };
@@ -99,10 +118,13 @@ function calendar(
   rows: SlotRow[],
   history: History,
   seeded: Set<string>,
+  eligible: Set<string>,
+  cancelledAhead: CancelledAhead[],
 ): CalendarEntry[] {
   const now = history.now;
-  const sameTime = (row: SlotRow, b: { calendarId: string; start: string }) =>
-    row.calendarId === b.calendarId && ms(row.start) === ms(b.start);
+  type At = { calendarId: string; start: string };
+  const sameTime = (a: At, b: At) =>
+    a.calendarId === b.calendarId && ms(a.start) === ms(b.start);
   const booked = appointments
     .filter((b) => ms(b.start) >= now.getTime())
     .map((b): CalendarEntry => {
@@ -116,6 +138,7 @@ function calendar(
         offered: 0,
         cancellable: b.patientId ? seeded.has(b.patientId) : false,
         typeId: b.typeId ?? null,
+        offerable: b.typeId ? eligible.has(b.typeId) : false,
       };
     });
   const freed = rows
@@ -128,9 +151,31 @@ function calendar(
         offered: row.offered,
         cancellable: false,
         typeId: history.cancelled.find((c) => sameTime(row, c))?.typeId ?? null,
+        offerable: true,
       }),
     );
-  return [...booked, ...freed].sort((a, b) => ms(a.start) - ms(b.start));
+  // A type never offered: its cancelled time stays free, and nobody hears of it.
+  const neverOffered = cancelledAhead
+    .filter(
+      (c) =>
+        !eligible.has(c.typeId) &&
+        ms(c.start) >= now.getTime() &&
+        !appointments.some((b) => sameTime(c, b)),
+    )
+    .map(
+      (c): CalendarEntry => ({
+        start: c.start,
+        kind: "freed",
+        patient: null,
+        offered: 0,
+        cancellable: false,
+        typeId: c.typeId,
+        offerable: false,
+      }),
+    );
+  return [...booked, ...freed, ...neverOffered].sort(
+    (a, b) => ms(a.start) - ms(b.start),
+  );
 }
 
 /** Each request's newest offer whose link is still valid, newest first. */

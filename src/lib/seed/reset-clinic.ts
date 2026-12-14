@@ -1,6 +1,6 @@
 import { findExtensionTags, readClinicContext } from "../clinic-context.ts";
 import type { MedevioClient, MedevioConfig } from "../medevio/client.ts";
-import { assertTestApi } from "./clinic.ts";
+import { assertTestApi, readSetup } from "./clinic.ts";
 import { checkFlush, type FlushResult } from "./reset.ts";
 import { runSeed } from "./seed.ts";
 
@@ -14,6 +14,8 @@ export async function resetTestClinic(
   config: MedevioConfig,
 ): Promise<FlushResult> {
   assertTestApi(config);
+  // The seed's setup must hold before anything goes: a reset never leaves the clinic empty.
+  await readSetup(medevio);
   // The default soft flush skips records; only a hard flush empties the clinic.
   const deleted = await medevio.delete<FlushResult>(
     "/patientRecords?hardFlush=true",

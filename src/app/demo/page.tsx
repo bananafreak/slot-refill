@@ -109,10 +109,16 @@ export default async function DemoPage() {
                       {entries.map((entry) => (
                         <li
                           key={`${entry.start}-${entry.kind}`}
-                          className={entry.kind}
+                          className={
+                            entry.offerable
+                              ? entry.kind
+                              : `${entry.kind} never-offered`
+                          }
                         >
                           <time>{formatPragueTime(entry.start)}</time>
-                          <Icon name={ICON[entry.kind]} />
+                          <Icon
+                            name={entry.offerable ? ICON[entry.kind] : "lock"}
+                          />
                           <span>
                             <strong>{entry.patient ?? "Volno"}</strong>
                             <small>
@@ -187,6 +193,11 @@ function byDay(entries: CalendarEntry[]) {
 }
 
 function label(entry: CalendarEntry): string {
+  if (!entry.offerable) {
+    return entry.kind === "freed"
+      ? "uvolněno · tento typ se nenabízí"
+      : "nelze nabídnout";
+  }
   switch (entry.kind) {
     case "booked":
       return "";

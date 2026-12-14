@@ -61,11 +61,7 @@ export async function cancelAt(
     const { client, write } = medevio();
     const writeRefusal = refuseDemoWrite(write);
     if (writeRefusal) return { notice: REFUSED[writeRefusal] };
-    const appointment = await findSeededAppointmentAt(
-      client,
-      start,
-      runConfigFromEnv().eligibleTypeIds,
-    );
+    const appointment = await findSeededAppointmentAt(client, start);
     if (!appointment) return { notice: REFUSED["not-seeded"] };
     const refusal = refuseDemoCancel({
       ...write,
@@ -78,7 +74,11 @@ export async function cancelAt(
       "Demo: cancelled a seeded appointment on the patient's behalf.",
     );
     refresh();
-    return { notice: "Zrušeno.", waiting: true };
+    // A type never offered frees its time quietly: nothing to wait for.
+    const offered = runConfigFromEnv().eligibleTypeIds.includes(
+      appointment.typeId,
+    );
+    return { notice: offered ? "Zrušeno." : null, waiting: offered };
   } catch (error) {
     console.error(
       "Demo cancel failed:",
