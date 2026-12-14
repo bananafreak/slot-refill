@@ -98,25 +98,9 @@
       "metricsTitle": "Jak poznat, že to funguje",
       "metricsLead": "Rozhoduje přínos pro kliniku a pacienty, ne počet odeslaných zpráv.",
       "priceTitle": "Jeden zachráněný termín může zaplatit celý měsíc.",
-      "priceLead": "Cenová hypotéza k ověření v pilotu, ne ceník.",
+      "priceLead": "Cenový model k ověření v pilotu.",
       "roadmapTitle": "Nejdřív ověřit hodnotu. Potom škálovat.",
-      "footer": "Neoficiální rozšíření pro Medevio. Živá ukázka běží na testovací klinice s fiktivními pacienty.",
-      "priceModel": "Obchodní model",
-      "model1": "Měsíční paušál za kliniku přes Connect (CZK a EUR).",
-      "model2": "Cílově stovky korun měsíčně.",
-      "model3": "První měsíc zdarma. Klinika nejdřív uvidí přínos.",
-      "model4": "Alternativa: platba za úspěšný přesun, pokud ji Connect umožní.",
-      "cost1": "Notifikace v aplikaci nebo SMS. Na první vlnu nejvýše 3–5 zpráv.",
-      "cost2": "Potenciálně méně nákladů na SMS. API ale neříká, kdo aplikaci používá.",
-      "cost3": "Hosting a úložiště operací.",
-      "cost4": "Samoobslužná instalace a minimum podpory.",
-      "cost5": "Zpracování údajů, fakturace a případná provize Medevio.",
-      "pilot1": "Kolik kapacity se skutečně podaří zachránit?",
-      "pilot2": "Kolik stojí jeden úspěšný přesun?",
-      "pilot3": "Převýší přínos pro kliniku cenu služby?",
-      "pilot4": "Při kolika klinikách bude služba zisková?",
-      "pilot5": "Oslovitelný trh a podíl pacientů s aplikací.",
-      "marketContext": "Kontext trhu (2025): přibližně 2 500 lékařů a sester, růst o 30–50 měsíčně. Nejde o počet klinik. Podíl pacientů s aplikací není veřejně známý."
+      "footer": "Neoficiální rozšíření pro Medevio. Živá ukázka běží na testovací klinice s fiktivními pacienty."
     },
     "data": {
       "facts": [
@@ -467,44 +451,51 @@
       "road": [
         {
           "n": 1,
-          "t": "Funkční základ",
-          "s": "demo",
+          "t": "Pilot",
+          "s": "ověření přínosu",
           "p": [
-            "Webhooky a pravidelná kontrola",
-            "Výběr kandidátů, první vlna a pořadník",
-            "Potvrzení, přesun a řetěz",
-            "Přehled a živá ukázka na testovací klinice"
-          ]
-        },
-        {
-          "t": "Pilot nanečisto",
-          "s": "první týden u kliniky",
-          "p": [
-            "Týden plánovat nabídky bez zpráv a přesunů",
-            "Změřit uvolněnou kapacitu a dostupné kandidáty",
-            "Porovnat strategie vln a četnost zrušení"
+            "První týden nanečisto, bez zpráv a přesunů",
+            "Doplnění dalších vln a nočního klidu před ostrým pilotem",
+            "Ověření doručení nabídek a reakcí pacientů",
+            "Měření přínosu a nákladů"
           ]
         },
         {
           "t": "Plná verze",
-          "s": "po validaci",
+          "s": "pokud pilot potvrdí hodnotu",
           "p": [
-            "Další vlny, noční klid a provozní dohled",
-            "Nastavení a vypínač v přehledu",
+            "Samoobslužná instalace pro více klinik přes Connect",
+            "Nastavení a vypínač v přehledu kliniky",
             "Adaptivní vlny a preference pacientů",
-            "Dlouhodobý hlídač dřívějšího termínu",
-            "Ověřit bezpečný matching dalších typů"
-          ]
-        },
-        {
-          "t": "Uvnitř Medevio",
-          "s": "s Medevio",
-          "p": [
-            "Menu kliniky a ověření personálu přes Medevio",
-            "Instalace více klinik přes Connect Console",
-            "Nativní volba zájmu o dřívější termín"
+            "Nativní volba zájmu v Medeviu a bezpečné rozšíření na další typy požadavků"
           ]
         }
+      ],
+      "economics": [
+        [
+          "tag",
+          "Paušál za kliniku v řádu stovek Kč měsíčně"
+        ],
+        [
+          "clock",
+          "První měsíc zdarma"
+        ],
+        [
+          "mail",
+          "Hlavní náklady: SMS, hosting a podpora"
+        ],
+        [
+          "plug",
+          "Samoobslužná instalace přes Medevio Connect"
+        ],
+        [
+          "chart",
+          "Pilot: přínos pro kliniku a náklady na jeden přesun"
+        ],
+        [
+          "check",
+          "Bod zvratu: potřebný počet platících klinik"
+        ]
       ]
     }
   }

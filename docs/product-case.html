@@ -424,39 +424,7 @@ footer p{font-size:14px;color:var(--ink2)}
 <section class="band alt" id="cena"><div class="in">
   <h2>{{copy:priceTitle}}</h2>
   <p class="lead">{{copy:priceLead}}</p>
-  <div class="three">
-    <div class="card">
-      <h3>{{copy:priceModel}}</h3>
-      <ul>
-        <li>{{copy:model1}}</li>
-        <li>{{copy:model2}}</li>
-        <li>{{copy:model3}}</li>
-        <li>{{copy:model4}}</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Náklady</h3>
-      <ul>
-        <li><b>Zprávy.</b> {{copy:cost1}}</li>
-        <li><b>Jen pro uživatele aplikace.</b> {{copy:cost2}}</li>
-        <li><b>Provoz.</b> {{copy:cost3}}</li>
-        <li><b>Podpora.</b> {{copy:cost4}}</li>
-        <li><b>Ostatní.</b> {{copy:cost5}}</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Co ověří pilot</h3>
-      <ul>
-        <li>{{copy:pilot1}}</li>
-        <li>{{copy:pilot2}}</li>
-        <li>{{copy:pilot3}}</li>
-        <li>{{copy:pilot4}}</li>
-        <li>{{copy:pilot5}}</li>
-      </ul>
-    </div>
-  </div>
-  <p class="small muted" style="margin-top:14px">{{copy:marketContext}}</p>
-  <p class="small muted">Zdroje: licence podle <a href="https://www.e15.cz/byznys/obchod-a-sluzby/exmanazer-alzy-tomas-havryluk-digitalizuje-ordinace-jeho-aplikaci-uz-vyuziva-skoro-milion-pacientu-1424730">E15, červen 2025</a>, počty podle <a href="https://www.lupa.cz/clanky/tomas-havryluk-medevio-uz-slysim-jak-ve-zdravotnictvi-praskaji-ledy/">Lupa.cz, srpen 2025</a>. Doručení zprávy podle dokumentace Medevio API.</p>
+  <div class="two" id="economics"></div>
 </div></section>
 
 <section class="band" id="dal"><div class="in">
@@ -473,7 +441,7 @@ footer p{font-size:14px;color:var(--ink2)}
 const ic=(id)=>`<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const esc=(t)=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=(id)=>document.getElementById(id);
-const {facts,who,whyus,route,edges,edgeGroups,dp,metrics,road}={{copy-data}};
+const {facts,who,whyus,route,edges,edgeGroups,dp,metrics,economics,road}={{copy-data}};
 
 
 $('facts').innerHTML=facts.map(f=>`<div class="fact f-${f.c}"><span class="fic">${ic(f.i)}</span><div><p class="fnum"><strong>${f.n}</strong> ${f.u}</p><p class="fdesc">${f.p}</p></div></div>`).join('');
@@ -503,6 +471,8 @@ $('dp').innerHTML=dp.map(x=>`<div class="dpc"><h3><span class="ic i-ext">${ic(x.
 
 
 $('metrics').innerHTML=metrics.map(([c,i,t,p])=>`<div class="metric"><span class="ic ${c}">${ic(i)}</span><div><p><strong>${t}</strong></p><p class="muted">${p}</p></div></div>`).join('');
+
+$('economics').innerHTML=economics.map(([i,p])=>`<div class="metric"><span class="ic i-ext">${ic(i)}</span><p>${esc(p)}</p></div>`).join('');
 
 $('road').innerHTML=road.map(r=>`<div class="card${r.n?' now':''}"><h3>${r.t}<small>${r.s}</small></h3><ul>${r.p.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 
