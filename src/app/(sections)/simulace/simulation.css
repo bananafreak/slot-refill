@@ -1,6 +1,5 @@
 /* The simulation's page (ticket 12): a summary, the findings, one card per scenario. */
 main.simulation {
-  max-width: 980px;
   --tone: var(--simulation);
 }
 

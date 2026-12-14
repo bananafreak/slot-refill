@@ -31,10 +31,14 @@ function escapeHtml(text: string): string {
     .replaceAll('"', "&quot;");
 }
 
-// Same look as globals.css .site-nav, on the product case page's own variables.
+// Same look as globals.css .site-nav, on the product case page's own variables: sticky at the top,
+// 52px high like the other pages' bar, with the page's section links sticky right under it.
 const STYLE = [
-  ".site-nav{padding:20px max(5vw,16px) 0;font-size:14px}",
-  ".site-nav .in{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}",
+  ".site-nav{position:sticky;top:0;z-index:6;display:flex;align-items:center;min-height:52px;padding:8px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);font-size:14px}",
+  ".site-nav .in{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}",
+  "@media(min-width:900px){nav.sec{top:52px}html{scroll-padding-top:124px}}",
+  "@media(max-width:899px){html{scroll-padding-top:72px}}",
+  "@media(max-width:640px){.site-nav .in,.site-nav ul{flex-wrap:nowrap}.site-nav ul{overflow-x:auto;white-space:nowrap;scrollbar-width:none}.site-nav .site-nav-home,.site-nav li{flex-shrink:0;white-space:nowrap}}",
   ".site-nav ul{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0;padding:0;list-style:none}",
   ".site-nav li{margin:0}",
   ".site-nav a{color:var(--ink2);text-decoration:none}",

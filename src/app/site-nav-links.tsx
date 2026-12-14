@@ -11,10 +11,8 @@ type Item = Pick<HubCard, "key" | "title" | "href" | "note">;
 export function SiteNavLinks({ items }: { items: Item[] }) {
   const path = usePathname();
   return (
-    // The demo's panes run wider than the clinic's page; the menu lines up with either.
-    <div
-      className={path === "/demo" ? "site-nav-frame wide" : "site-nav-frame"}
-    >
+    // A full-width bar: the same on a standard and a wide page.
+    <div className="site-nav-frame">
       <nav className="site-nav" aria-label="Menu">
         <Link href="/" className="site-nav-home">
           Medevio Connect

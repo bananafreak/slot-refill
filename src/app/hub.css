@@ -20,9 +20,9 @@
 }
 
 .hub-hero-inner {
-  max-width: 1180px;
+  max-width: calc(var(--page) + 2 * var(--gutter));
   margin-inline: auto;
-  padding: clamp(32px, 5vw, 56px) max(5vw, 16px) clamp(24px, 4vw, 44px);
+  padding: clamp(32px, 5vw, 56px) var(--gutter) clamp(24px, 4vw, 44px);
 }
 
 .hub-hero h1 {

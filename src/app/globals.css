@@ -11,6 +11,18 @@
   --demo: var(--ext);
   --clinic: light-dark(#5b4fb0, #a59cf0);
   --simulation: light-dark(#2e7d4f, #6cc58f);
+  /* Two content widths, as on the product case page: every page uses the standard one, the demo's
+     three panes the wide one. The gutter sits outside them. */
+  --page: 1180px;
+  --page-wide: 1560px;
+  --frame: var(--page);
+  --gutter: max(5vw, 16px);
+  --nav-height: 52px;
+}
+
+/* An anchor or a scrolled-to card stops below the sticky menu, not under it. */
+html {
+  scroll-padding-top: var(--nav-height);
 }
 
 * {
@@ -36,9 +48,9 @@ h3 {
 }
 
 main {
-  max-width: 1180px;
+  max-width: calc(var(--frame) + 2 * var(--gutter));
   margin-inline: auto;
-  padding: clamp(24px, 4vw, 48px) max(5vw, 16px);
+  padding: clamp(24px, 4vw, 48px) var(--gutter);
 }
 
 /* The menu on the pages behind the clinic link (site-nav.tsx): one quiet line, the current part
@@ -49,7 +61,6 @@ main {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px 24px;
-  margin-bottom: 20px;
   font-size: 14px;
 }
 
@@ -60,6 +71,26 @@ main {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* On a phone the menu stays one line: the links scroll sideways instead of wrapping. */
+@media (max-width: 640px) {
+  .site-nav {
+    flex-wrap: nowrap;
+  }
+
+  .site-nav .site-nav-home,
+  .site-nav li {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .site-nav ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
 }
 
 .site-nav a {
@@ -96,20 +127,29 @@ main {
   margin-bottom: 24px;
 }
 
-/* The demo and the clinic under one menu (sections layout): the menu frame lines up with the page
-   under it, which then needs no top padding of its own. */
+/* The menu bar (sections layout): sticky at the top, its line across the window, its links as wide
+   as the page under it. The page says how wide it is by its main element, so the menu needs no path. */
+.sections:has(main.demo) {
+  --frame: var(--page-wide);
+}
+
 .site-nav-frame {
-  max-width: 1180px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  min-height: var(--nav-height);
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.site-nav-frame .site-nav {
+  flex: 1;
+  max-width: calc(var(--frame) + 2 * var(--gutter));
   margin-inline: auto;
-  padding: clamp(24px, 4vw, 48px) max(5vw, 16px) 0;
-}
-
-.site-nav-frame.wide {
-  max-width: 1560px;
-}
-
-.sections main {
-  padding-top: 0;
+  padding-inline: var(--gutter);
 }
 
 /* Loading states (skeleton.tsx): grey blocks in the shape of what is coming. */

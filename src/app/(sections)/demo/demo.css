@@ -1,8 +1,4 @@
 /* The live demo (ticket 10): three panes side by side, like the product case's simulation. */
-main.demo {
-  max-width: 1560px;
-}
-
 .demo-header {
   margin-bottom: 24px;
 }
