@@ -1,48 +1,26 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { FAKE_ASSUMPTIONS } from "@/lib/simulation/fake-medevio";
+import { Bar } from "@/app/skeleton";
 import {
   GAP_LABEL,
-  runScenario,
   type ScenarioResult,
   VERDICT_LABEL,
 } from "@/lib/simulation/report";
-import { SCENARIOS } from "@/lib/simulation/scenarios";
-import { PageIntro } from "../page-intro";
-import "./simulation.css";
+import { allResults, resultAt } from "./results";
 
-// The simulation's page (ticket 12): every scenario with its story, what the spec expects against
-// what happened, the verdict and the timeline. Public, invented data only. It reads no cookie and
-// no Medevio, so it is computed at build time from the same code it reports on and never drifts.
-// No menu: the menu reads the clinic cookie and would make the page render on every request.
+// The parts of the simulation's page that wait for the scenarios to run; each streams in on its
+// own, with grey blocks in its shape until then.
 
-export const metadata: Metadata = {
-  title: "Simulace · Medevio Connect",
-};
-
-export default async function SimulationPage() {
-  const results: ScenarioResult[] = [];
-  for (const scenario of SCENARIOS) results.push(await runScenario(scenario));
-  const findings = results.filter((r) => r.verdict !== "match");
+export async function Summary() {
+  const results = await allResults();
   const count = (verdict: ScenarioResult["verdict"]) =>
     results.filter((r) => r.verdict === verdict).length;
-
+  const findings = results.filter((r) => r.verdict !== "match");
   return (
-    <main className="simulation">
-      <nav className="site-nav" aria-label="Menu">
-        <Link href="/" className="site-nav-home">
-          Medevio Connect
-        </Link>
-      </nav>
-      <h1 className="visually-hidden">Simulace</h1>
-      <PageIntro part="simulation" />
-
+    <>
       <p className="sim-summary">
         {results.length} příběhů: <b>{count("match")}</b> shoda,{" "}
         <b>{count("known-gap")}</b> známá mezera, <b>{count("mismatch")}</b>{" "}
         neshoda.
       </p>
-
       {findings.length > 0 ? (
         <section className="sim-findings" aria-labelledby="findings">
           <h2 id="findings">Nálezy</h2>
@@ -63,36 +41,35 @@ export default async function SimulationPage() {
           </ul>
         </section>
       ) : null}
-
-      <h2 className="sim-heading">Příběhy</h2>
-      {results.map(scenario)}
-
-      <section className="sim-assumptions" aria-labelledby="assumptions">
-        <h2 id="assumptions">Předpoklady falešného Medevia</h2>
-        <p>
-          Chování nad rámec specifikace OpenAPI 1.0.46 a ověřených faktů ze
-          zadání:
-        </p>
-        <ul>
-          {FAKE_ASSUMPTIONS.map((assumption) => (
-            <li key={assumption}>{assumption}</li>
-          ))}
-        </ul>
-      </section>
-    </main>
+    </>
   );
 }
 
-function scenario(result: ScenarioResult) {
+export function SummarySkeleton() {
   return (
-    <article key={result.id} id={result.id} className="sim-scenario">
-      <header>
-        <h3>{result.title}</h3>
-        <span className={`sim-verdict verdict-${result.verdict}`}>
-          {VERDICT_LABEL[result.verdict]}
-        </span>
-      </header>
-      <p className="sim-story">{result.story}</p>
+    <div className="sim-summary">
+      <Bar width="340px" height={22} />
+    </div>
+  );
+}
+
+export async function Verdict({ index }: { index: number }) {
+  const { verdict } = await resultAt(index);
+  return (
+    <span className={`sim-verdict verdict-${verdict}`}>
+      {VERDICT_LABEL[verdict]}
+    </span>
+  );
+}
+
+export function VerdictSkeleton() {
+  return <Bar width="64px" height={22} />;
+}
+
+export async function Outcome({ index }: { index: number }) {
+  const result = await resultAt(index);
+  return (
+    <>
       {result.knownGap ? (
         <p className="sim-gap">
           <b>{GAP_LABEL[result.knownGap.kind]}:</b> {result.knownGap.text}
@@ -137,6 +114,16 @@ function scenario(result: ScenarioResult) {
           ))}
         </ol>
       </details>
-    </article>
+    </>
+  );
+}
+
+export function OutcomeSkeleton() {
+  return (
+    <div aria-busy="true">
+      <Bar height={34} />
+      <Bar height={34} />
+      <Bar width="140px" />
+    </div>
   );
 }

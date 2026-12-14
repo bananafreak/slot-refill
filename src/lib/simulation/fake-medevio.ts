@@ -163,16 +163,34 @@ export class FakeMedevio {
     if (!type || !filter?.since || !filter.until)
       throw new MedevioError(400, "VALIDATION_FAILED", "Fake: slot search");
     const length = type.reservationLength * 60_000;
+    const since = ms(filter.since);
+    const until = ms(filter.until);
+    // Parsed once: a run asks for slots often, over every block of ten weeks.
+    const booked = this.state.reservations
+      .filter((r) => !r.canceledAt)
+      .map((r) => ({
+        calendarId: r.calendarId,
+        from: ms(r.start),
+        to: ms(r.end),
+      }));
     const slots = [];
     for (const block of this.state.blocks) {
       if (!type.calendarIds.includes(block.calendarId)) continue;
       if (filter.calendarIds?.length)
         if (!filter.calendarIds.includes(block.calendarId)) continue;
-      for (let s = ms(block.start); s + length <= ms(block.end); s += length) {
+      const blockEnd = ms(block.end);
+      if (blockEnd <= since || ms(block.start) > until) continue;
+      for (let s = ms(block.start); s + length <= blockEnd; s += length) {
+        if (s < since || s > until) continue;
+        const taken = booked.some(
+          (r) =>
+            r.calendarId === block.calendarId &&
+            r.from < s + length &&
+            s < r.to,
+        );
+        if (taken) continue;
         const start = new Date(s).toISOString();
         const end = new Date(s + length).toISOString();
-        if (s < ms(filter.since) || s > ms(filter.until)) continue;
-        if (this.state.occupied(block.calendarId, start, end)) continue;
         slots.push({
           calendarId: block.calendarId,
           start,
@@ -184,7 +202,8 @@ export class FakeMedevio {
         });
       }
     }
-    return slots.sort((a, b) => ms(a.start) - ms(b.start));
+    // ISO strings in UTC sort as their times do.
+    return slots.sort((a, b) => a.start.localeCompare(b.start));
   }
 
   private reschedule(reservationId: string, body: Body) {

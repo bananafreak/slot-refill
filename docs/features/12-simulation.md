@@ -105,8 +105,11 @@ Both are shown on a page in the app and printed by a command.
   as such, so `pnpm verify` stays green and the gap stays visible.
 - The page `/simulace`: the findings on top, then every scenario with its story, what the spec
   expects against what happened, the verdict and the timeline; the fake's assumptions at the end.
-  Static: computed at build time from the same code. No menu, since the menu reads the clinic
-  cookie and would render the page on every request; a link back to the hub instead.
+  It sits under the sections' menu (Pavel, 2026-12-14), so it renders per request. The results
+  run once per server process and are kept: they depend only on the code, and a code change
+  reloads them. The first visit shows the stories at once and streams each result as it finishes;
+  later visits have them at once (dev: 0.2 s). The fake's slot search got faster (5 s to 3 s
+  for all twenty).
 - The hub has a fourth card, Simulace, public, in its own colour; the cards sit two by two. The
   menu on the other pages lists it too.
 - Checked in the browser over a local production build: the hub at desktop width, the page at
