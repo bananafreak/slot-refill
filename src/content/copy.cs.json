@@ -93,7 +93,7 @@
       "problemTitle": "Ordinace má volno. Pacienti čekají.",
       "problemLead": "Obsadit uvolněný termín znamená obvolávat pacienty a měnit rezervace. Na to v běžném provozu často není čas.",
       "whyTitle": "Proč právě tohle",
-      "simulationTitle": "Jedno zrušení spustí celý řetězec.",
+      "simulationTitle": "Jedno zrušení spustí celý řetěz.",
       "simulationLead": "Zrušte termín a rozhodněte za pacienty. Sledujte kalendář, API i nabídky.",
       "traceTitle": "Přehled místo další práce",
       "traceLead": "Přínos v číslech, historie každého uvolněného termínu a rychlé dohledání pacienta.",
@@ -263,7 +263,7 @@
         ],
         [
           "Klinika rozšíření zastaví",
-          "Vypínač zastaví nové nabídky i přesuny. Už zahájený požadavek API může doběhnout. Pacientovi jeho rezervace zůstává, pokud přesun ještě nezačal."
+          "Vypínač, který zatím nastavuje administrátor, zastaví nové nabídky i přesuny. Už zahájený požadavek API může doběhnout. Pacientovi jeho rezervace zůstává, pokud přesun ještě nezačal."
         ],
         [
           "Odkaz otevřený po 24 hodinách",
@@ -380,10 +380,10 @@
         {
           "i": "tag",
           "t": "Nastavení typů požadavků",
-          "d": "Povolené typy zatím nastavuje administrátor. Při instalaci připraví API klíč a tři štítky v Medevio.",
-          "r": "Lékař typy zaškrtá přímo v přehledu, nastavení se uloží ke klinice.",
-          "w": "Jedna testovací klinika bez databáze.",
-          "c": "Malé úložiště nastavení na kliniku a formulář v přehledu."
+          "d": "Klinika zaškrtá povolené typy v Nastavení, volba se uloží na serveru. API klíč a tři štítky v Medevio připraví administrátor při instalaci.",
+          "r": "Samoobslužná instalace přes Connect připraví klíč a štítky. Typy klinika volí v přehledu jako teď.",
+          "w": "Jedna testovací klinika, instalaci dělá administrátor.",
+          "c": "Manifest v Connect Console; nastavení typů se už ukládá pro každou kliniku zvlášť."
         },
         {
           "i": "user",
@@ -460,6 +460,7 @@
             "Spuštění webhookem a pravidelnou kontrolou",
             "Kandidáti podle povolených typů a štítku zájmu, pořadí, první vlna nabídek",
             "Potvrzení odkazem, automatický přesun, řetěz",
+            "Klinika sama volí povolené typy v Nastavení",
             "Přehled kliniky: čísla, průběh každého termínu, hledání pacienta",
             "Živá ukázka na testovací klinice a simulace scénářů"
           ]
@@ -480,7 +481,7 @@
           "s": "pokud pilot potvrdí hodnotu",
           "p": [
             "Samoobslužná instalace pro více klinik přes Connect",
-            "Nastavení a vypínač v přehledu kliniky",
+            "Vypínač v přehledu kliniky",
             "Adaptivní vlny a preference pacientů",
             "Volba zájmu přímo v Medevio a bezpečné rozšíření na další typy požadavků"
           ]

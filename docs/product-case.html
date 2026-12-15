@@ -344,7 +344,7 @@ footer p{font-size:14px;color:var(--ink2)}
 </div></header>
 
 <nav class="sec" aria-label="Sekce"><div class="in">
-  <a href="#problem">Problém</a><a href="#simulace">Simulace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Ukázka a produkce</a><a href="#bezpecnost">Bezpečnost</a><a href="#mereni">Měření</a><a href="#cena">Cena</a><a href="#dal">Co dál</a>
+  <a href="#problem">Problém</a><a href="#simulace">Ilustrace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Ukázka a produkce</a><a href="#bezpecnost">Bezpečnost</a><a href="#mereni">Měření</a><a href="#cena">Cena</a><a href="#dal">Co dál</a>
 </div></nav>
 
 <section class="band alt" id="problem"><div class="in">
@@ -582,7 +582,7 @@ function renderOverview(){
     const res=s.filledAt!=null?`<span class="ev e-med">obsazeno · ${esc(pName(s.occ))} · za ${s.filledAt-s.freedAt} min</span>`:s.pending?'<span class="ev e-ext">čeká na kontrolu</span>':`<span class="ev e-ext">nabídka · vlna ${s.wave}</span>`;
     return `<details class="ov-row${hit?' hit':''}" data-d="${s.day}"${open?' open':''}><summary><span class="ov-d">${esc(DAYS[s.day])}</span><span class="ov-o">${esc(s.origin)}</span><span class="ov-n">nabídnuto ${s.offered.length}</span>${res}${s.late?`<span class="ev e-hum">pozdě ${s.late}</span>`:''}</summary>
       <ol class="ov-ev">${ev.map(e=>`<li class="${who(e)?'hit':''}"><span class="t">${fmt(e.t)}</span><span class="ev e-${e.kind}">${esc(e.what)}</span><span>${esc(e.who)}</span></li>`).join('')}</ol></details>`}).join('')
-    :`<p class="empty">${q?'U tohoto pacienta zatím nic není.':'Přehled se plní, jak simulace běží.'}</p>`;
+    :`<p class="empty">${q?'U tohoto pacienta zatím nic není.':'Přehled se plní, jak ilustrace běží.'}</p>`;
 }
 /* keyed update: only rows whose markup changed are replaced, and they flash once */
 const cache={cal:new Map(),phones:new Map()};

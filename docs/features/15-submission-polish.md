@@ -48,7 +48,9 @@ period says when it starts at the switch-on; the stop switch no longer reads as 
 offer page; the settings notice names the administrator, not a switch the UI lacks; "obnovená"
 not "zachráněná" kapacita; no "náhradník"; "ukázka" not "demo"; "řetěz" throughout; vykání and
 "pořadí" in the product case's hints; the leftover `claude:search` meta removed.
-Content changes proposed to Pavel, not applied: see the session's numbered list.
+Content, approved by Pavel: the clinic picks its types in Nastavení (the production row and the
+roadmap say so), the product case's illustration is "Ilustrace", not "Simulace", the stop switch
+is set by the administrator for now; "Product case" stays in English.
 
 ## Known issues, not fixed today (from 1)
 Bugs, reproduced in the simulation:
@@ -92,7 +94,7 @@ Architecture remarks:
 - [x] 1 Hard-rule and bug pass done, bugs fixed with tests, remarks listed. (History clean: no
   trailers, secrets, contacts or private brief text; lint, typecheck, 243 tests, build and the
   simulation green.)
-- [ ] 2 Copy pass done.
+- [x] 2 Copy pass done.
 - [ ] 3 Live demo nits fixed.
 - [ ] 4 Clinic nits fixed.
 - [x] 5 History checked (in 1).
