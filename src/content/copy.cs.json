@@ -133,8 +133,8 @@
           "c": "med",
           "i": "move",
           "n": "1",
-          "u": "transakce",
-          "p": "Původní a nový termín řeší jediná operace API."
+          "u": "volání API",
+          "p": "Původní i nový termín změní jediné volání API."
         }
       ],
       "who": [
@@ -398,7 +398,7 @@
           "t": "Doručení nabídky",
           "d": "U fiktivních pacientů se zpráva uloží do vlákna, ale nedoručí. Živá ukázka otevře odkaz z této zprávy.",
           "r": "Notifikace v aplikaci nebo SMS. Bez dostupného kanálu pacient nabídku nedostane.",
-          "w": "Testujeme jen na vymyšlených pacientech bez kontaktů.",
+          "w": "Ověřeno jen na vymyšlených pacientech bez kontaktů.",
           "c": "Ověřit doručení na schváleném testovacím účtu a dopad zpráv na seznam požadavků."
         },
         {
@@ -406,7 +406,7 @@
           "t": "Spouštění běhu",
           "d": "Webhooky a přímé navázání řetězu po přesunu. Kontrola známých termínů každých 15 minut posílá i další vlny.",
           "r": "Doplnit noční klid a spolehlivější provozní dohled; interval ověřit v pilotu.",
-          "w": "Bezplatný Vercel pouští plánovanou úlohu nejvýš jednou za 15 minut.",
+          "w": "Bezplatný Vercel pouští plánovanou kontrolu (Vercel Schedules) nejčastěji jednou za 15 minut, s posunem až 15 minut.",
           "c": "Doplnit noční klid a ověřit vhodný plán Vercelu."
         },
         {
@@ -448,7 +448,7 @@
         [
           "i-neg",
           "mail",
-          "Zbytečně obtěžovaní pacienti",
+          "Zátěž pro pacienty",
           "Kolik zpráv odejde na jeden přesun, kolik pacientů potvrdí pozdě a kolik se odhlásí z nabídek. Výsledky pomohou nastavit velikost vln."
         ]
       ],

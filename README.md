@@ -18,8 +18,8 @@ Product case (produktový záměr s klikací ilustrací): https://slot-refill.ve
   ošetřený pacient.
 - V Medevio to zatím chybí. Po zrušení si náhradní termín vybírá jen pacient, který rušil; volný
   termín jde obsadit jen ručně.
-- API má všechno potřebné: štítky, zprávy, hledání volných slotů a přesun termínu za kliniku v jedné
-  transakci. Rozšíření z nich skládá tok a data zůstávají v Medevio, bez vlastní databáze.
+- API má všechno potřebné: štítky, zprávy, hledání volných slotů a přesun termínu za kliniku jedním
+  voláním API. Rozšíření z nich skládá tok a data zůstávají v Medevio, bez vlastní databáze.
 
 ## Jak to funguje
 
