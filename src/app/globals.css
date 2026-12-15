@@ -467,23 +467,9 @@ main.offer {
   font-weight: 600;
 }
 
-.periods {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 16px;
-  margin-bottom: 16px;
+.period {
+  margin: 0 0 16px;
   color: var(--ink2);
-}
-
-.periods a {
-  color: var(--ink2);
-}
-
-.periods a[aria-current="page"] {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .tiles {
@@ -536,17 +522,6 @@ main.offer {
 .overview .patient-search input {
   border-radius: 6px;
   min-width: min(260px, 100%);
-}
-
-.overview .periods a {
-  padding: 5px 10px;
-  border-radius: 5px;
-  text-decoration: none;
-}
-
-.overview .periods a[aria-current="page"] {
-  background: color-mix(in srgb, var(--clinic) 13%, transparent);
-  color: var(--clinic);
 }
 
 .slots-head {

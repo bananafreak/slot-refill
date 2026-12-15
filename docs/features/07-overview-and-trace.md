@@ -41,7 +41,8 @@ patient search cover it.
   offer before them, an opt-out (its tag keeps no time) under the patient's last offer.
 - "Poslední krok" shows the extension's last offer, answer or move: a run that changed nothing
   leaves no trace in Medevio, so "last run" is not knowable without storage (ADR-004).
-- Period 7 / 30 / 90 days (`?obdobi=`), never before `ACTIVE_SINCE`. The patient search filters the
+- One period, from `ACTIVE_SINCE` on ("od 13. 12. 2026"); the 7 / 30 / 90-day filters were dropped
+  on 2026-12-15 as noise for a clinic that just switched on. The patient search filters the
   rows in the browser; the browser gets formatted strings only, no ids.
 - "Zkontrolovat teď" runs the sweep (`runOffers`), behind the clinic cookie. Not pressed in the
   check: it sends real offers.

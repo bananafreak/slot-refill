@@ -43,8 +43,8 @@
     "loadError": "Přehled se nepodařilo načíst. Zkuste to za chvíli.",
     "settingsError": "Nastavení se nepodařilo načíst. Zkuste to za chvíli.",
     "noTypes": "Klinika nemá žádný typ požadavku s kalendářem.",
-    "noPatient": "V tomto období není u pacienta evidován žádný uvolněný termín.",
-    "noSlots": "V tomto období se žádný termín neuvolnil."
+    "noPatient": "Od zapnutí rozšíření není u pacienta evidován žádný uvolněný termín.",
+    "noSlots": "Od zapnutí rozšíření se žádný termín neuvolnil."
   },
   "simulation": {
     "assumptionsTitle": "Předpoklady simulace",

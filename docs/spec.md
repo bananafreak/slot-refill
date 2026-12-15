@@ -98,7 +98,7 @@ Moving
 
 Clinic overview
 
-54. As a clinic, I want numbers for the period on top: how far chains pushed the free time out, share of freed slots refilled, average time to refill, patients moved earlier and the days they gained, and the burden on patients (messages per move, late accepts, opt-outs), so that I see what the extension brings and what it asks of patients.
+54. As a clinic, I want numbers since the switch-on on top: how far chains pushed the free time out, share of freed slots refilled, average time to refill, patients moved earlier and the days they gained, and the burden on patients (messages per move, late accepts, opt-outs), so that I see what the extension brings and what it asks of patients.
 55. As a clinic, I want one row per freed slot with who cancelled, how many were offered, the result and late accepts, so that I see each slot's story at a glance.
 56. As a clinic, I want to expand a row into its steps, so that I can follow offers, declines, opt-outs, the move and queue joins.
 57. As a front desk nurse, I want to search by patient, so that I can answer a patient who asks why they missed a slot or got no offer.

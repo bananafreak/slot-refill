@@ -149,6 +149,12 @@ export function formatPragueTime(iso: string): string {
   return `${c.hour}:${String(c.minute).padStart(2, "0")}`;
 }
 
+/** "13. 12. 2026": a day with the year, no time. */
+export function formatPragueDate(iso: string): string {
+  const c = wallClock(new Date(iso));
+  return `${c.day}. ${c.month}. ${c.year}`;
+}
+
 /** "8. 1.": a day without the year, as in a short message. */
 export function formatPragueDay(iso: string): string {
   const c = wallClock(new Date(iso));
