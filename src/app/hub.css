@@ -84,7 +84,7 @@
 }
 
 .hub-byline {
-  color: var(--ink2);
+  color: light-dark(#7f888b, #808a8b);
   font-size: 14px;
 }
 
