@@ -122,6 +122,8 @@ Both are shown on a page in the app and printed by a command.
   loading after: in the browser over the dev server. Not checked on Vercel yet.
 
 ### Findings (18 match, 2 known gaps after the fix)
+Since (2026-12-15): the next wave is built (05) and a scenario was added (13); `pnpm simulate`
+reads 21 match, 0 mismatches, 0 known gaps.
 - **Bug, fixed** (`dva-terminy-jeden-pacient`): a freed slot a webhook announced while its only
   candidate held an open offer went to nobody and was then lost: the offer page did not show it
   (spec story 35) and the sweep did not take it. Pavel chose (2026-12-14): such a slot goes to the

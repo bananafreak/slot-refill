@@ -4,8 +4,8 @@ Date: 2026-12-11 · Status: accepted
 
 ## Decision
 A candidate is a request with a later active appointment of the freed slot's eligible request
-type in the same calendar, or a request carrying the interest tag and no appointment in another
-calendar. The clinic chooses eligible types once; the
+type in the same calendar (a tagged request without an appointment was a candidate until
+2026-12-13, see below). The clinic chooses eligible types once; the
 tag is set by the clinic or automatically on a late acceptance. Tagged candidates form a queue by
 time of interest (our "jste v pořadí" message, else the request's creation, since Medevio keeps
 no time for a tag) and go first; the rest follow, latest appointment first.

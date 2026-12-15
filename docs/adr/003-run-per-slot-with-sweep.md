@@ -8,7 +8,7 @@ The core processes one freed slot. New freed slots enter only through two clinic
 `PatientRequestReservationCanceled` with `reservationCancelledByPatient` and
 `PatientRequestReservationChanged` with `reservationChangedByPatient` (the patient moved their own
 appointment and the old time is free). A successful move calls the core for the slot it freed. A
-Vercel Schedule every 15 minutes and a "Zkontrolovat teď" button keep going with slots already
+Vercel Schedule every 15 minutes (and, until 2026-12-14, a "Zkontrolovat teď" button) keeps going with slots already
 offered and slots freed by our moves, in the next 60 days; they never start an unknown
 cancellation.
 

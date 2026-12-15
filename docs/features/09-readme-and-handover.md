@@ -1,6 +1,7 @@
 # 09 · README and handover to Medevio
 
-Status: drafts ready for Pavel (2026-12-13)
+Status: README brought up to date for the submission (2026-12-15, ticket 15); the e-mail goes
+out with Pavel
 
 ## What to build
 Czech README for Medevio: what it does, for whom, why this; how to run; known limits. The product

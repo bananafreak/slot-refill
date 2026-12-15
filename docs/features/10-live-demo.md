@@ -1,6 +1,6 @@
 # 10 · Live demo
 
-Status: first pass built (2026-12-13); the live cycles need Pavel's clicks
+Status: done for the submission (2026-12-15); three cycles without a reset not run
 
 ## What to build
 A demo page in the app that shows the real flow in the same three panes as the simulation on the
@@ -25,8 +25,9 @@ start the flow; "Reset" brings the test clinic back to its seeded start.
   move. Demo-only: the real flow already re-checks the slot before a move.
 
 ## Done when
-- [ ] Cancel → offers → Beru → move → chain shows on one screen against the test clinic.
-- [ ] The cancel button refuses any patient outside the seeded test set.
+- [x] Cancel → offers → Beru → move → chain shows on one screen against the test clinic
+      (production, ticket 15 step 0).
+- [x] The cancel button refuses any patient outside the seeded test set (`guard.test.ts`).
 - [ ] Three cycles without a reset (02): answers carry over, so an opted-out patient gets no
       later offer and a late acceptance leads the next cycle's queue.
 
@@ -124,6 +125,7 @@ start the flow; "Reset" brings the test clinic back to its seeded start.
   cancel is Tue 15 Dec 9:00.
 
 ## Next
+Superseded (2026-12-15): the buttons below are gone (third round); Zrušit and Reset replace them.
 1. On the deployed `/demo`: Připravit další kolo → Pacient zruší termín → Obnovit → Beru on one
    page → Obnovit; three cycles without a reset. Each cancel is Pavel's go for that run.
 

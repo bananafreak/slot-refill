@@ -1,6 +1,7 @@
 # 14 · Why nobody was offered
 
-Status: WIP spec (2026-12-14), to be grilled
+Status: WIP spec (2026-12-14), to be grilled; not built for the submission (README lists it
+under known limits)
 
 ## What to build
 When a freed slot goes to nobody, the clinic sees why, in the demo and the overview, instead of

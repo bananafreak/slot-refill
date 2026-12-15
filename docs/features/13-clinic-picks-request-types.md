@@ -1,6 +1,7 @@
 # 13 · The clinic picks its eligible request types
 
-Status: spec grilled (2026-12-14); must-have (Pavel). Takes over step 3 of ticket 11.
+Status: steps 1–3 built (2026-12-14); step 4 in README only (2026-12-15). Takes over step 3 of
+ticket 11.
 
 ## What to build
 A switch per request type on the clinic's settings tab, saved by the clinic itself instead of an
@@ -41,7 +42,8 @@ they need a rule for visits of different length (30 min into a 20 min slot overl
 - [ ] The demo shows all five types with seeded appointments; switching one off shows its lock
       and a cancel of its appointment sends no offer.
 - [ ] The demo and README state the same-type limitation; README's line on settings as Vercel
-      variables is updated.
+      variables is updated. (README done 2026-12-15; the settings tab's intro says it, the demo
+      does not.)
 
 ## Order
 1. Storage: read and save the choice, the environment variable as fallback; every reader uses it.

@@ -10,8 +10,8 @@ An appointment in the near future that the patient cancelled or moved away from,
 _Avoid_: free slot, empty slot, cancellation
 
 **Eligible request type**:
-A request type the clinic has allowed to be moved earlier; a follow-up that must wait does not
-qualify.
+A request type the clinic has allowed to be moved earlier, on its settings tab; a follow-up that
+must wait does not qualify.
 _Avoid_: allowed type, enabled service
 
 **Candidate**:
@@ -92,8 +92,9 @@ for 30 days and lands on the hub. A new token shuts out every old cookie.
 _Avoid_: login, password, admin link
 
 **Stop switch**:
-The clinic's one switch that halts the extension: no new offers and no moves, and every patient
-keeps their appointment.
+The one switch that halts the extension: no new offers and no moves, and every patient keeps
+their appointment. For now an environment variable the administrator sets, not a control on the
+clinic's pages.
 _Avoid_: pause, kill switch, paused
 
 **Simulation**:

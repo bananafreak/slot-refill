@@ -4,7 +4,7 @@ Rozšíření pro Medevio. Když pacient zruší termín, rozšíření ho samo 
 přijít dřív, a prvního, kdo potvrdí, na uvolněný termín přesune. Klinika rozšíření jednou nastaví
 a dál nic neoznačuje ani nepotvrzuje; rozhoduje jen pacient.
 
-Produktový záměr s klikací simulací: https://slot-refill.vercel.app/spec
+Product case (produktový záměr s klikací ilustrací): https://slot-refill.vercel.app/spec
 
 ## Pro koho
 
@@ -23,8 +23,8 @@ Produktový záměr s klikací simulací: https://slot-refill.vercel.app/spec
 
 ## Jak to funguje
 
-1. Klinika jednou povolí typy požadavků, které jde posunout dřív (vyšetření ano, kontrola za tři
-   měsíce ne), založí tři štítky „Dřívější termín: …“ a vydá API klíč.
+1. Klinika jednou vybere v Nastavení typy požadavků, které jde posunout dřív (vyšetření ano,
+   kontrola za tři měsíce ne), založí tři štítky „Dřívější termín: …“ a vydá API klíč.
 2. Pacient zruší termín, nebo si ho sám přesune. Medevio pošle webhook a rozšíření ověří, že je čas
    v kalendáři pořád volný. Zrušení klinikou ignoruje.
 3. Kandidáti jsou pacienti s pozdějším termínem stejného povoleného typu ve stejném kalendáři.
@@ -51,10 +51,13 @@ Kontrola každých 15 minut pokračuje v rozběhnutých nabídkách a v řetězu
 - **Živá ukázka** (za stejným odkazem, `/demo`): kalendář, kroky rozšíření a stránky nabídek
   pacientů na jedné obrazovce nad testovací klinikou. „Zrušit“ u termínu funguje jen u vymyšlených
   pacientů testovací kliniky; „Poslat další vlnu“ pošle další vlnu hned, bez čekání hodinu;
-  „Reset“ vrátí testovací data do výchozího stavu.
+  „Reset“ vrátí testovací data i výběr typů do výchozího stavu.
+- **Nastavení kliniky** (za stejným odkazem, `/klinika/nastaveni`): přepínač u každého typu
+  požadavku s kalendářem; klinika sama vybere, které se nabízejí dřív.
 - **Stránka nabídky pro pacienta**: podepsaný odkaz, bez jména a zdravotních údajů.
-- **Produktový záměr** (`/spec`): problém, řešení, okrajové případy, rozdíl dema a produkce, co dál.
-- **Simulace** (`/simulace`, veřejná): dvacet příběhů kolem uvolněného termínu, ve kterých běží
+- **Product case** (`/spec`): problém, klikací ilustrace, řešení, okrajové případy, ukázka a
+  produkce, bezpečnost, měření, cena, co dál.
+- **Simulace** (`/simulace`, veřejná): 21 příběhů kolem uvolněného termínu, ve kterých běží
   skutečný kód rozšíření proti vymyšlené klinice v paměti. U každého je, co čeká zadání, co se
   stalo, shoda nebo nález a průběh. Stejný přehled v terminálu vypíše `pnpm simulate`.
 
@@ -78,6 +81,7 @@ založí. Jen proti `api.medevio.dev`.
 ## Nasazení
 
 - Vercel, stejné proměnné jako v `.env.example`. Kontrola každých 15 minut je ve `vercel.json`.
+- Vercel Blob uchová výběr typů z Nastavení. Bez něj platí `ELIGIBLE_REQUEST_TYPE_IDS`.
 - V Medevio klinika zapne webhooky „Zrušení termínu požadavku“ a „Změna termínu požadavku“ na
   `<APP_URL>/api/webhook/<RUN_SECRET>`.
 - Klinika otevře přehled odkazem `<APP_URL>/vstup/<CLINIC_ACCESS_TOKEN>`. Odkaz nastaví cookie na
@@ -94,9 +98,14 @@ založí. Jen proti `api.medevio.dev`.
 - Požadavek se štítkem zájmu, ale bez termínu, nabídku nedostane.
 - Když klinika zruší termín, na který jsme pacienta přesunuli, jeho původní pozdější čas se už
   nenabídne.
-- Nastavení a vypínač jsou proměnné na Vercelu, ne formulář v přehledu.
+- Uvolněný termín dostane jen pacient se stejným typem požadavku ve stejném kalendáři. Skupiny
+  zaměnitelných typů potřebují pravidlo pro návštěvy různé délky.
+- Když termín nikdo nedostane, přehled ukáže jen „bez nabídky“, ne důvod.
+- Vypínač je zatím proměnná na Vercelu, kterou nastaví správce.
 - Přehled i běh čtou při každém otevření celou historii z Medevio. Na testovací klinice stačí, u
   velké kliniky je potřeba změřit.
+- Vzácné okrajové chyby a bezpečnostní poznámky z poslední kontroly:
+  `docs/features/15-submission-polish.md`.
 
 ## Dokumentace
 
