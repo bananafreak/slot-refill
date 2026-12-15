@@ -1,5 +1,5 @@
 import "server-only";
-import { del, get, put } from "@vercel/blob";
+import { BlobNotFoundError, del, get, put } from "@vercel/blob";
 
 // The clinic's own choice of eligible request types (ticket 13, ADR-008): one private file in
 // Vercel Blob per clinic. While there is none, ELIGIBLE_REQUEST_TYPE_IDS applies.
@@ -89,5 +89,10 @@ export async function clearChoice(
   env: Env = process.env,
 ): Promise<void> {
   if (!choiceStoreConfigured(env)) return;
-  await del(pathname(clinicSlug));
+  try {
+    await del(pathname(clinicSlug));
+  } catch (error) {
+    // Nothing saved is already the state a reset wants.
+    if (!(error instanceof BlobNotFoundError)) throw error;
+  }
 }

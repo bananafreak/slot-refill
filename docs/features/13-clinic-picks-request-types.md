@@ -36,7 +36,8 @@ they need a rule for visits of different length (30 min into a 20 min slot overl
 ## Done when
 - [x] The tab lists the types with their switches; a change is saved and every reader uses it
       (saving against the real store still to be seen on Vercel).
-- [ ] Without a saved choice the environment variable applies; Reset brings it back.
+- [x] Without a saved choice the environment variable applies; Reset brings it back (fixed in
+      ticket 15 with a test; a production Reset still to be seen).
 - [ ] The demo shows all five types with seeded appointments; switching one off shows its lock
       and a cancel of its appointment sends no offer.
 - [ ] The demo and README state the same-type limitation; README's line on settings as Vercel

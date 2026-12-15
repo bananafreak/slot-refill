@@ -51,8 +51,8 @@ Bugs, reproduced in the simulation:
   twice and offered to the same patient); fix is `freedAt` in the id.
 - The run cap counts dead slots (offered, wave spent, no one left): with ten of them, nearer
   "our-move" slots wait until those pass. The announced slot and "Beru" are fixed (370b1ef).
-- Reset keeps the saved choice of eligible types, though ADR-008 says it deletes it (ticket 13's
-  box is still open). `clearChoice` exists and is never called.
+- Fixed in 2: Reset kept the saved choice of eligible types, though ADR-008 says it deletes it;
+  it now clears it first, so a switched-off seed type no longer blocks the reset either.
 
 Security (no critical finding; hard rules 1–3 hold):
 - Secrets in URL paths (webhook, clinic link, offer links) reach request logs: limit log access,
