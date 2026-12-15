@@ -1,6 +1,7 @@
 # 13 · The clinic picks its eligible request types
 
-Status: steps 1–3 built (2026-12-14); step 4 in README only (2026-12-15). Takes over step 3 of
+Status: steps 1–3 built (2026-12-14), the seed's patients for the two new types 2026-12-15;
+step 4 in README only (2026-12-15). Takes over step 3 of
 ticket 11.
 
 ## What to build
@@ -80,6 +81,16 @@ they need a rule for visits of different length (30 min into a 20 min slot overl
   throwaway token and the store switched off, desktop and phone: five types, three on, a switch
   and "Uložit" give "Nepovedlo se uložit." and keep the switch. A save into the real store not
   checked: it is the deployed app's live choice.
+
+## Result (2026-12-15, step 3: the seed's patients)
+- Six invented patients for the two new types, both in the shared calendar: per type two later
+  candidates (three days after weeks one to four) and one appointment to cancel. They wait in the
+  calendar while their type is off and become candidates once the clinic switches it on.
+- The seed's check requires both types in the shared calendar, not eligible.
+- Checked: plan test first (failed: no step for the new roles), `pnpm verify`; `pnpm seed --write`
+  over the test clinic added the six (28/28; Daniel and Lenka 28 Dec and 11 Jan, Simona and Adam
+  4 and 18 Jan, Roman 17 Dec, Veronika 21 Dec) and Eva's next appointment to cancel; a second
+  `pnpm seed` creates nothing.
 
 ## Blocked by
 11 (hub and clinic tabs). Step 1 needs the Blob store on Vercel.

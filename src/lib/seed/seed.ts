@@ -47,6 +47,8 @@ async function readRoster(
       setup.eligibleTypeId,
       setup.workTypeId,
       setup.drivingTypeId,
+      setup.healthTypeId,
+      setup.schoolTypeId,
       setup.followUpTypeId,
     ]);
   }
@@ -152,19 +154,30 @@ async function planNow(medevio: MedevioClient) {
   const until = new Date(now.getTime() + SEARCH_DAYS * DAY);
   const slots = (typeId: string) =>
     readAvailableSlots(medevio, typeId, setup.calendarId, now, until);
-  const [eligibleSlots, workSlots, drivingSlots, followUpSlots, freedInPlay] =
-    await Promise.all([
-      slots(setup.eligibleTypeId),
-      slots(setup.workTypeId),
-      slots(setup.drivingTypeId),
-      slots(setup.followUpTypeId),
-      readCancelledTimes(medevio, setup.calendarId, now, until),
-    ]);
+  const [
+    eligibleSlots,
+    workSlots,
+    drivingSlots,
+    healthSlots,
+    schoolSlots,
+    followUpSlots,
+    freedInPlay,
+  ] = await Promise.all([
+    slots(setup.eligibleTypeId),
+    slots(setup.workTypeId),
+    slots(setup.drivingTypeId),
+    slots(setup.healthTypeId),
+    slots(setup.schoolTypeId),
+    slots(setup.followUpTypeId),
+    readCancelledTimes(medevio, setup.calendarId, now, until),
+  ]);
   const plan = planSeed({
     now,
     eligibleTypeId: setup.eligibleTypeId,
     workTypeId: setup.workTypeId,
     drivingTypeId: setup.drivingTypeId,
+    healthTypeId: setup.healthTypeId,
+    schoolTypeId: setup.schoolTypeId,
     followUpTypeId: setup.followUpTypeId,
     interestTagId: setup.interestTagId,
     minLeadHours: minLeadHours(),
@@ -172,6 +185,8 @@ async function planNow(medevio: MedevioClient) {
     eligibleSlots,
     workSlots,
     drivingSlots,
+    healthSlots,
+    schoolSlots,
     followUpSlots,
     freedInPlay,
   });

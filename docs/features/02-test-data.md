@@ -32,7 +32,9 @@ calendar: "Objednání vyšetření" for the patient who cancels, the six weekly
 the five appointments to cancel and the tagged requests; "Pracovně-lékařská prohlídka" and
 "Posudek o zdravotní způsobilosti k řízení vozidla" (both eligible, 20 minutes) for the five
 Thursday candidates and three appointments to cancel; "Objednání na odběr" (never eligible) for
-three patients. A freed slot goes only to its own type's candidates. The seed checks every type
+three patients. A freed slot goes only to its own type's candidates. Since ticket 13 (2026-12-15)
+28 patients: "Zdravotní obtíže" and "Potvrzení pro potřeby školy/školky", which the clinic may
+switch on, have two later candidates and one appointment to cancel each. The seed checks every type
 against `ELIGIBLE_REQUEST_TYPE_IDS` and the shared calendar before a reset deletes anything.
 
 No patient starts with an answer (opt-out, late acceptance): behaviour comes from Pavel's clicks.

@@ -16,18 +16,21 @@ export const SEED_TYPES = {
   // Two more eligible types (ticket 10): a freed slot goes only to its own type's candidates.
   work: "6308ee61-017f-41b8-95c0-22d2b5177cb3", // Pracovně-lékařská prohlídka
   driving: "f751f4ff-616a-4b3b-852a-d540642f6cef", // Posudek o zdravotní způsobilosti k řízení vozidla
+  // Two the clinic may switch on in its settings (ticket 13): their patients wait in the calendar.
+  health: "d3b77b1e-0275-4747-b158-a89cdccd53c4", // Zdravotní obtíže
+  school: "1f99aa13-d119-4aeb-b0fe-d685b12e9bd2", // Potvrzení pro potřeby školy/školky
 } as const;
 
 /**
- * The request types the test clinic's settings list, the demo's five (ticket 13): the seeded
- * three and two more that share the calendar. The follow-up type is never among them.
+ * The request types the test clinic's settings list, the demo's five (ticket 13): the three on
+ * from the start and two the clinic may switch on. The follow-up type is never among them.
  */
 export const DEMO_TYPE_IDS: readonly string[] = [
   SEED_TYPES.eligible,
   SEED_TYPES.work,
   SEED_TYPES.driving,
-  "d3b77b1e-0275-4747-b158-a89cdccd53c4", // Zdravotní obtíže
-  "1f99aa13-d119-4aeb-b0fe-d685b12e9bd2", // Potvrzení pro potřeby školy/školky
+  SEED_TYPES.health,
+  SEED_TYPES.school,
 ];
 
 /**
@@ -136,6 +139,35 @@ export const SEED_PATIENTS: Record<SeedRole, SeedPatient> = {
     dob: "2001-06-21",
     sex: "FEMALE",
   },
+  // Two later candidates of each type the clinic may switch on (ticket 13).
+  later12: {
+    externalId: "later-12",
+    name: "Daniel",
+    surname: "Ilustrační",
+    dob: "1987-04-09",
+    sex: "MALE",
+  },
+  later13: {
+    externalId: "later-13",
+    name: "Simona",
+    surname: "Školní",
+    dob: "2013-09-01",
+    sex: "FEMALE",
+  },
+  later14: {
+    externalId: "later-14",
+    name: "Lenka",
+    surname: "Smyšlenková",
+    dob: "1970-12-05",
+    sex: "FEMALE",
+  },
+  later15: {
+    externalId: "later-15",
+    name: "Adam",
+    surname: "Žákovský",
+    dob: "2016-03-15",
+    sex: "MALE",
+  },
   // Appointments soon after the freed slot, for the demo to cancel (ticket 10).
   soon1: {
     externalId: "soon-1",
@@ -171,6 +203,21 @@ export const SEED_PATIENTS: Record<SeedRole, SeedPatient> = {
     surname: "Makétový",
     dob: "1977-07-16",
     sex: "MALE",
+  },
+  // One appointment to cancel of each type the clinic may switch on (ticket 13).
+  soon6: {
+    externalId: "soon-6",
+    name: "Roman",
+    surname: "Zástupný",
+    dob: "1981-08-22",
+    sex: "MALE",
+  },
+  soon7: {
+    externalId: "soon-7",
+    name: "Veronika",
+    surname: "Předlohová",
+    dob: "2014-05-30",
+    sex: "FEMALE",
   },
   tagged1: {
     externalId: "tagged",

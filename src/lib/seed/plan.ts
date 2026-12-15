@@ -18,7 +18,8 @@ export type SeededRequest = {
 
 /**
  * Candidates with a later appointment: the first six one to six weeks after the first freed slot,
- * the next five two days after each of the first five weeks (ticket 10: more to offer to).
+ * the next five two days after each of the first five weeks (ticket 10: more to offer to), the
+ * last four three days after each of the first four weeks (the two types a clinic may switch on).
  */
 const LATER_ROLES = [
   "later1",
@@ -32,9 +33,21 @@ const LATER_ROLES = [
   "later9",
   "later10",
   "later11",
+  "later12",
+  "later13",
+  "later14",
+  "later15",
 ] as const;
 /** Appointments soon after the freed slot, for the demo to cancel any of (ticket 10). */
-const SOON_ROLES = ["soon1", "soon2", "soon3", "soon4", "soon5"] as const;
+const SOON_ROLES = [
+  "soon1",
+  "soon2",
+  "soon3",
+  "soon4",
+  "soon5",
+  "soon6",
+  "soon7",
+] as const;
 /** Candidates with the interest tag and no appointment. */
 const TAGGED_ROLES = ["tagged1", "tagged2"] as const;
 /** Requests of the type that is never moved (not eligible): never candidates, never offered. */
@@ -42,9 +55,16 @@ const FOLLOW_UP_ROLES = ["followUp", "followUp2", "followUp3"] as const;
 
 /**
  * The seed's request types (ticket 10): three eligible ones, so a freed slot goes only to its own
- * type's candidates, and one that is never moved.
+ * type's candidates; two the clinic may switch on in its settings (ticket 13), whose patients
+ * become candidates only then; and one that is never moved.
  */
-export type SeedType = "eligible" | "work" | "driving" | "followUp";
+export type SeedType =
+  | "eligible"
+  | "work"
+  | "driving"
+  | "health"
+  | "school"
+  | "followUp";
 
 /** Each role's type: the weekly candidates and the patient who cancels take the main one. */
 export const ROLE_TYPE: Record<SeedRole, SeedType> = {
@@ -60,11 +80,17 @@ export const ROLE_TYPE: Record<SeedRole, SeedType> = {
   later9: "work",
   later10: "driving",
   later11: "work",
+  later12: "health",
+  later13: "school",
+  later14: "health",
+  later15: "school",
   soon1: "eligible",
   soon2: "work",
   soon3: "driving",
   soon4: "eligible",
   soon5: "work",
+  soon6: "health",
+  soon7: "school",
   tagged1: "eligible",
   tagged2: "eligible",
   followUp: "followUp",
@@ -90,6 +116,8 @@ export type SeedInput = {
   eligibleTypeId: string;
   workTypeId: string;
   drivingTypeId: string;
+  healthTypeId: string;
+  schoolTypeId: string;
   followUpTypeId: string;
   interestTagId: string;
   /** No slot starting sooner is offered (MIN_LEAD_HOURS), so an appointment that close is spent. */
@@ -99,6 +127,8 @@ export type SeedInput = {
   eligibleSlots: Slot[];
   workSlots: Slot[];
   drivingSlots: Slot[];
+  healthSlots: Slot[];
+  schoolSlots: Slot[];
   followUpSlots: Slot[];
   /**
    * Cancelled appointments ahead, of any cycle: a free slot overlapping one of these times is
@@ -133,18 +163,30 @@ export function nextAppointment<T extends { start: string }>(
     .sort((a, b) => toMs(a.start) - toMs(b.start))[0];
 }
 
+/** How long after the first freed slot the later candidate at this index is booked. */
+const laterOffset = (index: number) =>
+  index < 6
+    ? (index + 1) * WEEK
+    : index < 11
+      ? (index - 5) * WEEK + 2 * DAY
+      : (index - 10) * WEEK + 3 * DAY;
+
 export function planSeed(input: SeedInput): SeedPlan {
   const { existing, eligibleTypeId } = input;
   const typeIds: Record<SeedType, string> = {
     eligible: eligibleTypeId,
     work: input.workTypeId,
     driving: input.drivingTypeId,
+    health: input.healthTypeId,
+    school: input.schoolTypeId,
     followUp: input.followUpTypeId,
   };
   const slotsOf: Record<SeedType, Slot[]> = {
     eligible: input.eligibleSlots,
     work: input.workSlots,
     driving: input.drivingSlots,
+    health: input.healthSlots,
+    school: input.schoolSlots,
     followUp: input.followUpSlots,
   };
   const steps: SeedStep[] = [];
@@ -209,11 +251,7 @@ export function planSeed(input: SeedInput): SeedPlan {
   }
   for (const [index, role] of LATER_ROLES.entries()) {
     if (hasRequest(role)) continue;
-    bookFrom(
-      role,
-      toMs(freedStart) +
-        (index < 6 ? (index + 1) * WEEK : (index - 5) * WEEK + 2 * DAY),
-    );
+    bookFrom(role, toMs(freedStart) + laterOffset(index));
   }
   for (const role of SOON_ROLES) {
     if (!hasRequest(role)) bookFrom(role, toMs(freedStart) + 1);

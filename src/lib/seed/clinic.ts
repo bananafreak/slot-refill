@@ -167,6 +167,8 @@ export type Setup = {
   eligibleTypeId: string;
   workTypeId: string;
   drivingTypeId: string;
+  healthTypeId: string;
+  schoolTypeId: string;
   followUpTypeId: string;
   calendarId: string;
   interestTagId: string;
@@ -183,6 +185,9 @@ export async function readSetup(medevio: MedevioClient): Promise<Setup> {
   const eligible = requestType(SEED_TYPES.eligible);
   const work = requestType(SEED_TYPES.work);
   const driving = requestType(SEED_TYPES.driving);
+  // Not required eligible: the clinic switches them on or off in its settings (ticket 13).
+  const health = requestType(SEED_TYPES.health);
+  const school = requestType(SEED_TYPES.school);
   const followUp = requestType(SEED_TYPES.followUp);
   // The clinic's saved choice when there is one (ticket 13), else the variable.
   const saved = await readChoice(medevioConfigFromEnv().clinicSlug);
@@ -205,7 +210,9 @@ export async function readSetup(medevio: MedevioClient): Promise<Setup> {
   const calendarId = eligible.calendarIds[0];
   if (
     !calendarId ||
-    [work, driving, followUp].some((t) => !t.calendarIds.includes(calendarId))
+    [work, driving, health, school, followUp].some(
+      (t) => !t.calendarIds.includes(calendarId),
+    )
   ) {
     throw new Error("The seed's request types need one shared calendar");
   }
@@ -213,6 +220,8 @@ export async function readSetup(medevio: MedevioClient): Promise<Setup> {
     eligibleTypeId: eligible.id,
     workTypeId: work.id,
     drivingTypeId: driving.id,
+    healthTypeId: health.id,
+    schoolTypeId: school.id,
     followUpTypeId: followUp.id,
     calendarId,
     interestTagId: findExtensionTags(context.tags).interest,

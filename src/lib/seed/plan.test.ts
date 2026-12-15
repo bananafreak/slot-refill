@@ -14,6 +14,8 @@ const ELIGIBLE = "eligible-type";
 const FOLLOW_UP = "follow-up-type";
 const WORK = "work-check-type";
 const DRIVING = "driving-check-type";
+const HEALTH = "health-problem-type";
+const SCHOOL = "school-note-type";
 const INTEREST = "interest-tag";
 const CALENDAR = "calendar-1";
 
@@ -60,17 +62,25 @@ const ALL_ROLES = [
   "later9",
   "later10",
   "later11",
+  "later12",
+  "later13",
+  "later14",
+  "later15",
   "soon1",
   "soon2",
   "soon3",
   "soon4",
   "soon5",
+  "soon6",
+  "soon7",
 ] as const;
 
 const TYPE_IDS: Record<SeedType, string> = {
   eligible: ELIGIBLE,
   work: WORK,
   driving: DRIVING,
+  health: HEALTH,
+  school: SCHOOL,
   followUp: FOLLOW_UP,
 };
 
@@ -113,9 +123,13 @@ function input(overrides: Partial<SeedInput> = {}): SeedInput {
     eligibleTypeId: ELIGIBLE,
     workTypeId: WORK,
     drivingTypeId: DRIVING,
+    healthTypeId: HEALTH,
+    schoolTypeId: SCHOOL,
     followUpTypeId: FOLLOW_UP,
     workSlots: SHORT_SLOTS,
     drivingSlots: SHORT_SLOTS,
+    healthSlots: CALENDAR_SLOTS,
+    schoolSlots: SHORT_SLOTS,
     interestTagId: INTEREST,
     minLeadHours: 3,
     existing: {},
@@ -176,6 +190,26 @@ describe("planSeed", () => {
       [WORK, "2027-01-07T12:00:00.000Z"],
       [DRIVING, "2027-01-14T12:00:00.000Z"],
       [WORK, "2027-01-21T12:00:00.000Z"],
+    ]);
+  });
+
+  it("books two later candidates and one appointment to cancel of each type the clinic may switch on", () => {
+    const plan = planSeed(input());
+    const booked = (role: string) => {
+      const step = plan.steps.find((s) => s.role === role && s.kind === "book");
+      return step?.kind === "book" && [step.typeId, step.slot.start];
+    };
+    expect(
+      ["later12", "later13", "later14", "later15", "soon6", "soon7"].map(
+        booked,
+      ),
+    ).toEqual([
+      [HEALTH, "2026-12-29T10:00:00.000Z"],
+      [SCHOOL, "2027-01-05T12:00:00.000Z"],
+      [HEALTH, "2027-01-12T10:00:00.000Z"],
+      [SCHOOL, "2027-01-19T12:00:00.000Z"],
+      [HEALTH, "2026-12-17T10:00:00.000Z"],
+      [SCHOOL, "2026-12-17T13:00:00.000Z"],
     ]);
   });
 
