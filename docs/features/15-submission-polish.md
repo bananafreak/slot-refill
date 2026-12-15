@@ -27,22 +27,64 @@ No new features. Each step is timeboxed; nothing is rebuilt.
 
 ## Findings carried forward
 - From 0: a freed slot nobody can take reads "čeká na nabídku" for hours (st 27. 1. after Petr's
-  move); it reads as if something were still coming. Check in 1, word in 2.
-- From 0: the clinic overview shows "Obnovená kapacita 0 h" next to "Znovu obsazeno 67 %" while
-  a chain runs; check in 1 whether that is right, word in 2.
-- From 0: the clinic overview says "od 13. 12. 2026" with "30 dní" selected; check in 1.
+  move). Checked in 1: no code bug; no later appointment of that type exists, and the slot may
+  still be booked by the front desk. The wording is wrong (2; ticket 14 has the full fix).
+- From 0: "Obnovená kapacita 0 h" next to "Znovu obsazeno 67 %". Checked in 1: correct by the
+  glossary (a chain counts only when its last link is refilled, which a move rarely does). Say
+  so on the page (2).
+- From 0: "od 13. 12. 2026" under "30 dní". Checked in 1: the ACTIVE_SINCE floor, not a bug;
+  the page should say why (2).
+- From 1: Czech tab titles via a root title template; "pozastavené" on the patient page is the
+  stop switch, not a pause; the settings notice sends the clinic to a "vypínač" the UI lacks (2).
 - From 0: tab titles on Klinika and Nastavení lack the section; titles across pages differ (2).
 - From 0: on a phone the top menu does not fit, "Klinika" is cut at the edge (3/4).
 - From 0: on a phone the demo's patient pane is a tall, mostly empty box (3).
 - For 6: Reset the demo last, so a reviewer starts from the seeded clinic.
 
+## Known issues, not fixed today (from 1)
+Bugs, reproduced in the simulation:
+- A chain's freed slot is dropped once the mover's new appointment has passed: the snapshot reads
+  active appointments only from now on, so "our-move" is no longer recognised. Needs the snapshot
+  to read from ACTIVE_SINCE; rare, and the read layer is not touched today.
+- Re-freeing the same time reuses the offer's message id (`offer:{calendar}:{start}`), so Medevio
+  drops the second message while the offer-sent tag is set again. Edge case (the same time freed
+  twice and offered to the same patient); fix is `freedAt` in the id.
+- The run cap counts dead slots (offered, wave spent, no one left): with ten of them, nearer
+  "our-move" slots wait until those pass. The announced slot and "Beru" are fixed (370b1ef).
+- Reset keeps the saved choice of eligible types, though ADR-008 says it deletes it (ticket 13's
+  box is still open). `clearChoice` exists and is never called.
+
+Security (no critical finding; hard rules 1–3 hold):
+- Secrets in URL paths (webhook, clinic link, offer links) reach request logs: limit log access,
+  rotate RUN_SECRET and CLINIC_ACCESS_TOKEN after the review.
+- The webhook trusts `changeType`; whoever holds RUN_SECRET can announce a clinic's own cancel.
+- CLINIC_ACCESS_TOKEN and RUN_SECRET have no length check; neither entry has a rate limit.
+- The clinic cookie has no issue time: a copied value lasts until the token rotates.
+- Opt-out and "join the queue" still work on an expired link, with no limit.
+- `/api/sweep` relies on Vercel keeping schedule targets private (`ce-*` headers are unsigned).
+- Fixed: frame, sniffing and noindex headers (df95e2b).
+
+Architecture remarks:
+- The hub still reads Vercel Blob on every page for a card status it no longer renders
+  (`hubAccess` → `runConfig`); left alone while the hub is being edited.
+- About 80 Czech UI strings live in components instead of `copy.cs.json`.
+- The access check is repeated in six places; `isTestClinic` is spelled out four times.
+- Column headings in the slot tables are `aria-hidden`, so screen readers hear bare numbers; a
+  locked menu item gives its reason only in `title`.
+- The simulation streams NDJSON to a client parser; server components with Suspense would do.
+- `runSeed` prints CLI hints into Vercel logs when Reset calls it.
+- CSS lives in three places for the nav; `globals.css` (639) and `demo.css` (582) are long.
+- Small untested logic in pages: the period floor (klinika) and the calendar's day grouping (demo).
+
 ## Done when
 - [x] 0 Production smoke passes or its breaks are fixed. (All pages desktop and mobile, no
   console errors or 4xx; Reset, Zrušit, five offers, "Beru", move and the next link of the chain
   all work in production.)
-- [ ] 1 Hard-rule and bug pass done, bugs fixed with tests, remarks listed.
+- [x] 1 Hard-rule and bug pass done, bugs fixed with tests, remarks listed. (History clean: no
+  trailers, secrets, contacts or private brief text; lint, typecheck, 242 tests, build and the
+  simulation green.)
 - [ ] 2 Copy pass done.
 - [ ] 3 Live demo nits fixed.
 - [ ] 4 Clinic nits fixed.
-- [ ] 5 History checked.
+- [x] 5 History checked (in 1).
 - [ ] 6 Docs match, walk-through done, submission text ready.
