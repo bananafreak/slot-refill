@@ -278,6 +278,40 @@ describe("planRun: which cancellations become freed slots", () => {
       [at("2026-12-30T10:00"), "next-run"],
     ]);
   });
+
+  it("keeps the announced cancellation when ten nearer freed slots fill the run", () => {
+    // No sweep can tell this cancellation was announced (ADR-003): left now, it is lost.
+    const dayNumbers = Array.from({ length: 10 }, (_, index) => 16 + index);
+    const moved = dayNumbers.map((day, index) =>
+      request(`moved-${index}`, {
+        appointments: [at("2026-12-15T08:00")],
+        notes: [`přesunuto z termínu ${day}. 12. 2026 10:00`],
+      }),
+    );
+    const nearer = dayNumbers.map((day, index) =>
+      cancelled(at(`2026-12-${day}T10:00`), {
+        requestId: moved[index]?.id,
+        patientId: moved[index]?.patientId,
+      }),
+    );
+    const latest = at("2026-12-30T10:00");
+    const cancellation = cancelled(latest);
+    const plan = planRun(
+      snapshot({
+        cancelled: [...nearer, cancellation],
+        openSlots: [...nearer, cancellation].map((c) => openSlot(c.start)),
+        requests: moved,
+      }),
+      announced(cancellation),
+      CONFIG,
+    );
+    const taken = plan.freedSlots.map((freed) => freed.slot.start);
+    expect(taken).toHaveLength(10);
+    expect(taken).toContain(latest);
+    expect(plan.notFreed.map((left) => [left.start, left.reason])).toEqual([
+      [at("2026-12-25T10:00"), "next-run"],
+    ]);
+  });
 });
 
 describe("planRun: candidates for a freed slot", () => {

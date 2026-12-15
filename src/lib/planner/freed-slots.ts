@@ -120,17 +120,35 @@ export function findFreedSlots(
   }
 
   freed.sort((a, b) => ms(a.start) - ms(b.start));
-  for (const later of freed.splice(MAX_SLOTS_PER_RUN)) {
-    notFreed.push({
-      start: later.start,
-      end: later.end,
-      calendarId: later.calendarId,
-      reservationIds: later.reservationIds,
-      reason: "next-run",
-    });
-  }
   notFreed.sort((a, b) => ms(a.start) - ms(b.start));
   return { freed, notFreed };
+}
+
+/**
+ * The freed slots one run offers: the announced one always, since no later run can tell it was
+ * announced (ADR-003), then the nearest up to the cap. The cap bounds what a run sends; the offer
+ * page and "Beru" see every freed slot.
+ */
+export function takeForRun({ freed, notFreed }: FreedSlots): FreedSlots {
+  const announcedFirst = [...freed].sort(
+    (a, b) =>
+      Number(b.source === "announced") - Number(a.source === "announced") ||
+      ms(a.start) - ms(b.start),
+  );
+  const taken = announcedFirst.slice(0, MAX_SLOTS_PER_RUN);
+  const later = announcedFirst.slice(MAX_SLOTS_PER_RUN).map(
+    (slot): NotFreed => ({
+      start: slot.start,
+      end: slot.end,
+      calendarId: slot.calendarId,
+      reservationIds: slot.reservationIds,
+      reason: "next-run",
+    }),
+  );
+  return {
+    freed: taken.sort((a, b) => ms(a.start) - ms(b.start)),
+    notFreed: [...notFreed, ...later].sort((a, b) => ms(a.start) - ms(b.start)),
+  };
 }
 
 /** Cancellations of one time in one calendar and type: one freed slot at most. */

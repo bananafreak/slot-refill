@@ -19,6 +19,8 @@ import {
   at,
   CALENDAR,
   CONFIG,
+  cancelled,
+  openSlot,
   plusMinutes,
   request,
   TAGS,
@@ -55,6 +57,45 @@ describe("Beru on a slot that is still free", () => {
     expect(plan.freedReservationId).toBe(
       reservationAt(p, PETR_APPOINTMENT)?.id,
     );
+  });
+});
+
+describe("Beru on a slot beyond the run's ten nearest", () => {
+  it("still moves: the run's cap limits what it sends, not what a patient may take", () => {
+    const p = petr();
+    // Ten times nearer than Eva's, each freed by one of our moves and still free.
+    const nearer = ["15", "16"].flatMap((day) =>
+      ["10", "11", "12", "13", "14"].map((hour) => `2026-12-${day}T${hour}:00`),
+    );
+    const moved = nearer.map((local, index) =>
+      request(`moved-${index}`, {
+        appointments: [at("2026-12-14T12:00")],
+        notes: [
+          `přesunuto z termínu ${Number(local.slice(8, 10))}. 12. 2026 ${local.slice(11)}`,
+        ],
+      }),
+    );
+    const base = clinic([p, ...moved]);
+    const state = {
+      ...base,
+      cancelled: [
+        ...base.cancelled,
+        ...nearer.map((local, index) =>
+          cancelled(at(local), {
+            requestId: moved[index]?.id,
+            patientId: moved[index]?.patientId,
+          }),
+        ),
+      ],
+      openSlots: [...base.openSlots, ...nearer.map((l) => openSlot(at(l)))],
+    };
+    const plan = planChoice(
+      state,
+      linkOf(p),
+      { kind: "accept", slotStart: SLOT },
+      CONFIG,
+    );
+    expect(plan.outcome).toBe("moved");
   });
 });
 

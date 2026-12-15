@@ -27,6 +27,20 @@
   align-items: center;
 }
 
+.hub-byline {
+  display: grid;
+  gap: 4px;
+}
+
+.hub-author {
+  color: color-mix(in srgb, var(--ink2) 85%, var(--bg));
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .hub-brand {
   display: flex;
   align-items: center;
@@ -81,23 +95,6 @@
   color: var(--ink2);
   font-size: clamp(16px, 1.5vw, 19px);
   line-height: 1.65;
-}
-
-.hub-byline {
-  color: var(--ink2);
-  opacity: 0.6;
-  font-size: 14px;
-}
-
-.hub .hub-byline a {
-  text-decoration: underline;
-  text-decoration-color: var(--hub-border);
-  text-underline-offset: 3px;
-}
-
-.hub .hub-byline a:hover {
-  color: var(--ink);
-  text-decoration-color: currentColor;
 }
 
 .hub-index {

@@ -3,6 +3,7 @@ import {
   type FreedSlot,
   findFreedSlots,
   type NotFreed,
+  takeForRun,
 } from "./freed-slots.ts";
 import type { RunConfig, Snapshot, Step, Trigger } from "./snapshot.ts";
 import { planWaves, type Wave } from "./waves.ts";
@@ -23,7 +24,9 @@ export function planRun(
   trigger: Trigger,
   config: RunConfig,
 ): RunPlan {
-  const { freed, notFreed } = findFreedSlots(snapshot, trigger, config);
+  const { freed, notFreed } = takeForRun(
+    findFreedSlots(snapshot, trigger, config),
+  );
   const slots = freed.map((slot) => ({
     slot,
     ...findCandidates(slot, snapshot),

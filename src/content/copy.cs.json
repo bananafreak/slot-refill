@@ -23,9 +23,7 @@
     "testOnly": "Běží jen nad testovací klinikou.",
     "name": "Slot Refill",
     "index": "Obsah",
-    "byline": "Připravil",
-    "author": "Pavel Bukartyk",
-    "authorUrl": "https://www.linkedin.com/in/pavel-bukartyk"
+    "author": "Pavel Bukartyk"
   },
   "intros": {
     "demo": "Zrušte termín v kalendáři testovací kliniky. Sledujte nabídky a přesuny, nebo rozhodněte za pacienta.",
