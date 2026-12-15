@@ -118,6 +118,7 @@ Architecture remarks:
   page; the offer page shows the free time before the patient's own; the patient frame as tall as
   its page; phone menu fits by hiding the name beside the mark; the calendar keeps a shorter
   scroll box on one column, as unrolled it ran 1300 px. Wording left for 2.)
-- [ ] 4 Clinic nits fixed.
+- [x] 4 Clinic nits fixed. (Volno odsunuto, rows coloured by state, type tags, the clinic page
+  review above; overview from the switch-on without period filters.)
 - [x] 5 History checked (in 1).
 - [ ] 6 Docs match, walk-through done, submission text ready.
