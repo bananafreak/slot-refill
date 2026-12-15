@@ -29,11 +29,13 @@ export default async function Hub() {
           </span>
           {copy.hub.name}
         </Link>
-        <p className="hub-author">{copy.hub.author}</p>
       </header>
       <div className="hub-layout">
         <div className="hub-copy">
-          <p className="hub-kicker">{copy.hub.eyebrow}</p>
+          <div className="hub-byline">
+            <p className="hub-kicker">{copy.hub.eyebrow}</p>
+            <p className="hub-author">{copy.hub.author}</p>
+          </div>
           <h1>{copy.site.heroTitle}</h1>
           <p className="hub-lede">{copy.site.heroLead}</p>
         </div>

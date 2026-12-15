@@ -25,16 +25,20 @@
 .hub-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 24px;
+}
+
+.hub-byline {
+  display: grid;
+  gap: 4px;
 }
 
 .hub-author {
-  color: var(--ink2);
-  font-size: 13px;
+  color: color-mix(in srgb, var(--ink2) 85%, var(--bg));
+  font-size: 10px;
   font-weight: 400;
   line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .hub-brand {
