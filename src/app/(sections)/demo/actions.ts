@@ -104,9 +104,8 @@ export async function sendNextWave(_previous: DemoNotice): Promise<DemoNotice> {
       "Demo next wave",
     );
     refresh();
-    return {
-      notice: sent ? `Odeslané nabídky: ${sent}.` : "Není komu dál nabídnout.",
-    };
+    // Sent offers show in the patients' pane; only an empty run needs saying.
+    return { notice: sent ? null : "Není komu dál nabídnout." };
   } catch (error) {
     console.error(
       "Demo next wave failed:",

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useActionState, useState } from "react";
+import { type ReactNode, useActionState, useEffect, useState } from "react";
 import { Icon } from "@/app/line-icon";
 import copy from "@/content/copy.cs.json";
 import type { DemoNotice } from "./actions";
@@ -84,7 +84,14 @@ export function ResetDemo({
   );
 }
 
-/** "Poslat další vlnu": the next wave of every offered slot now instead of after the hour. */
+/** How long the next wave's notice stays, unless a click or a key closes it sooner. */
+const NOTICE_MS = 4_000;
+
+/**
+ * "Poslat další vlnu": the next wave of every offered slot now instead of after the hour. Its
+ * notice floats under the button, so the row never moves, and goes after a while or at the next
+ * click or key anywhere (Reset, Zrušit), so it never outlives the state it described.
+ */
 export function NextWave({
   send,
   disabled,
@@ -95,6 +102,20 @@ export function NextWave({
 }) {
   const { waiting } = useDemoLive();
   const [state, action, sending] = useActionState(send, { notice: null });
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => setShown(state.notice), [state]);
+  useEffect(() => {
+    if (!shown) return;
+    const close = () => setShown(null);
+    const timer = setTimeout(close, NOTICE_MS);
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [shown]);
   return (
     <form action={action} className="next-wave">
       <button
@@ -106,7 +127,7 @@ export function NextWave({
         <Icon name="send" />
         {sending ? "Posílám…" : "Poslat další vlnu"}
       </button>
-      {state.notice ? <output>{state.notice}</output> : null}
+      {shown ? <output className="demo-bubble">{shown}</output> : null}
     </form>
   );
 }

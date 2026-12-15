@@ -578,10 +578,7 @@
 }
 
 .next-wave {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+  position: relative;
 }
 
 /* Reset: its arrow turns back while the clinic is reset; the panes rest meanwhile. */
@@ -639,7 +636,8 @@
   position: relative;
 }
 
-.reset-confirm {
+.reset-confirm,
+.demo-bubble {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
@@ -663,7 +661,8 @@
 }
 
 @media (max-width: 700px) {
-  .reset-confirm {
+  .reset-confirm,
+  .demo-bubble {
     right: auto;
     left: 0;
   }
