@@ -308,7 +308,7 @@
   font-weight: 500;
 }
 
-.demo-trace > li[data-state] summary {
+.demo-trace > li[data-state] {
   box-shadow: inset 3px 0 var(--state);
 }
 

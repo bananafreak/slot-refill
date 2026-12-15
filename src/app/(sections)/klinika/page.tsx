@@ -73,6 +73,10 @@ export default async function ClinicOverview() {
             </dd>
           </div>
           <div>
+            <dt>Počítáno od</dt>
+            <dd>{formatPragueDate(since.toISOString())}</dd>
+          </div>
+          <div>
             <dt>Povolené typy</dt>
             <dd>
               <ul className="eligible-types">
@@ -86,8 +90,6 @@ export default async function ClinicOverview() {
           </div>
         </dl>
       </header>
-
-      <p className="period">od {formatPragueDate(since.toISOString())}</p>
 
       <section aria-label="Co to přineslo" className="tiles">
         {display.value.map(tile)}

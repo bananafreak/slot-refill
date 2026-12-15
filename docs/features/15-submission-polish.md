@@ -61,8 +61,14 @@ is set by the administrator for now; "Product case" stays in English.
 - One live calendar shows no calendar name anywhere (demo, overview rows, settings column).
 - The clinic header and the demo calendar list the eligible types as tags, each in the colour the
   demo calendar gives it; one rule colours a type the same on both pages.
+- Clinic page review: rows show focus, a chevron that turns when open, a tint under an open row
+  and its steps, the state stripe down the steps too; hover only with a mouse; offered and late in
+  tabular figures, late blank at zero; "Počítáno od" in the header; search field focus ring; a
+  still dot before "Běží"; tabs press to 97 %; switches ease out. Checked in screenshots, desktop
+  dark and light, phone.
 - Open: Martin's patient frame in the demo showed a few pixels tall while his page should offer
-  "Chci být v pořadí". Not reproduced with the same fit code on a plain page; needs the real page.
+  "Chci být v pořadí". Not reproduced on a plain page, nor in the real demo later (frame as tall
+  as its page, 596 px), by then with a new free slot for him.
 
 ## Known issues, not fixed today (from 1)
 Bugs, reproduced in the simulation:

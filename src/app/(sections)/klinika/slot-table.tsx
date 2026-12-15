@@ -51,7 +51,8 @@ export function SlotTable({ rows }: { rows: RowDisplay[] }) {
                   <span>{row.freedBy}</span>
                   <span>{row.offered}</span>
                   <span className="slot-result">{row.result}</span>
-                  <span>{row.late}</span>
+                  {/* Zero late reads as noise in every row: a late accept stands out alone. */}
+                  <span>{row.late || ""}</span>
                 </summary>
                 <ol className="steps">
                   {row.steps.map((step, index) => (
