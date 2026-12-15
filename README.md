@@ -100,3 +100,7 @@ založí. Jen proti `api.medevio.dev`.
 
 Pojmy: `GLOSSARY.md`. Rozhodnutí a co prohrálo: `docs/adr/`. Specifikace: `docs/spec.md`. Postup po
 krocích: `docs/features/`.
+
+## Autor
+
+Připravil [Pavel Bukartyk](https://www.linkedin.com/in/pavel-bukartyk).

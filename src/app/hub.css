@@ -83,6 +83,22 @@
   line-height: 1.65;
 }
 
+.hub-byline {
+  color: var(--ink2);
+  font-size: 14px;
+}
+
+.hub .hub-byline a {
+  text-decoration: underline;
+  text-decoration-color: var(--hub-border);
+  text-underline-offset: 3px;
+}
+
+.hub .hub-byline a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
 .hub-index {
   display: grid;
 }

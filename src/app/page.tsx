@@ -35,6 +35,16 @@ export default async function Hub() {
           <p className="hub-kicker">{copy.hub.eyebrow}</p>
           <h1>{copy.site.heroTitle}</h1>
           <p className="hub-lede">{copy.site.heroLead}</p>
+          <p className="hub-byline">
+            {copy.hub.byline}{" "}
+            <a
+              href={copy.hub.authorUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {copy.hub.author}
+            </a>
+          </p>
         </div>
         <nav className="hub-index" aria-label={copy.hub.index}>
           <p className="hub-kicker">{copy.hub.index}</p>
