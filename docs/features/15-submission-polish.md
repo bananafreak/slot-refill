@@ -41,6 +41,15 @@ No new features. Each step is timeboxed; nothing is rebuilt.
 - From 0: on a phone the demo's patient pane is a tall, mostly empty box (3).
 - For 6: Reset the demo last, so a reviewer starts from the seeded clinic.
 
+## Copy pass (2)
+Fixed: tab titles from one root template ("Klinika · Uvolněné termíny"; the offer page keeps
+"Dřívější termín"); "bez nabídky" for a slot not offered; a note under "Obnovená kapacita"; the
+period says when it starts at the switch-on; the stop switch no longer reads as a pause on the
+offer page; the settings notice names the administrator, not a switch the UI lacks; "obnovená"
+not "zachráněná" kapacita; no "náhradník"; "ukázka" not "demo"; "řetěz" throughout; vykání and
+"pořadí" in the product case's hints; the leftover `claude:search` meta removed.
+Content changes proposed to Pavel, not applied: see the session's numbered list.
+
 ## Known issues, not fixed today (from 1)
 Bugs, reproduced in the simulation:
 - A chain's freed slot is dropped once the mover's new appointment has passed: the snapshot reads

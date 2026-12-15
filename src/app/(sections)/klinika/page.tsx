@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { displayOverview, type Tile } from "@/app/overview-display";
@@ -24,6 +25,8 @@ import { SlotTable } from "./slot-table";
 // The clinic's overview (ticket 07), moved off the root for the hub (ticket 11). Only the access
 // cookie from the secret link opens it; without one the page says nothing about the clinic. Everything is derived from Medevio on each load
 // (ADR-004): the clinic, the trace of the chosen period and its numbers.
+
+export const metadata: Metadata = { title: "Klinika" };
 
 const PERIODS = [7, 30, 90] as const;
 const DAY = 24 * 60 * 60_000;
@@ -53,7 +56,8 @@ export default async function ClinicOverview({
       </main>
     );
   }
-  const { stopped, since, types, lastActionAt, display } = loaded;
+  const { stopped, since, sinceSwitchOn, types, lastActionAt, display } =
+    loaded;
   return (
     <main className="overview">
       <header className="overview-header">
@@ -91,7 +95,10 @@ export default async function ClinicOverview({
             {p} dní
           </Link>
         ))}
-        <span>od {formatPragueDateTime(since.toISOString())}</span>
+        <span>
+          od {formatPragueDateTime(since.toISOString())}
+          {sinceSwitchOn ? ", kdy se rozšíření zapnulo" : null}
+        </span>
       </nav>
 
       <section aria-label="Co to přineslo" className="tiles">
@@ -131,6 +138,8 @@ async function load(days: number, now: Date) {
   return {
     stopped: config.stopped,
     since,
+    // The period reaches back past the switch-on, so it starts there instead.
+    sinceSwitchOn: since.getTime() === config.activeSince.getTime(),
     types: context.requestTypes
       .filter((t) => config.eligibleTypeIds.includes(t.id))
       .map((t) => t.name),

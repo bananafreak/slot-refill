@@ -63,7 +63,8 @@ function tiles(n: Numbers): Pick<OverviewDisplay, "value" | "burden"> {
         value: `${decimal(n.recoveredMinutes / 60)} h`,
         note: n.chainsInProgress
           ? `${n.chainsInProgress} ${plural(n.chainsInProgress, "řetěz", "řetězy", "řetězů")} ještě běží`
-          : undefined,
+          : // Next to "Znovu obsazeno", 0 h reads like a bug without this (glossary: Recovered capacity).
+            "jen řetězy, které obsadily i poslední termín",
       },
       {
         label: "Znovu obsazeno",
@@ -125,7 +126,7 @@ function resultText(result: SlotResult, offered: number): string {
       return `obsazeno jinak${result.patient ? ` (${result.patient})` : ""} za ${duration(result.afterMinutes)}`;
     case "open":
       // Freed by a move and not offered yet: the next run takes it up.
-      return offered ? "nabízí se" : "čeká na nabídku";
+      return offered ? "nabízí se" : "bez nabídky";
     case "passed":
       return "propadl";
   }

@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Náhradníci na uvolněné termíny</title>
-<meta name="claude:search" content="Product case rozšíření pro ordinace: zrušený termín se sám nabídne pacientům s pozdějším termínem stejného typu požadavku a po jejich potvrzení se přeobsadí bez zásahu kliniky. Klikací simulace s kalendářem, voláním API a telefony pacientů, tok řešení, okrajové případy, demo a produkce, měření. Klidná studijní stránka s tyrkysovým a zlatým akcentem.">
+<title>Product case · Uvolněné termíny</title>
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -345,7 +344,7 @@ footer p{font-size:14px;color:var(--ink2)}
 </div></header>
 
 <nav class="sec" aria-label="Sekce"><div class="in">
-  <a href="#problem">Problém</a><a href="#simulace">Simulace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Demo a produkce</a><a href="#bezpecnost">Bezpečnost</a><a href="#mereni">Měření</a><a href="#cena">Cena</a><a href="#dal">Co dál</a>
+  <a href="#problem">Problém</a><a href="#simulace">Simulace</a><a href="#reseni">Řešení</a><a href="#okraje">Okrajové případy</a><a href="#demo-prod">Ukázka a produkce</a><a href="#bezpecnost">Bezpečnost</a><a href="#mereni">Měření</a><a href="#cena">Cena</a><a href="#dal">Co dál</a>
 </div></nav>
 
 <section class="band alt" id="problem"><div class="in">
@@ -475,7 +474,7 @@ const edgeBy=Object.fromEntries(edges.map(e=>[e[0],e]));
 $('edges').innerHTML=edgeGroups.map(([g,i,c,ts])=>`<section class="eg eg-${c}"><h3>${g}</h3><div class="eg-list">${ts.map(t=>{const [,p,q]=edgeBy[t];return `<div class="edge">${ic(i)}<div><p><strong>${t}</strong></p><p class="then">${p}</p>${q?`<div class="quote">${q}</div>`:''}</div></div>`}).join('')}</div></section>`).join('');
 
 
-$('dp').innerHTML=dp.map(x=>`<div class="dpc"><h3><span class="ic i-ext">${ic(x.i)}</span>${x.t}</h3><div class="col demo"><h4>Demo teď</h4><p>${x.d}</p></div><div class="col prod"><h4>Produkce</h4><p>${x.r}</p></div><div class="foot"><span><strong>Proč:</strong> ${x.w}</span><span><strong>Cesta na produkci:</strong> ${x.c}</span></div></div>`).join('');
+$('dp').innerHTML=dp.map(x=>`<div class="dpc"><h3><span class="ic i-ext">${ic(x.i)}</span>${x.t}</h3><div class="col demo"><h4>Ukázka teď</h4><p>${x.d}</p></div><div class="col prod"><h4>Produkce</h4><p>${x.r}</p></div><div class="foot"><span><strong>Proč:</strong> ${x.w}</span><span><strong>Cesta na produkci:</strong> ${x.c}</span></div></div>`).join('');
 
 
 
@@ -502,7 +501,7 @@ function init(){
   cache.cal.clear();cache.phones.clear();$('sim-cal').innerHTML='';delete $('sim-phones').dataset.enter;
   for(const [id,d,tag] of PEOPLE){S.pts[id]={id,day:d,tag:!!tag,since:tag?-8:null,st:'none',offers:[]};S.slots[d]={day:d,occ:id,freed:false,pending:false,wave:0,offered:[],late:0}}
   $('sim-log').innerHTML='';render();
-  hint('Začni tlačítkem „Pacient A zruší termín“. Pacient E má štítek zájmu, je v pořadí.');
+  hint('Začněte tlačítkem „Pacient A zruší termín“. Pacient E má štítek zájmu, je v pořadí.');
 }
 const hint=(t)=>{$('sim-hint').textContent=t};
 const tick=(m)=>{S.t+=m};
@@ -531,7 +530,7 @@ function sendWave(slot){
 function onCancel(){
   const s=S.slots[1];s.occ=null;s.freed=true;S.pts.A.st='cancelled';tick(2);s.freedAt=S.t;s.origin='zrušil Pacient A';
   tr(1,'neg','zrušil',pName('A'));
-  seq([()=>log('neg','Pacient A zrušil termín v aplikaci Medevio'),()=>{tick(1);log('api','Medevio pošle událost „termín zrušen“','webhook')},...sendWave(s)],()=>hint('Klikej za pacienty v telefonech. Kdo dá „Beru“ první, termín má. Zkus potom „Beru“ i u dalšího.'));
+  seq([()=>log('neg','Pacient A zrušil termín v aplikaci Medevio'),()=>{tick(1);log('api','Medevio pošle událost „termín zrušen“','webhook')},...sendWave(s)],()=>hint('Klikejte za pacienty v telefonech. Kdo dá „Beru“ první, termín má. Zkuste potom „Beru“ i u dalšího.'));
 }
 function onAccept(pid,day){
   const p=S.pts[pid],s=S.slots[day];tick(3);
@@ -543,7 +542,7 @@ function onAccept(pid,day){
       ()=>{log('ext',`poznámka u rezervace: přesunuto z ${short(old)}; nabídnuto ${s.offered.length}`);tr(day,'med','přesunut',`${pName(pid)} z ${short(old)}`)},
       ()=>log('api','Medevio pošle pacientovi potvrzení o přesunu','shouldSendNotification'),
       ()=>log('ext',`termín ${short(old)} se uvolnil; přesun vyvolá „termín změněn“, najde ho až kontrola`)
-    ],()=>hint(`Ostatním odkaz ukáže termín jako obsazený, mohou se zařadit do fronty. Termín ${short(old)} se uvolnil: klikni „Proběhne kontrola“ a řetěz pokračuje.`));
+    ],()=>hint(`Ostatním odkaz ukáže termín jako obsazený, mohou se zařadit do pořadí. Termín ${short(old)} se uvolnil: klikněte „Proběhne kontrola“ a řetěz pokračuje.`));
   }else onQueue(pid,day);
 }
 function onQueue(pid,day){
@@ -559,7 +558,7 @@ function onSweep(){
   tick(4);const pend=Object.values(S.slots).filter(s=>s.pending).sort((a,b)=>a.day-b.day);
   const steps=[()=>log('ext',`kontrola: ${pend.length} uvolněný termín čeká`,'POST reservations/search · canceled')];
   for(const s of pend){s.pending=false;steps.push(()=>tr(s.day,'ext','uvolněno přesunem','řetěz'));steps.push(...sendWave(s))}
-  seq(steps,()=>hint('Další vlna odešla. Pacient v pořadí je první. Klikej dál, nebo zkus „Uplyne hodina“.'));
+  seq(steps,()=>hint('Další vlna odešla. Pacient v pořadí je první. Klikejte dál, nebo zkuste „Uplyne hodina“.'));
 }
 function onHour(){
   tick(60);const open=Object.values(S.slots).filter(s=>s.freed&&s.occ===null&&!s.pending&&s.wave>0);
@@ -627,7 +626,7 @@ function render(){
   const ph=$('sim-phones');const f=document.activeElement;const fb=ph.contains(f)&&f.dataset.a?f.dataset:null;
   const views=S.order.map(id=>[id,phoneView(id)]);
   if(views.length)patch(ph,cache.phones,views.map(([id,v])=>[id,v.html]));
-  else{cache.phones.clear();ph.innerHTML='<p class="empty">Zatím žádná nabídka. Zruš termín vlevo nahoře.</p>'}
+  else{cache.phones.clear();ph.innerHTML='<p class="empty">Zatím žádná nabídka. Zrušte termín vlevo nahoře.</p>'}
   ph.dataset.enter='1';
   if(fb&&!document.contains(f)){
     const same=ph.querySelector(`button[data-a="${fb.a}"][data-p="${fb.p}"]${fb.d?`[data-d="${fb.d}"]`:''}`);

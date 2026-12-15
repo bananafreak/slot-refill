@@ -63,7 +63,7 @@ describe("the overview's copy", () => {
       calendar: "Dr. Novák",
       freedBy: "přesun: Petr",
       offered: 0,
-      result: "čeká na nabídku",
+      result: "bez nabídky",
       open: true,
       late: 0,
       steps: [

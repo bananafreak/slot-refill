@@ -34,7 +34,7 @@ export async function saveEligibleTypes(
     if (chosen.length === 0) {
       return {
         notice:
-          "Nechte zapnutý aspoň jeden typ. Nabídky úplně zastaví vypínač.",
+          "Nechte zapnutý aspoň jeden typ. Všechny nabídky zastaví administrátor rozšíření.",
       };
     }
     await saveChoice(clinicSlug, chosen, new Date());

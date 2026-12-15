@@ -27,7 +27,7 @@
   },
   "intros": {
     "demo": "Zrušte termín v kalendáři testovací kliniky. Sledujte nabídky a přesuny, nebo rozhodněte za pacienta.",
-    "clinic": "Zachráněná kapacita, kratší čekání a počet zpráv pacientům. Dohledáte i průběh každého termínu.",
+    "clinic": "Obnovená kapacita, kratší čekání a počet zpráv pacientům. Dohledáte i průběh každého termínu.",
     "simulation": "Skutečný kód na fiktivních datech se simulovaným časem. Každý scénář porovná očekávání s výsledkem a ukáže případnou neshodu.",
     "clinicSettings": "Vyberte, u kterých typů požadavků se má uvolněný termín nabízet dřív. Dostane ho jen pacient se stejným typem ve stejném kalendáři."
   },
@@ -91,19 +91,19 @@
     "text": {
       "cta": "Vyzkoušet ukázku",
       "problemTitle": "Ordinace má volno. Pacienti čekají.",
-      "problemLead": "Najít náhradníka znamená obvolávat pacienty a měnit rezervace. Na to v běžném provozu často není čas.",
+      "problemLead": "Obsadit uvolněný termín znamená obvolávat pacienty a měnit rezervace. Na to v běžném provozu často není čas.",
       "whyTitle": "Proč právě tohle",
       "simulationTitle": "Jedno zrušení spustí celý řetězec.",
       "simulationLead": "Zrušte termín a rozhodněte za pacienty. Sledujte kalendář, API i nabídky.",
       "traceTitle": "Přehled místo další práce",
       "traceLead": "Přínos v číslech, historie každého uvolněného termínu a rychlé dohledání pacienta.",
-      "simulationNote": "Ilustrační simulace s fiktivními daty. Ukazuje cílové chování včetně dalších vln, které v živém demu ještě nejsou.",
+      "simulationNote": "Ilustrace na fiktivních datech. Ukazuje cílové chování včetně dalších vln, které živá ukázka ještě nemá.",
       "solutionTitle": "Klinika nastavuje. Rozšíření nabízí. Pacient rozhoduje.",
       "solutionLead": "Jednorázové nastavení, automatický provoz. Žádný přesun bez souhlasu pacienta.",
       "edgeTitle": "Okrajové případy",
       "edgeLead": "Jak rozšíření reaguje na souběh požadavků, chování pacientů a omezení provozu kliniky.",
-      "productionTitle": "Od dema k produkci",
-      "productionLead": "Demo běží na jedné testovací klinice bez vlastní databáze. Co je potřeba změnit pro produkční provoz?",
+      "productionTitle": "Od ukázky k produkci",
+      "productionLead": "Ukázka běží na jedné testovací klinice bez vlastní databáze. Co je potřeba změnit pro produkční provoz?",
       "securityTitle": "Bezpečnost a data",
       "securityLead": "Podle průvodce rozšířeními Medevio. Rozšíření mění rezervace kliniky, proto má jen nezbytný přístup.",
       "metricsTitle": "Jak poznat, že to funguje",
@@ -422,7 +422,7 @@
           "t": "Historie a průběh",
           "d": "Historie odvozená ze zpráv, štítků a rezervací v Medevio.",
           "r": "Malé úložiště operací: ID, stav, čas a pokusy. Bez kopie zdravotní dokumentace; Medevio zůstává zdrojem pravdy pro rezervace.",
-          "w": "V demu není nutné provozovat vlastní úložiště.",
+          "w": "V ukázce není nutné provozovat vlastní úložiště.",
           "c": "Navrhnout obnovu po chybě, souběh, audit a retenci."
         }
       ],
@@ -443,7 +443,7 @@
           "i-ext",
           "chart",
           "Obnovená kapacita v hodinách",
-          "Přesuny samy počet rezervací nezvyšují. Kapacita se počítá až tehdy, když poslední termín v řetězci obsadí běžná rezervace."
+          "Přesuny samy počet rezervací nezvyšují. Kapacita se počítá až tehdy, když poslední termín v řetězu obsadí běžná rezervace."
         ],
         [
           "i-neg",

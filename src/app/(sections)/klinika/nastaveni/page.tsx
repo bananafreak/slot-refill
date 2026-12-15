@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { PageIntro } from "@/app/page-intro";
 import { Private } from "@/app/private";
@@ -15,6 +16,8 @@ import { TypeSwitches } from "./type-switches";
 
 // The clinic's settings tab (tickets 11 and 13): a switch per request type with a calendar, saved
 // by the clinic itself. Only the access cookie opens it.
+
+export const metadata: Metadata = { title: "Nastavení kliniky" };
 
 export default async function ClinicSettings() {
   const cookie = (await cookies()).get(ACCESS_COOKIE)?.value;
@@ -49,7 +52,7 @@ export default async function ClinicSettings() {
       {unknownEligibleIds.length > 0 ? (
         <p className="settings-warning" role="note">
           Mezi povolenými typy {unknownEligibleIds.length === 1 ? "je" : "jsou"}{" "}
-          {unknownEligibleIds.join(", ")}, ale klinika v Medeviu takový typ
+          {unknownEligibleIds.join(", ")}, ale klinika v Medevio takový typ
           nemá.
         </p>
       ) : null}

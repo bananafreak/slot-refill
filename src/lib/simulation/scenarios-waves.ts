@@ -273,7 +273,7 @@ const stopSwitch: Scenario = {
   until: "2027-01-04T12:00",
   checks: (w) => [
     expectThat(
-      "„Beru“ při vypnutí nic nepřesune: „Nabídky jsou teď pozastavené“",
+      "„Beru“ při vypnutí nic nepřesune: „Klinika teď nabídky zastavila“",
       [outcome(w, "Petr", "accept"), appointments(w, "Petr")],
       ["stopped", [slot("2027-02-02T09:00")]],
     ),

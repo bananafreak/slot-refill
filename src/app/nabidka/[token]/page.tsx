@@ -15,7 +15,7 @@ import { OfferChoices, type OfferDisplay } from "./offer-choices";
 // appointment come from it, everything else is read live from the clinic on each load.
 
 export const metadata: Metadata = {
-  title: "Dřívější termín",
+  title: { absolute: "Dřívější termín" },
   referrer: "no-referrer",
 };
 

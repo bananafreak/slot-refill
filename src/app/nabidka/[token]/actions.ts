@@ -84,7 +84,7 @@ function noticeFor(run: ChoiceRun, choice: Choice): string | null {
     case "unavailable":
       return "Tento termín už není volný. Váš termín zůstává.";
     case "stopped":
-      return "Nabídky jsou teď pozastavené, váš termín zůstává.";
+      return "Klinika teď nabídky zastavila, váš termín zůstává.";
     case "expired":
       return "Nabídka vypršela. Váš termín zůstává.";
     case "failed":

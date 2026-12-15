@@ -10,7 +10,11 @@ const plex = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: copy.site.metaTitle,
+  // Each section's page names itself first: "Klinika · Uvolněné termíny".
+  title: {
+    template: `%s · ${copy.site.metaTitle}`,
+    default: copy.site.metaTitle,
+  },
   description: copy.site.metaDescription,
   robots: { index: false, follow: false },
 };

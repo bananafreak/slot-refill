@@ -10,7 +10,7 @@ export const OUTCOME_LABEL: Record<ChoiceRun["outcome"], string> = {
   gone: "termín, pro který nabídka platila, už nemá",
   queued: "obsazeno, je v pořadí",
   unavailable: "termín není volný",
-  stopped: "nabídky jsou pozastavené",
+  stopped: "nabídky jsou zastavené",
   expired: "nabídka vypršela",
   declined: "odmítnuto",
   "opted-out": "odhlášeno z nabídek",

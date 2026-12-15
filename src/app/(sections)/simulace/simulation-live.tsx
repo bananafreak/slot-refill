@@ -104,9 +104,9 @@ function Summary({
   return (
     <>
       <p className="sim-summary">
-        {outcomes.length} příběhů: <b>{count("match")}</b> shoda,{" "}
-        <b>{count("known-gap")}</b> známá mezera, <b>{count("mismatch")}</b>{" "}
-        neshoda.
+        Scénáře: <b>{outcomes.length}</b> · shoda <b>{count("match")}</b> ·
+        známá mezera <b>{count("known-gap")}</b> · neshoda{" "}
+        <b>{count("mismatch")}</b>
       </p>
       {findings.length > 0 ? (
         <section className="sim-findings" aria-labelledby="findings">

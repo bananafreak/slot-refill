@@ -37,7 +37,7 @@ import "./demo.css";
 // Behind the clinic link like the overview; every pane is read from Medevio on load.
 
 export const metadata: Metadata = {
-  title: "Živá ukázka · Uvolněné termíny",
+  title: "Živá ukázka",
   robots: { index: false, follow: false },
 };
 
@@ -208,6 +208,6 @@ function label(entry: CalendarEntry): string {
     case "freed":
       return entry.offered
         ? `uvolněno · nabídek: ${entry.offered}`
-        : "uvolněno · čeká na nabídku";
+        : "uvolněno · bez nabídky";
   }
 }
