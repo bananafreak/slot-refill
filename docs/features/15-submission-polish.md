@@ -81,7 +81,7 @@ Architecture remarks:
   console errors or 4xx; Reset, Zrušit, five offers, "Beru", move and the next link of the chain
   all work in production.)
 - [x] 1 Hard-rule and bug pass done, bugs fixed with tests, remarks listed. (History clean: no
-  trailers, secrets, contacts or private brief text; lint, typecheck, 242 tests, build and the
+  trailers, secrets, contacts or private brief text; lint, typecheck, 243 tests, build and the
   simulation green.)
 - [ ] 2 Copy pass done.
 - [ ] 3 Live demo nits fixed.
