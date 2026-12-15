@@ -32,8 +32,8 @@ Produktový záměr s klikací simulací: https://slot-refill.vercel.app/spec
 4. Nabídku dostane vlna: 5 kandidátů, když termín začíná do 48 hodin, jinak 3. Zpráva jde do
    vlákna požadavku s osobním odkazem platným 24 hodin. Dokud je termín volný, jde po hodině další
    vlna (u blízkého termínu po polovině zbývajícího času); v živé ukázce ji pošle tlačítko hned.
-5. Pacient na odkazu vidí všechny uvolněné termíny, které mu sedí, a volí Beru, Nechci, nebo
-   Neposílat další nabídky. Termín dostane první, kdo potvrdí.
+5. Pacient na odkazu vidí všechny uvolněné termíny, které mu sedí, a volí „Chci tento termín“,
+   „Ponechat původní termín“, nebo „Neposílat další nabídky“. Termín dostane první, kdo potvrdí.
 6. Přesun ověří slot, rezervaci i požadavek a jde s kontrolou obsazenosti. Pacientův pozdější termín
    se tím uvolní a nabídne dál (řetěz).
 7. Kdo potvrdí pozdě, nic neztrácí: termín mu zůstává a dostane přednost ve frontě. Kdo neodpoví,

@@ -28,7 +28,7 @@ export const VIEW_LABEL: Record<Exclude<OfferPage["kind"], "open">, string> = {
 };
 
 export const CHOICE_LABEL: Record<Choice["kind"], string> = {
-  accept: "Beru",
+  accept: "Chci tento termín",
   decline: "Ponechat původní termín",
   "opt-out": "Neposílat další nabídky",
   "join-queue": "Chci být v pořadí",

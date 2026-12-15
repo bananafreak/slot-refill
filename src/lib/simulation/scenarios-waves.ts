@@ -152,7 +152,7 @@ const lateLeadsQueue: Scenario = {
   id: "pozde-vede-poradi",
   title: "Pozdní přijetí vede další pořadí",
   story:
-    "Klinika má vlnu dvou. Petr a Jana kliknou „Beru“ naráz a Jana přijde pozdě. Recepce pak objedná Lucii a Ondřeje na pozdější termíny než Janin. Druhý den Marek ruší kontrolu.",
+    "Klinika má vlnu dvou. Petr a Jana kliknou „Chci tento termín“ naráz a Jana přijde pozdě. Recepce pak objedná Lucii a Ondřeje na pozdější termíny než Janin. Druhý den Marek ruší kontrolu.",
   play: (w) => {
     w.config.waves.size = 2;
     w.config.waves.urgentSize = 2;
@@ -252,7 +252,7 @@ const stopSwitch: Scenario = {
   id: "vypinac",
   title: "Klinika zapne vypínač uprostřed vlny",
   story:
-    "Na Evin termín jdou nabídky. V 9:00 klinika rozšíření zastaví; v 9:10 Petr klikne „Beru“ a v 9:20 Marek ruší další kontrolu.",
+    "Na Evin termín jdou nabídky. V 9:00 klinika rozšíření zastaví; v 9:10 Petr klikne „Chci tento termín“ a v 9:20 Marek ruší další kontrolu.",
   play: (w) => {
     w.patient("Eva Ukázková", { exams: ["2027-01-12T09:00"] });
     w.patient("Marek Ukázkový", { exams: ["2027-01-13T09:00"] });
@@ -266,7 +266,7 @@ const stopSwitch: Scenario = {
   until: "2027-01-04T12:00",
   checks: (w) => [
     expectThat(
-      "„Beru“ při vypnutí nic nepřesune: „Klinika teď nabídky zastavila“",
+      "„Chci tento termín“ při vypnutí nic nepřesune: „Klinika teď nabídky zastavila“",
       [outcome(w, "Petr", "accept"), appointments(w, "Petr")],
       ["stopped", [slot("2027-02-02T09:00")]],
     ),

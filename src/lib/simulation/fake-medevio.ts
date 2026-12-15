@@ -20,7 +20,7 @@ export const FAKE_ASSUMPTIONS = [
   "Hledání požadavků podle štítků vrací požadavek s kterýmkoli z nich.",
   "Zrušení pacientem znovu otevře hotový požadavek (zadání: zrušení jménem pacienta požadavek otevře).",
   "Webhook přijde 5 sekund po změně; tělo má tvar, který Medevio poslalo 13. 12. 2026.",
-  "Dva souběžné přesuny do jednoho termínu se vyřídí jeden po druhém, druhý s `rejectOverlap` odmítnut (spec to má jako otevřenou otázku; scénář „Dva pacienti kliknou Beru“ na tom stojí).",
+  "Dva souběžné přesuny do jednoho termínu se vyřídí jeden po druhém, druhý s `rejectOverlap` odmítnut (spec to má jako otevřenou otázku; scénář „Dva pacienti kliknou „Chci tento termín“ ve stejnou chvíli“ na tom stojí).",
   "Uživatel klíče smí objednávat přes jiné události: překryv odmítne jen `rejectOverlap: true`.",
   "Přesun s jiným `patientId` odpovídá 400 VALIDATION_FAILED, požadavek čekající na platbu 400 PAYMENT_REQUIRED (kódy odhadnuté; OpenAPI uvádí jen 400).",
   "Požadavek sesterské kliniky odpovídá pod touto klinikou 404; typy požadavků vyžadují termín.",

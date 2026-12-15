@@ -137,7 +137,7 @@ const STEP_TEXT: Record<Exclude<TraceStep["kind"], "moved">, string> = {
   "freed-by-move": "uvolněno přesunem na dřívější termín",
   offered: "nabídka odeslána",
   declined: "Ponechat původní termín",
-  late: "Beru pozdě, zařazení do pořadí",
+  late: "pozdní potvrzení, zařazení do pořadí",
   queued: "zařazení do pořadí z prošlého odkazu",
   "opted-out": "Neposílat: žádné další nabídky",
   refilled: "obsazeno jinak (recepce nebo aplikace)",

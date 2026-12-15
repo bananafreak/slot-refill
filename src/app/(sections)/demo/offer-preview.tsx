@@ -24,7 +24,7 @@ export type OfferChoice = {
 
 const STATE: Record<OfferState, { label: string; icon: IconName }> = {
   waiting: { label: "čeká na odpověď", icon: "clock" },
-  moved: { label: "Beru · přesunut", icon: "move" },
+  moved: { label: "přesunut", icon: "move" },
   changed: { label: "termín se změnil", icon: "freed" },
   queued: { label: "v pořadí", icon: "user" },
   declined: { label: "odmítnuto", icon: "check" },

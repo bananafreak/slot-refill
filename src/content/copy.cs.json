@@ -81,8 +81,8 @@
     "invalidNotice": "Tento odkaz neplatí.",
     "failedNotice": "Změnu se nepodařilo potvrdit. Zkontrolujte svůj termín ve zprávách od kliniky.",
     "eyebrow": "Zpráva od vaší kliniky",
-    "accept": "Beru",
-    "acceptLabel": "Beru termín",
+    "accept": "Chci tento termín",
+    "acceptLabel": "Chci termín",
     "freeOne": "Volný termín",
     "freeMany": "Volné termíny",
     "taken": "Už obsazeno:"
@@ -254,7 +254,7 @@
           "Tento termín už je obsazený. Jste v pořadí na další uvolněný termín a váš termín 20. 1. v 10:00 zatím platí."
         ],
         [
-          "Pacient klikne „Beru“ ve dvou záložkách",
+          "Pacient klikne „Chci tento termín“ ve dvou záložkách",
           "Po úspěšném přesunu odkaz vázaný na původní rezervaci zobrazí hotovo. Opakovaný přesun má odmítnout i API."
         ],
         [
@@ -333,7 +333,7 @@
           "ext",
           [
             "Dva pacienti potvrdí ve stejnou chvíli",
-            "Pacient klikne „Beru“ ve dvou záložkách",
+            "Pacient klikne „Chci tento termín“ ve dvou záložkách",
             "Přesun projde, ale odpověď se ztratí",
             "Dva uvolněné termíny v jeden den",
             "Kdo dostane nabídku první",

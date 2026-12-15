@@ -15,7 +15,7 @@ const ownChange: Scenario = {
   id: "sam-zrusi-nebo-presune",
   title: "Pacient s otevřenou nabídkou si sám zruší nebo přesune termín",
   story:
-    "Na Evin termín dostanou nabídku Petr, Jana a Karel. Petr pak v aplikaci svůj termín zruší a Jana si ho sama posune o den. Oba potom kliknou „Beru“; nakonec klikne i Karel.",
+    "Na Evin termín dostanou nabídku Petr, Jana a Karel. Petr pak v aplikaci svůj termín zruší a Jana si ho sama posune o den. Oba potom kliknou „Chci tento termín“; nakonec klikne i Karel.",
   play: (w) => {
     w.patient("Eva Ukázková", { exams: ["2027-01-12T09:00"] });
     w.patient("Petr Ukázkový", { exams: ["2027-02-02T09:00"] });
@@ -35,7 +35,7 @@ const ownChange: Scenario = {
   until: "2027-01-04T12:00",
   checks: (w) => [
     expectThat(
-      "Petrovo „Beru“ po zrušení vlastního termínu nic nepřesune",
+      "Petrovo „Chci tento termín“ po zrušení vlastního termínu nic nepřesune",
       [outcome(w, "Petr", "accept"), appointments(w, "Petr")],
       ["gone", []],
     ),
@@ -61,7 +61,7 @@ const typeSwitchedOff: Scenario = {
   id: "typ-vypnuty-behem-nabidky",
   title: "Klinika vypne typ, na který už běží nabídka",
   story:
-    "Na Evin termín dostanou nabídku Petr, Karel a Ivana. Klinika pak kontrolu vypne. Petr klikne „Beru“; potom Ivana svůj termín zruší.",
+    "Na Evin termín dostanou nabídku Petr, Karel a Ivana. Klinika pak kontrolu vypne. Petr klikne „Chci tento termín“; potom Ivana svůj termín zruší.",
   play: (w) => {
     w.patient("Eva Ukázková", { exams: ["2027-01-12T09:00"] });
     w.patient("Petr Ukázkový", { exams: ["2027-02-02T09:00"] });

@@ -44,9 +44,9 @@ const noCandidate: Scenario = {
 
 const firstAcceptWins: Scenario = {
   id: "prvni-beru-vyhrava",
-  title: "Dva pacienti kliknou „Beru“ ve stejnou chvíli",
+  title: "Dva pacienti kliknou „Chci tento termín“ ve stejnou chvíli",
   story:
-    "Eva ruší kontrolu ve středu za týden. Nabídku dostanou tři pacienti s nejpozdějším termínem; Petr a Jana kliknou „Beru“ ve stejnou chvíli.",
+    "Eva ruší kontrolu ve středu za týden. Nabídku dostanou tři pacienti s nejpozdějším termínem; Petr a Jana kliknou „Chci tento termín“ ve stejnou chvíli.",
   play: (w) => {
     w.patient("Eva Ukázková", { exams: ["2027-01-13T09:00"] });
     w.patient("Petr Ukázkový", { exams: ["2027-02-01T10:00"] });
@@ -190,9 +190,9 @@ const chain: Scenario = {
 
 const expiredLink: Scenario = {
   id: "prosly-odkaz",
-  title: "„Beru“ po 24 hodinách",
+  title: "„Chci tento termín“ po 24 hodinách",
   story:
-    "Petr dostane nabídku, ale klikne „Beru“ až druhý den, kdy odkaz vypršel. Pak se přidá do pořadí.",
+    "Petr dostane nabídku, ale klikne „Chci tento termín“ až druhý den, kdy odkaz vypršel. Pak se přidá do pořadí.",
   play: (w) => {
     w.patient("Eva Ukázková", { exams: ["2027-01-12T09:00"] });
     w.patient("Petr Ukázkový", { exams: ["2027-01-19T09:00"] });
@@ -206,7 +206,7 @@ const expiredLink: Scenario = {
     const view = w.views.find((v) => v.patient === "Petr")?.view;
     return [
       expectThat(
-        "„Beru“ po 24 hodinách, kdy odkaz vypršel, nic nepřesune",
+        "„Chci tento termín“ po 24 hodinách, kdy odkaz vypršel, nic nepřesune",
         outcome(w, "Petr", "accept"),
         "expired",
       ),

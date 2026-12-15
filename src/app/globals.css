@@ -288,6 +288,19 @@ main.offer {
   font-weight: 600;
 }
 
+/* A phone: the time over a full-width button, neither of them broken in two. */
+@media (max-width: 440px) {
+  .offer-slots li {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .offer-slots .offer-primary {
+    width: 100%;
+  }
+}
+
 .offer-slots form,
 .offer-quiet {
   margin: 0;
