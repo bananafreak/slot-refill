@@ -1,6 +1,6 @@
 # 15 · Submission polish
 
-Status: in progress (2026-12-15, submission day)
+Status: done (2026-12-15, submission day)
 
 ## What to do
 No new features. Each step is timeboxed; nothing is rebuilt.
@@ -70,6 +70,22 @@ is set by the administrator for now; "Product case" stays in English.
   "Chci být v pořadí". Not reproduced on a plain page, nor in the real demo later (frame as tall
   as its page, 596 px), by then with a new free slot for him.
 
+## Docs and walk-through (6)
+- Docs checked against the code: README (settings tab, Blob store, 21 scenarios, the overview from
+  the switch-on, known limits incl. the same-type rule and the missing reason for "bez nabídky"),
+  glossary (types chosen in Nastavení, the stop switch is the administrator's variable), ADR-002
+  and ADR-003 without the sentences their amendments overruled, tickets 09/10/12/13/14 statuses.
+  `QUIET_HOURS` is marked unbuilt in `.env.example`.
+- Walk-through in production, desktop and phone, after a Reset: Zrušit Eva → five offers within
+  seconds → Tomáš "Chci tento termín" → moved, his 30. 12. offered on (chain) → "Poslat další
+  vlnu" says nobody is left (every other candidate holds an open offer) → Klinika numbers, a row's
+  steps, the patient search → Nastavení (three of five types on by default) → Simulace 21/21.
+  No console errors (only Next's CSS preload warnings). Reset last: the seeded clinic waits for
+  the reviewer.
+- Nits seen, not fixed: an instant move reads "za 0 min"; after Eva's cancel the calendar showed
+  her again at 16:00 the same day (not there after the Reset; where it comes from not traced).
+- The submission text with a 5-minute walk-through lives in `internal/` (names the recipient).
+
 ## Known issues, not fixed today (from 1)
 Bugs, reproduced in the simulation:
 - A chain's freed slot is dropped once the mover's new appointment has passed: the snapshot reads
@@ -121,4 +137,4 @@ Architecture remarks:
 - [x] 4 Clinic nits fixed. (Volno odsunuto, rows coloured by state, type tags, the clinic page
   review above; overview from the switch-on without period filters.)
 - [x] 5 History checked (in 1).
-- [ ] 6 Docs match, walk-through done, submission text ready.
+- [x] 6 Docs match, walk-through done, submission text ready.
