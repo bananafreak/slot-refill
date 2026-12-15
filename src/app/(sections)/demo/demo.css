@@ -64,16 +64,9 @@
   }
 }
 
-/* Each pane a card on the page, so the three read as three places, not one stream of text. The
-   request types' colours, one per type, the same in the calendar and over the patient's page. */
+/* Each pane a card on the page, so the three read as three places, not one stream of text. */
 .demo {
   --surface: light-dark(#ffffff, #182022);
-  --type-0: light-dark(#2f62a6, #86aee6);
-  --type-1: light-dark(#a3405f, #e892ae);
-  --type-2: light-dark(#6448ad, #b2a4ec);
-  --type-3: light-dark(#a5531f, #eba574);
-  --type-4: light-dark(#3d7530, #93cc80);
-  --type-5: light-dark(#52606c, #a6b2bd);
 }
 
 .demo .pane {
@@ -106,26 +99,6 @@
   color: var(--clinic);
 }
 
-/* A request type: its colour as a dot and as the words, in the calendar and over the patient's page. */
-.type-tag {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  color: var(--type, var(--ink2));
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.type-tag::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  transform: translateY(-1px);
-}
-
 .pane-sub,
 .pane-empty {
   margin: 4px 0 12px;
@@ -133,14 +106,8 @@
   font-size: 14px;
 }
 
-/* The eligible types over the calendar, each in its calendar colour. */
-.eligible-types {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+.demo .eligible-types {
   margin: -6px 0 14px;
-  padding: 0;
-  list-style: none;
 }
 
 /* Calendar: a day heading, then each time first and large, the patient under it. It scrolls on

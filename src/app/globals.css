@@ -659,3 +659,43 @@ main.offer {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* The request types' colours, one per type, the same in the demo's panes and the clinic header. */
+:root {
+  --type-0: light-dark(#2f62a6, #86aee6);
+  --type-1: light-dark(#a3405f, #e892ae);
+  --type-2: light-dark(#6448ad, #b2a4ec);
+  --type-3: light-dark(#a5531f, #eba574);
+  --type-4: light-dark(#3d7530, #93cc80);
+  --type-5: light-dark(#52606c, #a6b2bd);
+}
+
+/* A request type: its colour as a dot and as the words, wherever a type shows. */
+.type-tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--type, var(--ink2));
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.type-tag::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateY(-1px);
+}
+
+/* A row of type tags: the eligible types over the demo calendar and in the clinic header. */
+.eligible-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -30,6 +30,15 @@ export const DEMO_TYPE_IDS: readonly string[] = [
   "1f99aa13-d119-4aeb-b0fe-d685b12e9bd2", // Potvrzení pro potřeby školy/školky
 ];
 
+/**
+ * The types the test clinic's pages colour, in one set so the demo and the clinic overview give a
+ * type the same colour: the demo's five and the follow-up type its calendar shows.
+ */
+export const TONED_TYPE_IDS: readonly string[] = [
+  ...DEMO_TYPE_IDS,
+  SEED_TYPES.followUp,
+];
+
 export type SeedPatient = {
   externalId: string;
   name: string;

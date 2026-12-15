@@ -57,7 +57,8 @@ is set by the administrator for now; "Product case" stays in English.
   ours to fill, so the old number read 0 h in the demo for good.
 - The freed-by column reads "Uvolnění" with "zrušení · Eva", not "Uvolnil" over "zrušení: Eva".
 - One live calendar shows no calendar name anywhere (demo, overview rows, settings column).
-- The demo lists the eligible types over the calendar, each in its calendar colour.
+- The clinic header and the demo calendar list the eligible types as tags, each in the colour the
+  demo calendar gives it; one rule colours a type the same on both pages.
 - Open: Martin's patient frame in the demo showed a few pixels tall while his page should offer
   "Chci být v pořadí". Not reproduced with the same fit code on a plain page; needs the real page.
 

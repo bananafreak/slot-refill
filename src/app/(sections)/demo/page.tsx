@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import type { CSSProperties } from "react";
 import { Icon, type IconName } from "@/app/line-icon";
 import { displayRows } from "@/app/overview-display";
 import { PageIntro } from "@/app/page-intro";
@@ -26,6 +25,8 @@ import {
   formatPragueWeekday,
 } from "@/lib/prague-time";
 import { runConfig } from "@/lib/run-config";
+import { TONED_TYPE_IDS } from "@/lib/seed/roster";
+import { toneStyle, typeTones } from "@/lib/type-tones";
 import { cancelAt, resetDemo, sendNextWave } from "./actions";
 import { CancelAt } from "./cancel-at";
 import { NextWave, ResetDemo } from "./demo-controls";
@@ -78,21 +79,15 @@ export default async function DemoPage() {
   }
   const { calendarNames, typeNames, eligibleTypeIds, demo } = read;
   const typeName = (id: string | null) => (id && typeNames.get(id)) ?? "";
-  // One colour per request type, the same in every pane: the types the demo shows, in the clinic's
-  // order, so they never share a colour however many types the clinic has, and keep it between
+  // One colour per request type, the same in every pane and in the clinic overview's header: the
+  // test clinic's toned types in the clinic's order, so they never share one and keep it between
   // reads.
-  const shown = new Set([
-    ...eligibleTypeIds,
-    ...[...demo.calendar, ...demo.offers].map((i) => i.typeId),
-  ]);
-  const typeOrder = [...typeNames.keys()].filter((id) => shown.has(id));
-  const eligibleShown = typeOrder.filter((id) => eligibleTypeIds.includes(id));
-  const typeTone = (id: string | null) => {
-    const index = id ? typeOrder.indexOf(id) : -1;
-    return (
-      index < 0 ? {} : { "--type": `var(--type-${index % TYPE_TONES})` }
-    ) as CSSProperties;
-  };
+  const tones = typeTones([...typeNames.keys()], TONED_TYPE_IDS);
+  const typeTone = (id: string | null) =>
+    toneStyle(id ? tones.get(id) : undefined);
+  const eligibleShown = [...typeNames.keys()].filter((id) =>
+    eligibleTypeIds.includes(id),
+  );
   const rows = displayRows(demo.rows, (id) => calendarNames.get(id) ?? "");
   const days = byDay(demo.calendar);
   const { arrival } = demoVersion(demo);
@@ -213,7 +208,6 @@ export default async function DemoPage() {
 }
 
 /** The type colours `--type-0` and on in the demo's styles. */
-const TYPE_TONES = 6;
 
 const ICON: Record<CalendarEntry["kind"], IconName> = {
   booked: "user",

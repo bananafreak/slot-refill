@@ -11,6 +11,7 @@ import {
   cookieGrantsAccess,
 } from "@/lib/access";
 import { readClinicContext, shownCalendarNames } from "@/lib/clinic-context";
+import { demoWrite, refuseDemoWrite } from "@/lib/demo/guard";
 import {
   createMedevioClient,
   medevioConfigFromEnv,
@@ -19,6 +20,8 @@ import { buildOverview } from "@/lib/overview/overview";
 import { formatPragueDateTime } from "@/lib/prague-time";
 import { readHistory } from "@/lib/run/read-history";
 import { runConfig } from "@/lib/run-config";
+import { TONED_TYPE_IDS } from "@/lib/seed/roster";
+import { toneStyle, typeTones } from "@/lib/type-tones";
 import { ClinicTabs } from "./clinic-tabs";
 import { SlotTable } from "./slot-table";
 
@@ -80,7 +83,15 @@ export default async function ClinicOverview({
           </div>
           <div>
             <dt>Povolené typy</dt>
-            <dd>{types.join(", ")}</dd>
+            <dd>
+              <ul className="eligible-types">
+                {types.map((t) => (
+                  <li key={t.id} className="type-tag" style={toneStyle(t.tone)}>
+                    {t.name}
+                  </li>
+                ))}
+              </ul>
+            </dd>
           </div>
         </dl>
       </header>
@@ -135,6 +146,12 @@ async function load(days: number, now: Date) {
   );
   const overview = buildOverview(history);
   const calendars = shownCalendarNames(context.calendars);
+  // The test clinic colours its types as the demo does; another clinic only the eligible ones.
+  const testClinic = refuseDemoWrite(demoWrite(medevioConfig)) === null;
+  const tones = typeTones(
+    context.requestTypes.map((t) => t.id),
+    testClinic ? TONED_TYPE_IDS : config.eligibleTypeIds,
+  );
   return {
     stopped: config.stopped,
     since,
@@ -142,7 +159,7 @@ async function load(days: number, now: Date) {
     sinceSwitchOn: since.getTime() === config.activeSince.getTime(),
     types: context.requestTypes
       .filter((t) => config.eligibleTypeIds.includes(t.id))
-      .map((t) => t.name),
+      .map((t) => ({ id: t.id, name: t.name, tone: tones.get(t.id) })),
     lastActionAt: overview.lastActionAt,
     display: displayOverview(overview, (id) => calendars.get(id) ?? ""),
   };
