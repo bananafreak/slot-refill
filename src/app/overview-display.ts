@@ -161,9 +161,9 @@ function displayStep(step: TraceStep): StepDisplay {
   };
 }
 
-/** "45 min", "1 h 15 min", "2 d 3 h". */
+/** "45 min", "1 h 15 min", "2 d 3 h"; at least "1 min", since "0 min" reads as nothing happened. */
 function duration(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return `${Math.max(1, minutes)} min`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) {
     const rest = minutes % 60;

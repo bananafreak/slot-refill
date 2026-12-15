@@ -82,8 +82,11 @@ is set by the administrator for now; "Product case" stays in English.
   steps, the patient search → Nastavení (three of five types on by default) → Simulace 21/21.
   No console errors (only Next's CSS preload warnings). Reset last: the seeded clinic waits for
   the reviewer.
-- Nits seen, not fixed: an instant move reads "za 0 min"; after Eva's cancel the calendar showed
-  her again at 16:00 the same day (not there after the Reset; where it comes from not traced).
+- Fixed after the walk-through: a refill within the minute read "za 0 min"; every duration now
+  shows at least 1 min (test first).
+- Eva again at 16:00 after her cancel: not the product. Ticket 13's session ran the seed's write a
+  minute after the cancel; with Eva's appointment gone, the seed booked her the next one to cancel
+  (24 h ahead, past the taken 15:00 and 15:30). The final Reset removed it.
 - The submission text with a 5-minute walk-through lives in `internal/` (names the recipient).
 
 ## Known issues, not fixed today (from 1)

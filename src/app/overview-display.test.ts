@@ -54,6 +54,33 @@ describe("the overview's copy", () => {
     expect(display.burden.map((t) => t.value)).toEqual(["4,5", "1", "0"]);
   });
 
+  it("never says 0 min: a refill within the minute reads 1 min", () => {
+    const row = overview.slots[0] as Overview["slots"][number];
+    const display = displayOverview(
+      {
+        numbers: { ...numbers, averageRefillMinutes: 0 },
+        lastActionAt: null,
+        slots: [
+          {
+            ...row,
+            offered: 5,
+            result: {
+              kind: "moved",
+              patient: "Tomáš",
+              from: row.start,
+              at: row.freedAt,
+              afterMinutes: 0,
+              patientId: "p",
+            },
+          },
+        ],
+      },
+      () => "",
+    );
+    expect(display.value[2]?.value).toBe("1 min");
+    expect(display.rows[0]?.result).toBe("Tomáš za 1 min");
+  });
+
   it("names the tile plainly and says what the number averages", () => {
     const one = displayOverview(
       { ...overview, numbers: { ...numbers, pushedOutDays: 1 } },
