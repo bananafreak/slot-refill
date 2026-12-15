@@ -40,7 +40,7 @@ export default async function ClinicSettings() {
     );
   }
 
-  const { rows, unknownEligibleIds } = loaded.settings;
+  const { rows, unknownEligibleIds, showCalendars } = loaded.settings;
   const changed = loaded.changedAt
     ? `Naposledy změněno ${formatPragueDateTime(loaded.changedAt.toISOString())}.`
     : "Zatím nezměněno: platí výchozí nastavení.";
@@ -60,7 +60,12 @@ export default async function ClinicSettings() {
       {rows.length === 0 ? (
         <p className="settings-note">{copy.clinic.noTypes}</p>
       ) : (
-        <TypeSwitches rows={rows} changed={changed} save={saveEligibleTypes} />
+        <TypeSwitches
+          rows={rows}
+          showCalendars={showCalendars}
+          changed={changed}
+          save={saveEligibleTypes}
+        />
       )}
     </main>
   );

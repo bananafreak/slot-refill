@@ -1,5 +1,5 @@
 import "server-only";
-import { readClinicContext } from "../clinic-context.ts";
+import { readClinicContext, shownCalendarNames } from "../clinic-context.ts";
 import type { MedevioClient } from "../medevio/client.ts";
 import { WINDOW_DAYS } from "../planner/freed-slots.ts";
 import type { RunConfig } from "../planner/snapshot.ts";
@@ -16,9 +16,10 @@ import { buildDemo, type Demo } from "./demo.ts";
 const DAY = 24 * 60 * 60_000;
 
 export type DemoRead = {
-  clinicName: string;
   calendarNames: Map<string, string>;
   typeNames: Map<string, string>;
+  /** The clinic's eligible request types, shown over the calendar. */
+  eligibleTypeIds: string[];
   demo: Demo;
   /** Nothing cancelled ahead: every change in the demo starts with one, a move too. */
   pristine: boolean;
@@ -67,9 +68,9 @@ export async function readDemo(
       typeId: row.patientRequest?.userECRF.id ?? null,
     }));
   return {
-    clinicName: clinic.name,
-    calendarNames: new Map(context.calendars.map((c) => [c.id, c.name])),
+    calendarNames: shownCalendarNames(context.calendars),
     typeNames: new Map(context.requestTypes.map((t) => [t.id, t.name])),
+    eligibleTypeIds: config.eligibleTypeIds,
     pristine: !cancelled.some((row) => row.canceledAt),
     demo: buildDemo(
       history,

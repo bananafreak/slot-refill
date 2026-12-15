@@ -67,11 +67,11 @@ The moves one cancellation sets off: each move frees the mover's later slot, whi
 turn.
 _Avoid_: cascade, domino
 
-**Recovered capacity**:
-Surgery time a chain filled for good: the cancelled slot counts once, and only when every slot the
-chain freed is refilled; if the last one passes empty, the time only moved. A slot refilled without
-any move of ours is refilled, not recovered.
-_Avoid_: filled slots, saved appointments
+**Pushed-out time**:
+How far a chain moved the free time: from the cancelled slot, which a move refilled, to the last
+slot the chain freed, which only an ordinary booking can fill. Free time further ahead is easier to
+book. A slot refilled without any move of ours pushes nothing out.
+_Avoid_: recovered capacity, saved appointments
 
 **Move**:
 Putting a candidate's later appointment on the freed slot in one step, after the patient accepts.

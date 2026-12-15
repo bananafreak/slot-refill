@@ -5,10 +5,13 @@ import type { SlotRow } from "./trace.ts";
 // period, value first, then the burden on patients.
 
 export type Numbers = {
-  /** Surgery minutes of chains refilled for good: each chain's first slot, once. */
-  recoveredMinutes: number;
+  /**
+   * How far chains moved the free time, from the cancelled slot to the last slot the chain freed,
+   * in days to one decimal, averaged over chains of at least one move; null when there was none.
+   */
+  pushedOutDays: number | null;
   /** Chains whose last freed slot is still free and ahead. */
-  chainsInProgress: number;
+  chainsAwaiting: number;
   freed: number;
   refilled: number;
   /** From freed to refilled, over refilled slots; null when none was. */
@@ -58,8 +61,12 @@ export function countNumbers(
     ).length;
   const chains = chainsOf(slots, history.now);
   return {
-    recoveredMinutes: chains.recoveredMinutes,
-    chainsInProgress: chains.inProgress,
+    pushedOutDays: chains.pushes.length
+      ? oneDecimal(
+          chains.pushes.reduce((a, b) => a + b, 0) / chains.pushes.length,
+        )
+      : null,
+    chainsAwaiting: chains.awaiting,
     freed: slots.length,
     refilled: refilled.length,
     averageRefillMinutes: waits.length
@@ -78,9 +85,9 @@ export function countNumbers(
 
 /**
  * Follows each chain from its first slot: a move frees the mover's old time, the next link. A chain
- * of at least one move recovers its first slot's minutes when the link it ends on was refilled; it
- * is in progress while that link is free and ahead; a link that passed empty means the time only
- * moved. A slot the front desk refilled without a move is no chain of ours.
+ * of at least one move pushed the free time from its first slot to the last link's start, wherever
+ * that link ended; it awaits while that link is free and ahead. A slot the front desk refilled
+ * without a move is no chain of ours.
  */
 function chainsOf(slots: SlotRow[], now: Date) {
   // The link a move freed: its old time, freed at the move itself. The same time may be freed by
@@ -100,24 +107,26 @@ function chainsOf(slots: SlotRow[], now: Date) {
   const linked = new Set(
     slots.map(linkFreedFrom).filter((s): s is SlotRow => !!s),
   );
-  let recoveredMinutes = 0;
-  let inProgress = 0;
+  const pushes: number[] = [];
+  let awaiting = 0;
   for (const first of slots.filter((s) => !linked.has(s))) {
     let link = first;
+    // The last time the chain freed: a link's start, or a move's old time with no row of its own.
+    let lastFreed = first.start;
     let end: "refilled" | "ahead" | "passed" | null = null;
     while (!end) {
       const result = link.result;
       if (result.kind === "moved") {
         const next = linkFreedFrom(link);
+        lastFreed = next ? next.start : result.from;
         if (next) link = next;
         else end = ms(result.from) > now.getTime() ? "ahead" : "passed";
       } else if (result.kind === "refilled") end = "refilled";
       else end = result.kind === "open" ? "ahead" : "passed";
     }
-    if (end === "refilled" && first.result.kind === "moved") {
-      recoveredMinutes += (ms(first.end) - ms(first.start)) / 60_000;
-    }
-    if (end === "ahead") inProgress++;
+    if (first.result.kind !== "moved") continue;
+    pushes.push((ms(lastFreed) - ms(first.start)) / DAY);
+    if (end === "ahead") awaiting++;
   }
-  return { recoveredMinutes, inProgress };
+  return { pushes, awaiting };
 }

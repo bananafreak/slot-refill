@@ -4,8 +4,8 @@ Status: first pass done (2026-12-13)
 
 ## What to build
 The clinic overview, built for the questions a clinic actually asks:
-- **What did it bring?** Numbers on top for the chosen period, value first: recovered capacity in
-  hours (a chain counts once; chains still running show as in progress), share of freed slots
+- **What did it bring?** Numbers on top for the chosen period, value first: how far chains
+  pushed the free time out (ADR-009; chains whose last freed slot is still free show as awaiting), share of freed slots
   refilled, average time from freed to refilled, patients moved earlier and days gained. Then the
   burden on patients: messages per move, late accepts, opt-outs.
 - **What happened to this slot?** One row per freed slot: who cancelled (or which move freed it),
@@ -35,8 +35,8 @@ patient search cover it.
   move. A time refilled and freed again is a second row. Refilled = the first appointment booked
   at that time after it was freed; ours when its note carries our mark (the newest mark for a
   patient moved twice), with its creation time as the refill time.
-- Recovered capacity needs a chain of at least one move: a slot the front desk refilled counts as
-  refilled, not as recovered.
+- Pushed-out time needs a chain of at least one move: a slot the front desk refilled counts as
+  refilled and pushes nothing out.
 - Answers that name no slot go under an offer: a decline and a queue join under the request's last
   offer before them, an opt-out (its tag keeps no time) under the patient's last offer.
 - "Poslední krok" shows the extension's last offer, answer or move: a run that changed nothing

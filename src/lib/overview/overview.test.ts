@@ -89,8 +89,8 @@ function chainOfTwo() {
   };
 }
 
-describe("recovered capacity", () => {
-  it("counts a chain once, when the slot it ends on is refilled", () => {
+describe("free time pushed out", () => {
+  it("measures how far a chain moved the free time: from the cancelled slot to the last it freed", () => {
     const chain = chainOfTwo();
     const { numbers, slots } = buildOverview(
       history({
@@ -106,25 +106,26 @@ describe("recovered capacity", () => {
       [{ kind: "move", patient: "Petr" }, "moved"],
       [{ kind: "cancel", patient: "Eva" }, "moved"],
     ]);
+    // 17. 12. to 1. 3. is 74 days.
     expect(numbers).toMatchObject({
-      recoveredMinutes: 30,
-      chainsInProgress: 0,
+      pushedOutDays: 74,
+      chainsAwaiting: 0,
       moved: 2,
       daysGained: 74,
     });
   });
 
-  it("shows a chain in progress while its last freed slot is free and ahead", () => {
+  it("counts a chain whose last freed slot is free and ahead as awaiting", () => {
     const { numbers } = buildOverview(history(chainOfTwo()));
-    expect(numbers).toMatchObject({ recoveredMinutes: 0, chainsInProgress: 1 });
+    expect(numbers).toMatchObject({ pushedOutDays: 74, chainsAwaiting: 1 });
   });
 
-  it("recovers nothing when the last freed slot passed empty: the time only moved", () => {
+  it("still measures the push when the last freed slot passed empty, but nothing awaits", () => {
     const { numbers, slots } = buildOverview(
       history({ ...chainOfTwo(), now: new Date(at("2027-03-02T12:00")) }),
     );
     expect(slots[0]?.result).toEqual({ kind: "passed" });
-    expect(numbers).toMatchObject({ recoveredMinutes: 0, chainsInProgress: 0 });
+    expect(numbers).toMatchObject({ pushedOutDays: 74, chainsAwaiting: 0 });
   });
 });
 
@@ -296,7 +297,7 @@ describe("a patient our moves took twice", () => {
 });
 
 describe("a slot the front desk refilled", () => {
-  it("counts as refilled but recovers nothing: no chain of ours filled it", () => {
+  it("counts as refilled but pushes nothing out: no chain of ours filled it", () => {
     const eva = canceller("Eva", SLOT, at("2026-12-14T08:00"));
     const jana = request("Jana", {
       appointments: [at("2027-01-18T10:00")],
@@ -314,7 +315,7 @@ describe("a slot the front desk refilled", () => {
       patient: "Rita",
       afterMinutes: 60,
     });
-    expect(numbers).toMatchObject({ refilled: 1, recoveredMinutes: 0 });
+    expect(numbers).toMatchObject({ refilled: 1, pushedOutDays: null });
   });
 });
 
@@ -384,11 +385,12 @@ describe("a time our moves freed twice", () => {
     });
   }
 
-  it("follows each freeing in its own chain: two chains, each recovered once", () => {
-    // Eva's A ← Petr's T ← Karel's K, refilled by Rita; Lea's B ← Karel's T, refilled by Ivo.
+  it("follows each freeing in its own chain and averages their push", () => {
+    // Eva's A (16. 12.) ← Petr's T ← Karel's K (10. 2.): 56 days; Lea's B (18. 12.) ← Karel's T
+    // (10. 1.): 23 days.
     expect(buildOverview(freedTwice()).numbers).toMatchObject({
-      recoveredMinutes: 60,
-      chainsInProgress: 0,
+      pushedOutDays: 39.5,
+      chainsAwaiting: 0,
     });
   });
 

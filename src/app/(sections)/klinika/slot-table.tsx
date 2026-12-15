@@ -35,7 +35,7 @@ export function SlotTable({ rows }: { rows: RowDisplay[] }) {
         <ul className="slots">
           <li className="slots-columns" aria-hidden="true">
             <span>Termín</span>
-            <span>Uvolnil</span>
+            <span>Uvolnění</span>
             <span>Nabídnuto</span>
             <span>Výsledek</span>
             <span>Pozdě</span>
@@ -46,7 +46,7 @@ export function SlotTable({ rows }: { rows: RowDisplay[] }) {
                 <summary>
                   <span>
                     <strong>{row.slot}</strong>
-                    <small>{row.calendar}</small>
+                    {row.calendar ? <small>{row.calendar}</small> : null}
                   </span>
                   <span>{row.freedBy}</span>
                   <span>{row.offered}</span>

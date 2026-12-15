@@ -10,7 +10,7 @@ import {
   accessTokenFromEnv,
   cookieGrantsAccess,
 } from "@/lib/access";
-import { readClinicContext } from "@/lib/clinic-context";
+import { readClinicContext, shownCalendarNames } from "@/lib/clinic-context";
 import {
   createMedevioClient,
   medevioConfigFromEnv,
@@ -134,7 +134,7 @@ async function load(days: number, now: Date) {
     now,
   );
   const overview = buildOverview(history);
-  const calendars = new Map(context.calendars.map((c) => [c.id, c.name]));
+  const calendars = shownCalendarNames(context.calendars);
   return {
     stopped: config.stopped,
     since,

@@ -59,12 +59,12 @@ function tiles(n: Numbers): Pick<OverviewDisplay, "value" | "burden"> {
   return {
     value: [
       {
-        label: "Obnovená kapacita",
-        value: `${decimal(n.recoveredMinutes / 60)} h`,
-        note: n.chainsInProgress
-          ? `${n.chainsInProgress} ${plural(n.chainsInProgress, "řetěz", "řetězy", "řetězů")} ještě běží`
-          : // Next to "Znovu obsazeno", 0 h reads like a bug without this (glossary: Recovered capacity).
-            "jen řetězy, které obsadily i poslední termín",
+        label: "Volné místo posunuto",
+        value:
+          n.pushedOutDays === null
+            ? "–"
+            : `o ${decimal(n.pushedOutDays)} ${plural(Math.ceil(n.pushedOutDays), "den", "dny", "dní")}`,
+        note: pushedOutNote(n),
       },
       {
         label: "Znovu obsazeno",
@@ -97,6 +97,15 @@ function tiles(n: Numbers): Pick<OverviewDisplay, "value" | "burden"> {
   };
 }
 
+/** What the push means, or which chains' last freed slot still waits (glossary: Pushed-out time). */
+function pushedOutNote(n: Numbers): string {
+  const span = "od zrušeného termínu k poslednímu uvolněnému";
+  if (n.pushedOutDays === null) return span;
+  if (!n.chainsAwaiting) return `průměrně, ${span}`;
+  const k = n.chainsAwaiting;
+  return `průměrně · ${k} ${plural(k, "poslední termín čeká", "poslední termíny čekají", "posledních termínů čeká")} na obsazení`;
+}
+
 function displayRow(
   row: SlotRow,
   index: number,
@@ -109,7 +118,7 @@ function displayRow(
     slot: formatPragueSlot(row.start),
     calendar: calendarName(row.calendarId),
     freedBy:
-      row.freedBy.kind === "cancel" ? `zrušení: ${who}` : `přesun: ${who}`,
+      row.freedBy.kind === "cancel" ? `zrušení · ${who}` : `přesun · ${who}`,
     offered: row.offered,
     result: resultText(row.result, row.offered),
     open: row.result.kind === "open",

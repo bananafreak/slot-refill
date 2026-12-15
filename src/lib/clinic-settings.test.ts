@@ -75,6 +75,27 @@ describe("clinicSettings", () => {
   });
 });
 
+describe("clinicSettings with one calendar", () => {
+  it("hides the calendars column: one live calendar tells nothing", () => {
+    const one = [
+      calendar("c-one", "Connect test"),
+      calendar("c-old", "Starý kalendář", "2026-01-01T00:00:00Z"),
+    ];
+    const settings = clinicSettings(
+      [type("t-ock", "Očkování", ["c-one"])],
+      one,
+      [],
+    );
+    expect(settings.showCalendars).toBe(false);
+    expect(settings.rows.map((r) => r.id)).toEqual(["t-ock"]);
+  });
+
+  it("shows it when there are several", () => {
+    const two = [calendar("c-nov", "MUDr. Novák"), calendar("c-akr", "Akutní")];
+    expect(clinicSettings([], two, []).showCalendars).toBe(true);
+  });
+});
+
 describe("chosenTypes", () => {
   const row = (id: string) => ({
     id,

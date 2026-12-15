@@ -61,6 +61,17 @@ export function findExtensionTags(tags: readonly Tag[]): ExtensionTags {
   return found as ExtensionTags;
 }
 
+/**
+ * The calendar names worth showing beside a slot: the live calendars', and none when the clinic
+ * has only one, as then every row would carry the same name.
+ */
+export function shownCalendarNames(
+  calendars: readonly Calendar[],
+): Map<string, string> {
+  const live = calendars.filter((c) => !c.deletedAt);
+  return new Map(live.length > 1 ? live.map((c) => [c.id, c.name]) : []);
+}
+
 export type ClinicContext = {
   calendars: Calendar[];
   requestTypes: RequestType[];

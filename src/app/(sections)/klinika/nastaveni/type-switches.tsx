@@ -9,10 +9,13 @@ import type { SaveState } from "./actions";
 
 export function TypeSwitches({
   rows,
+  showCalendars,
   changed,
   save,
 }: {
   rows: SettingsRow[];
+  /** A clinic with one calendar gets no calendars column. */
+  showCalendars: boolean;
   /** The line under the list: when the clinic last changed its choice. */
   changed: string;
   save: (state: SaveState, form: FormData) => Promise<SaveState>;
@@ -30,7 +33,7 @@ export function TypeSwitches({
           <tr>
             <th scope="col">Typ požadavku</th>
             <th scope="col">Nabízet dřív</th>
-            <th scope="col">Kalendáře</th>
+            {showCalendars ? <th scope="col">Kalendáře</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -49,7 +52,9 @@ export function TypeSwitches({
                   defaultChecked={row.eligible}
                 />
               </td>
-              <td className="calendars">{row.calendars.join(", ")}</td>
+              {showCalendars ? (
+                <td className="calendars">{row.calendars.join(", ")}</td>
+              ) : null}
             </tr>
           ))}
         </tbody>

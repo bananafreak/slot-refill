@@ -16,6 +16,8 @@ export type ClinicSettings = {
   rows: SettingsRow[];
   /** Eligible ids the clinic has no request type for: a typo or a deleted type. */
   unknownEligibleIds: string[];
+  /** One live calendar names nothing worth a column. */
+  showCalendars: boolean;
 };
 
 const byName = (a: string, b: string) => a.localeCompare(b, "cs");
@@ -50,6 +52,7 @@ export function clinicSettings(
   return {
     rows,
     unknownEligibleIds: [...eligible].filter((id) => !known.has(id)),
+    showCalendars: live.size > 1,
   };
 }
 

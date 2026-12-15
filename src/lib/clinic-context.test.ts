@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findExtensionTags } from "./clinic-context.ts";
+import { findExtensionTags, shownCalendarNames } from "./clinic-context.ts";
 
 const tag = (id: string, name: string) => ({ id, name });
 
@@ -48,5 +48,37 @@ describe("findExtensionTags", () => {
     expect(() => findExtensionTags(tags)).toThrow(
       /more than one.*Dřívější termín: chce/,
     );
+  });
+});
+
+describe("shownCalendarNames", () => {
+  const calendar = (
+    id: string,
+    name: string,
+    deletedAt: string | null = null,
+  ) => ({
+    id,
+    name,
+    userId: null,
+    deletedAt,
+  });
+
+  it("names no calendar when the clinic has only one live calendar: it tells nothing", () => {
+    const names = shownCalendarNames([
+      calendar("c-one", "Connect test"),
+      calendar("c-old", "Starý", "2026-01-01T00:00:00Z"),
+    ]);
+    expect(names.get("c-one")).toBeUndefined();
+  });
+
+  it("names the live calendars when there are several", () => {
+    const names = shownCalendarNames([
+      calendar("c-nov", "MUDr. Novák"),
+      calendar("c-akr", "Akutní"),
+    ]);
+    expect([...names]).toEqual([
+      ["c-nov", "MUDr. Novák"],
+      ["c-akr", "Akutní"],
+    ]);
   });
 });

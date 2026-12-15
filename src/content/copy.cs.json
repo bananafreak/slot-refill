@@ -27,7 +27,7 @@
   },
   "intros": {
     "demo": "Zrušte termín v kalendáři testovací kliniky. Sledujte nabídky a přesuny, nebo rozhodněte za pacienta.",
-    "clinic": "Obnovená kapacita, kratší čekání a počet zpráv pacientům. Dohledáte i průběh každého termínu.",
+    "clinic": "O kolik se volné místo posunulo, kratší čekání a počet zpráv pacientům. Dohledáte i průběh každého termínu.",
     "simulation": "Skutečný kód na fiktivních datech se simulovaným časem. Každý scénář porovná očekávání s výsledkem a ukáže případnou neshodu.",
     "clinicSettings": "Vyberte, u kterých typů požadavků se má uvolněný termín nabízet dřív. Dostane ho jen pacient se stejným typem ve stejném kalendáři."
   },
@@ -442,8 +442,8 @@
         [
           "i-ext",
           "chart",
-          "Obnovená kapacita v hodinách",
-          "Přesuny samy počet rezervací nezvyšují. Kapacita se počítá až tehdy, když poslední termín v řetězu obsadí běžná rezervace."
+          "O kolik se volné místo posunulo",
+          "Přesuny samy rezervací nepřidávají: volné místo posunou ze zítřka o týdny dál, kde ho snáz obsadí běžná rezervace."
         ],
         [
           "i-neg",

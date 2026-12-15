@@ -76,15 +76,17 @@ export default async function DemoPage() {
       </DemoLive>
     );
   }
-  const { calendarNames, typeNames, demo } = read;
+  const { calendarNames, typeNames, eligibleTypeIds, demo } = read;
   const typeName = (id: string | null) => (id && typeNames.get(id)) ?? "";
   // One colour per request type, the same in every pane: the types the demo shows, in the clinic's
   // order, so they never share a colour however many types the clinic has, and keep it between
   // reads.
-  const shown = new Set(
-    [...demo.calendar, ...demo.offers].map((i) => i.typeId),
-  );
+  const shown = new Set([
+    ...eligibleTypeIds,
+    ...[...demo.calendar, ...demo.offers].map((i) => i.typeId),
+  ]);
   const typeOrder = [...typeNames.keys()].filter((id) => shown.has(id));
+  const eligibleShown = typeOrder.filter((id) => eligibleTypeIds.includes(id));
   const typeTone = (id: string | null) => {
     const index = id ? typeOrder.indexOf(id) : -1;
     return (
@@ -111,9 +113,18 @@ export default async function DemoPage() {
               Kalendář kliniky
             </h2>
             <p className="pane-sub">
-              {[...new Set(calendarNames.values())].join(", ")} · povolené typy,{" "}
-              {WINDOW_DAYS} dní dopředu
+              {calendarNames.size
+                ? `${[...new Set(calendarNames.values())].join(", ")} · `
+                : null}
+              {WINDOW_DAYS} dní dopředu, povolené typy:
             </p>
+            <ul className="eligible-types">
+              {eligibleShown.map((id) => (
+                <li key={id} className="type-tag" style={typeTone(id)}>
+                  {typeName(id)}
+                </li>
+              ))}
+            </ul>
             {days.length === 0 ? (
               <p className="pane-empty">Žádné termíny.</p>
             ) : (

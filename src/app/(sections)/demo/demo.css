@@ -133,6 +133,16 @@
   font-size: 14px;
 }
 
+/* The eligible types over the calendar, each in its calendar colour. */
+.eligible-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: -6px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
 /* Calendar: a day heading, then each time first and large, the patient under it. It scrolls on
    its own, so the three panes stay on one screen. */
 .demo-calendar {

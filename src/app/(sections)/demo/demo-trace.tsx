@@ -15,7 +15,7 @@ export function DemoTrace({ rows }: { rows: RowDisplay[] }) {
       ) : (
         <ul className="demo-trace">
           <li className="trace-columns" aria-hidden="true">
-            <span>Termín · kdo ho uvolnil</span>
+            <span>Termín · uvolnění</span>
             <span>Nabídek</span>
             <span>Výsledek</span>
           </li>

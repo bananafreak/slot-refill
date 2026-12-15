@@ -52,6 +52,15 @@ Content, approved by Pavel: the clinic picks its types in Nastavení (the produc
 roadmap say so), the product case's illustration is "Ilustrace", not "Simulace", the stop switch
 is set by the administrator for now; "Product case" stays in English.
 
+## Demo and clinic nits (3/4, approved by Pavel)
+- "Obnovená kapacita" replaced by "Volné místo posunuto" (ADR-009): a chain's last slot is never
+  ours to fill, so the old number read 0 h in the demo for good.
+- The freed-by column reads "Uvolnění" with "zrušení · Eva", not "Uvolnil" over "zrušení: Eva".
+- One live calendar shows no calendar name anywhere (demo, overview rows, settings column).
+- The demo lists the eligible types over the calendar, each in its calendar colour.
+- Open: Martin's patient frame in the demo showed a few pixels tall while his page should offer
+  "Chci být v pořadí". Not reproduced with the same fit code on a plain page; needs the real page.
+
 ## Known issues, not fixed today (from 1)
 Bugs, reproduced in the simulation:
 - A chain's freed slot is dropped once the mover's new appointment has passed: the snapshot reads
