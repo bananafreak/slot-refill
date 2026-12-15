@@ -53,9 +53,11 @@ roadmap say so), the product case's illustration is "Ilustrace", not "Simulace",
 is set by the administrator for now; "Product case" stays in English.
 
 ## Demo and clinic nits (3/4, approved by Pavel)
-- "Obnovená kapacita" replaced by "Volné místo posunuto" (ADR-009): a chain's last slot is never
+- "Obnovená kapacita" replaced by "Volno odsunuto", average per cancellation (ADR-009): a chain's last slot is never
   ours to fill, so the old number read 0 h in the demo for good.
 - The freed-by column reads "Uvolnění" with "zrušení · Eva", not "Uvolnil" over "zrušení: Eva".
+- Freed-slot rows are coloured by state, in the overview and the demo's steps: filled, offering,
+  no offer, passed empty.
 - One live calendar shows no calendar name anywhere (demo, overview rows, settings column).
 - The clinic header and the demo calendar list the eligible types as tags, each in the colour the
   demo calendar gives it; one rule colours a type the same on both pages.

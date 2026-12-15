@@ -109,23 +109,22 @@ describe("free time pushed out", () => {
     // 17. 12. to 1. 3. is 74 days.
     expect(numbers).toMatchObject({
       pushedOutDays: 74,
-      chainsAwaiting: 0,
       moved: 2,
       daysGained: 74,
     });
   });
 
-  it("counts a chain whose last freed slot is free and ahead as awaiting", () => {
+  it("measures it while the last freed slot is still free and ahead", () => {
     const { numbers } = buildOverview(history(chainOfTwo()));
-    expect(numbers).toMatchObject({ pushedOutDays: 74, chainsAwaiting: 1 });
+    expect(numbers).toMatchObject({ pushedOutDays: 74 });
   });
 
-  it("still measures the push when the last freed slot passed empty, but nothing awaits", () => {
+  it("still measures the push when the last freed slot passed empty", () => {
     const { numbers, slots } = buildOverview(
       history({ ...chainOfTwo(), now: new Date(at("2027-03-02T12:00")) }),
     );
     expect(slots[0]?.result).toEqual({ kind: "passed" });
-    expect(numbers).toMatchObject({ pushedOutDays: 74, chainsAwaiting: 0 });
+    expect(numbers).toMatchObject({ pushedOutDays: 74 });
   });
 });
 
@@ -390,7 +389,6 @@ describe("a time our moves freed twice", () => {
     // (10. 1.): 23 days.
     expect(buildOverview(freedTwice()).numbers).toMatchObject({
       pushedOutDays: 39.5,
-      chainsAwaiting: 0,
     });
   });
 

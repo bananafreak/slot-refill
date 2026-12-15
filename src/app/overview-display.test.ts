@@ -7,7 +7,6 @@ import { displayOverview } from "./overview-display";
 
 const numbers: Overview["numbers"] = {
   pushedOutDays: 41.5,
-  chainsAwaiting: 2,
   freed: 4,
   refilled: 3,
   averageRefillMinutes: 75,
@@ -47,7 +46,7 @@ describe("the overview's copy", () => {
   it("formats the numbers", () => {
     const display = displayOverview(overview, () => "Dr. Novák");
     expect(display.value.map((t) => [t.value, t.note])).toEqual([
-      ["o 41,5 dní", "průměrně · 2 poslední termíny čekají na obsazení"],
+      ["o 41,5 dní", "průměr na jedno zrušení"],
       ["75 %", "3 z 4 uvolněných"],
       ["1 h 15 min", "průměrně"],
       ["2", "o 41,5 dní dřív celkem"],
@@ -55,30 +54,50 @@ describe("the overview's copy", () => {
     expect(display.burden.map((t) => t.value)).toEqual(["4,5", "1", "0"]);
   });
 
-  it("says plainly when no chain awaits and when there was no chain", () => {
+  it("names the tile plainly and says what the number averages", () => {
     const one = displayOverview(
-      {
-        ...overview,
-        numbers: { ...numbers, pushedOutDays: 1, chainsAwaiting: 1 },
-      },
+      { ...overview, numbers: { ...numbers, pushedOutDays: 1 } },
       () => "",
     ).value[0];
     expect([one?.label, one?.value, one?.note]).toEqual([
-      "Volné místo posunuto",
+      "Volno odsunuto",
       "o 1 den",
-      "průměrně · 1 poslední termín čeká na obsazení",
+      "průměr na jedno zrušení",
     ]);
     const none = displayOverview(
-      {
-        ...overview,
-        numbers: { ...numbers, pushedOutDays: null, chainsAwaiting: 0 },
-      },
+      { ...overview, numbers: { ...numbers, pushedOutDays: null } },
       () => "",
     ).value[0];
-    expect([none?.value, none?.note]).toEqual([
-      "–",
-      "od zrušeného termínu k poslednímu uvolněnému",
-    ]);
+    expect(none?.value).toBe("–");
+  });
+
+  it("gives each row its state for its colour: filled, offering, no offer, passed", () => {
+    const row = overview.slots[0] as Overview["slots"][number];
+    const states = (
+      [
+        [
+          {
+            kind: "moved",
+            patient: "Petr",
+            from: row.start,
+            afterMinutes: 5,
+            patientId: "p",
+          },
+          3,
+        ],
+        [{ kind: "refilled", patient: null, afterMinutes: 5 }, 0],
+        [{ kind: "open" }, 2],
+        [{ kind: "open" }, 0],
+        [{ kind: "passed" }, 1],
+      ] as const
+    ).map(
+      ([result, offered]) =>
+        displayOverview(
+          { ...overview, slots: [{ ...row, result, offered } as typeof row] },
+          () => "",
+        ).rows[0]?.state,
+    );
+    expect(states).toEqual(["filled", "filled", "offering", "none", "passed"]);
   });
 
   it("says a slot freed by a move and not offered yet waits, and sends no calendar id", () => {
@@ -90,7 +109,7 @@ describe("the overview's copy", () => {
       freedBy: "přesun · Petr",
       offered: 0,
       result: "bez nabídky",
-      open: true,
+      state: "none",
       late: 0,
       steps: [
         {

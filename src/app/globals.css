@@ -591,8 +591,31 @@ main.offer {
   color: var(--ink2);
 }
 
-.result-open {
-  color: var(--ext);
+/* A freed slot's state, in the clinic table and the demo's steps: a stripe on the left and the
+   result in the same colour. Filled reads as done, offering as running, no offer as quiet, a slot
+   that passed empty as lost. */
+[data-state] {
+  --state: var(--ink2);
+}
+
+[data-state="filled"] {
+  --state: var(--med);
+}
+
+[data-state="offering"] {
+  --state: var(--ext);
+}
+
+[data-state="passed"] {
+  --state: light-dark(#b0413e, #e48a86);
+}
+
+.slots > li[data-state] summary {
+  box-shadow: inset 3px 0 var(--state);
+}
+
+.slot-result {
+  color: var(--state);
 }
 
 .steps {

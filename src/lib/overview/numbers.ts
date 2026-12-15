@@ -10,8 +10,6 @@ export type Numbers = {
    * in days to one decimal, averaged over chains of at least one move; null when there was none.
    */
   pushedOutDays: number | null;
-  /** Chains whose last freed slot is still free and ahead. */
-  chainsAwaiting: number;
   freed: number;
   refilled: number;
   /** From freed to refilled, over refilled slots; null when none was. */
@@ -59,14 +57,13 @@ export function countNumbers(
         ms(m.createdAt) >= history.since.getTime() &&
         ms(m.createdAt) <= history.now.getTime(),
     ).length;
-  const chains = chainsOf(slots, history.now);
+  const chains = chainsOf(slots);
   return {
     pushedOutDays: chains.pushes.length
       ? oneDecimal(
           chains.pushes.reduce((a, b) => a + b, 0) / chains.pushes.length,
         )
       : null,
-    chainsAwaiting: chains.awaiting,
     freed: slots.length,
     refilled: refilled.length,
     averageRefillMinutes: waits.length
@@ -86,10 +83,10 @@ export function countNumbers(
 /**
  * Follows each chain from its first slot: a move frees the mover's old time, the next link. A chain
  * of at least one move pushed the free time from its first slot to the last link's start, wherever
- * that link ended; it awaits while that link is free and ahead. A slot the front desk refilled
+ * that link ended. A slot the front desk refilled
  * without a move is no chain of ours.
  */
-function chainsOf(slots: SlotRow[], now: Date) {
+function chainsOf(slots: SlotRow[]) {
   // The link a move freed: its old time, freed at the move itself. The same time may be freed by
   // a move more than once; the freeing closest to this move is the one it made.
   const linkFreedFrom = ({ result, calendarId }: SlotRow) => {
@@ -108,25 +105,17 @@ function chainsOf(slots: SlotRow[], now: Date) {
     slots.map(linkFreedFrom).filter((s): s is SlotRow => !!s),
   );
   const pushes: number[] = [];
-  let awaiting = 0;
   for (const first of slots.filter((s) => !linked.has(s))) {
-    let link = first;
-    // The last time the chain freed: a link's start, or a move's old time with no row of its own.
-    let lastFreed = first.start;
-    let end: "refilled" | "ahead" | "passed" | null = null;
-    while (!end) {
-      const result = link.result;
-      if (result.kind === "moved") {
-        const next = linkFreedFrom(link);
-        lastFreed = next ? next.start : result.from;
-        if (next) link = next;
-        else end = ms(result.from) > now.getTime() ? "ahead" : "passed";
-      } else if (result.kind === "refilled") end = "refilled";
-      else end = result.kind === "open" ? "ahead" : "passed";
-    }
     if (first.result.kind !== "moved") continue;
+    // The last time the chain freed: a link's start, or a move's old time with no row of its own.
+    let link: SlotRow | undefined = first;
+    let lastFreed = first.start;
+    while (link?.result.kind === "moved") {
+      const from = link.result.from;
+      link = linkFreedFrom(link);
+      lastFreed = link ? link.start : from;
+    }
     pushes.push((ms(lastFreed) - ms(first.start)) / DAY);
-    if (end === "ahead") awaiting++;
   }
-  return { pushes, awaiting };
+  return { pushes };
 }

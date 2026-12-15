@@ -41,7 +41,7 @@ export function SlotTable({ rows }: { rows: RowDisplay[] }) {
             <span>Pozdě</span>
           </li>
           {found.map(({ row, marked }) => (
-            <li key={`${row.key}-${searching}`}>
+            <li key={`${row.key}-${searching}`} data-state={row.state}>
               <details open={searching}>
                 <summary>
                   <span>
@@ -50,9 +50,7 @@ export function SlotTable({ rows }: { rows: RowDisplay[] }) {
                   </span>
                   <span>{row.freedBy}</span>
                   <span>{row.offered}</span>
-                  <span className={row.open ? "result-open" : undefined}>
-                    {row.result}
-                  </span>
+                  <span className="slot-result">{row.result}</span>
                   <span>{row.late}</span>
                 </summary>
                 <ol className="steps">

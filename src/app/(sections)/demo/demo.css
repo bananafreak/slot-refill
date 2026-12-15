@@ -301,20 +301,15 @@
   color: var(--ink2);
 }
 
-.demo-trace .is-open,
-.demo-trace .is-done {
+.demo-trace .slot-result {
   display: flex;
   align-items: baseline;
   gap: 6px;
   font-weight: 500;
 }
 
-.demo-trace .is-open {
-  color: var(--ext);
-}
-
-.demo-trace .is-done {
-  color: var(--med);
+.demo-trace > li[data-state] summary {
+  box-shadow: inset 3px 0 var(--state);
 }
 
 .demo-trace .icon {

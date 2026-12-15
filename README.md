@@ -45,7 +45,7 @@ Kontrola každých 15 minut pokračuje v rozběhnutých nabídkách a v řetězu
 
 - **Rozcestník** (titulní stránka): product case ve zkratce a karty na product case, živou ukázku,
   kliniku a simulaci. Bez tajného odkazu otevře jen product case a simulaci a o klinice nic neukáže.
-- **Přehled kliniky** (za tajným odkazem, `/klinika`): o kolik dní řetěz posunul volné místo, podíl a rychlost obsazení,
+- **Přehled kliniky** (za tajným odkazem, `/klinika`): o kolik dní řetěz odsunul volno, podíl a rychlost obsazení,
   kolik pacientů přišlo dřív, co to stálo pacienty, jeden řádek na uvolněný termín s kroky a
   hledání podle pacienta.
 - **Živá ukázka** (za stejným odkazem, `/demo`): kalendář, kroky rozšíření a stránky nabídek

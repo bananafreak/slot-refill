@@ -23,11 +23,13 @@ export type RowDisplay = {
   freedBy: string;
   offered: number;
   result: string;
-  /** The result is still open: the row reads as running. */
-  open: boolean;
+  /** Colours the row: filled (by a move or the front desk), offering, no offer, passed empty. */
+  state: RowState;
   late: number;
   steps: StepDisplay[];
 };
+
+export type RowState = "filled" | "offering" | "none" | "passed";
 
 export type Tile = { label: string; value: string; note?: string };
 
@@ -59,12 +61,12 @@ function tiles(n: Numbers): Pick<OverviewDisplay, "value" | "burden"> {
   return {
     value: [
       {
-        label: "Volné místo posunuto",
+        label: "Volno odsunuto",
         value:
           n.pushedOutDays === null
             ? "–"
             : `o ${decimal(n.pushedOutDays)} ${plural(Math.ceil(n.pushedOutDays), "den", "dny", "dní")}`,
-        note: pushedOutNote(n),
+        note: "průměr na jedno zrušení",
       },
       {
         label: "Znovu obsazeno",
@@ -97,15 +99,6 @@ function tiles(n: Numbers): Pick<OverviewDisplay, "value" | "burden"> {
   };
 }
 
-/** What the push means, or which chains' last freed slot still waits (glossary: Pushed-out time). */
-function pushedOutNote(n: Numbers): string {
-  const span = "od zrušeného termínu k poslednímu uvolněnému";
-  if (n.pushedOutDays === null) return span;
-  if (!n.chainsAwaiting) return `průměrně, ${span}`;
-  const k = n.chainsAwaiting;
-  return `průměrně · ${k} ${plural(k, "poslední termín čeká", "poslední termíny čekají", "posledních termínů čeká")} na obsazení`;
-}
-
 function displayRow(
   row: SlotRow,
   index: number,
@@ -121,10 +114,15 @@ function displayRow(
       row.freedBy.kind === "cancel" ? `zrušení · ${who}` : `přesun · ${who}`,
     offered: row.offered,
     result: resultText(row.result, row.offered),
-    open: row.result.kind === "open",
+    state: rowState(row.result, row.offered),
     late: row.late,
     steps: row.steps.map(displayStep),
   };
+}
+
+function rowState(result: SlotResult, offered: number): RowState {
+  if (result.kind === "open") return offered ? "offering" : "none";
+  return result.kind === "passed" ? "passed" : "filled";
 }
 
 function resultText(result: SlotResult, offered: number): string {
