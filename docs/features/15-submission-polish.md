@@ -95,7 +95,11 @@ Architecture remarks:
   trailers, secrets, contacts or private brief text; lint, typecheck, 243 tests, build and the
   simulation green.)
 - [x] 2 Copy pass done.
-- [ ] 3 Live demo nits fixed.
+- [x] 3 Live demo nits fixed. (Panes as cards; calendar rows with the time apart, the name over
+  the type and the state; one colour per request type in the calendar and over the patient's
+  page; the offer page shows the free time before the patient's own; the patient frame as tall as
+  its page; phone menu fits by hiding the name beside the mark; the calendar keeps a shorter
+  scroll box on one column, as unrolled it ran 1300 px. Wording left for 2.)
 - [ ] 4 Clinic nits fixed.
 - [x] 5 History checked (in 1).
 - [ ] 6 Docs match, walk-through done, submission text ready.

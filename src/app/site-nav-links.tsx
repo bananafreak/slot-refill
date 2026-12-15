@@ -21,7 +21,7 @@ export function SiteNavLinks({ items }: { items: Item[] }) {
           <span className="site-nav-mark">
             <Icon name="move" />
           </span>
-          {copy.hub.name}
+          <span className="site-nav-name">{copy.hub.name}</span>
         </Link>
         <ul>
           {items.map(({ key, title, href, note }) => (

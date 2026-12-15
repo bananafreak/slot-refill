@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import type { CSSProperties } from "react";
 import { Icon, type IconName } from "@/app/line-icon";
 import { displayRows } from "@/app/overview-display";
 import { PageIntro } from "@/app/page-intro";
@@ -77,6 +78,19 @@ export default async function DemoPage() {
   }
   const { calendarNames, typeNames, demo } = read;
   const typeName = (id: string | null) => (id && typeNames.get(id)) ?? "";
+  // One colour per request type, the same in every pane: the types the demo shows, in the clinic's
+  // order, so they never share a colour however many types the clinic has, and keep it between
+  // reads.
+  const shown = new Set(
+    [...demo.calendar, ...demo.offers].map((i) => i.typeId),
+  );
+  const typeOrder = [...typeNames.keys()].filter((id) => shown.has(id));
+  const typeTone = (id: string | null) => {
+    const index = id ? typeOrder.indexOf(id) : -1;
+    return (
+      index < 0 ? {} : { "--type": `var(--type-${index % TYPE_TONES})` }
+    ) as CSSProperties;
+  };
   const rows = displayRows(demo.rows, (id) => calendarNames.get(id) ?? "");
   const days = byDay(demo.calendar);
   const { arrival } = demoVersion(demo);
@@ -114,18 +128,26 @@ export default async function DemoPage() {
                               ? entry.kind
                               : `${entry.kind} never-offered`
                           }
+                          style={typeTone(entry.typeId)}
                         >
                           <time>{formatPragueTime(entry.start)}</time>
-                          <Icon
-                            name={entry.offerable ? ICON[entry.kind] : "lock"}
-                          />
-                          <span>
+                          <span className="entry-body">
                             <strong>{entry.patient ?? "Volno"}</strong>
-                            <small>
-                              {[typeName(entry.typeId), label(entry)]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </small>
+                            {typeName(entry.typeId) ? (
+                              <span className="type-tag">
+                                {typeName(entry.typeId)}
+                              </span>
+                            ) : null}
+                            {label(entry) ? (
+                              <small className="entry-state">
+                                <Icon
+                                  name={
+                                    entry.offerable ? ICON[entry.kind] : "lock"
+                                  }
+                                />
+                                {label(entry)}
+                              </small>
+                            ) : null}
                           </span>
                           {entry.cancellable ? (
                             <CancelAt
@@ -164,6 +186,7 @@ export default async function DemoPage() {
                 sent: formatPragueTime(offer.sentAt),
                 state: offer.state,
                 type: typeName(offer.typeId),
+                tone: typeTone(offer.typeId),
                 appointment: offer.appointment
                   ? `${offer.state === "moved" ? "nový termín" : "dosavadní termín"} ${formatPragueSlot(offer.appointment)}`
                   : "bez termínu",
@@ -175,6 +198,9 @@ export default async function DemoPage() {
     </DemoLive>
   );
 }
+
+/** The type colours `--type-0` and on in the demo's styles. */
+const TYPE_TONES = 6;
 
 const ICON: Record<CalendarEntry["kind"], IconName> = {
   booked: "user",

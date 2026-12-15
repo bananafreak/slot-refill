@@ -256,6 +256,15 @@ main.offer {
   margin-top: 28px;
 }
 
+/* Under the offer, the patient's own time is the quiet fallback. */
+.offer section .offer-current {
+  margin-top: 24px;
+}
+
+.offer section .offer-current strong {
+  font-size: 17px;
+}
+
 .offer-slots {
   list-style: none;
   display: grid;

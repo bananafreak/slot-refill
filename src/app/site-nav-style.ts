@@ -40,5 +40,10 @@ body > .site-nav {
   .site-nav,.site-nav .in,.site-nav ul{flex-wrap:nowrap}
   .site-nav ul{overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding:4px}
   .site-nav .site-nav-home,.site-nav li{flex-shrink:0;white-space:nowrap}
+  .site-nav,.site-nav .in{gap:8px 14px}
+  .site-nav ul{gap:4px 12px;padding:4px 2px}
+  /* On a phone the mark alone stands for the name, so the four links fit; readers still hear it. */
+  .site-nav-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+@media(max-width:375px){.site-nav{font-size:13px}.site-nav ul{gap:4px 10px}}
 `;

@@ -124,7 +124,8 @@ function Body({
         <>
           <p className="offer-eyebrow">{copy.offer.eyebrow}</p>
           <h1>{free.length ? copy.offer.openTitle : copy.offer.takenTitle}</h1>
-          <Current current={view.current} pick={free.length > 0} />
+          {/* The offer first and strongest; the patient's own time under it, the fallback. */}
+          {free.length ? null : <Current current={view.current} pick={false} />}
           {view.queued ? <Queued /> : null}
 
           {free.length ? (
@@ -153,6 +154,7 @@ function Body({
                 ))}
               </ul>
               <p className="offer-hint">{copy.offer.firstWins}</p>
+              <Current current={view.current} pick />
             </section>
           ) : (
             <>

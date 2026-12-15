@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/app/line-icon";
 import type { OfferState } from "@/lib/demo/demo";
 import { framesToLoad, pagesToReload } from "@/lib/demo/live";
@@ -17,6 +17,8 @@ export type OfferChoice = {
   state: OfferState;
   /** Why this patient got it: the request type and their appointment, for the clinic's eyes. */
   type: string;
+  /** The request type's colour, as in the calendar. */
+  tone: CSSProperties;
   appointment: string;
 };
 
@@ -90,36 +92,56 @@ export function OfferPreview({ offers }: { offers: OfferChoice[] }) {
     <div className="offer-preview">
       {group("Čekají na odpověď", waiting, false)}
       {group("Rozhodli", decided, true)}
-      <p className="offer-why">
-        <strong>{shown.patient}</strong>
-        <span>
-          {[shown.type, shown.appointment].filter(Boolean).join(" · ")}
-        </span>
-      </p>
-      {/* Every patient's page loads at once, hidden but the one shown, so a switch is instant. */}
-      <div className="offer-frames">
-        {offers.map((offer) => (
-          <iframe
-            key={offer.path}
-            ref={(frame) => {
-              if (frame) frames.current.set(offer.path, frame);
-              else frames.current.delete(offer.path);
-            }}
-            src={active.has(offer.path) ? offer.path : undefined}
-            onLoad={(event) => {
-              // An iframe without an address loads a blank page too: count only real ones.
-              if (!event.currentTarget.getAttribute("src")) return;
-              setLoaded((before) =>
-                before.has(offer.path)
-                  ? before
-                  : new Set(before).add(offer.path),
-              );
-            }}
-            hidden={offer !== shown}
-            title={`Nabídka pro ${offer.patient}`}
-          />
-        ))}
+      <div className="offer-shown">
+        <p className="offer-why">
+          <strong>{shown.patient}</strong>
+          {shown.type ? (
+            <span className="type-tag" style={shown.tone}>
+              {shown.type}
+            </span>
+          ) : null}
+          <span>{shown.appointment}</span>
+        </p>
+        {/* Every patient's page loads at once, hidden but the one shown, so a switch is instant. */}
+        <div className="offer-frames">
+          {offers.map((offer) => (
+            <iframe
+              key={offer.path}
+              ref={(frame) => {
+                if (frame) frames.current.set(offer.path, frame);
+                else frames.current.delete(offer.path);
+              }}
+              src={active.has(offer.path) ? offer.path : undefined}
+              onLoad={(event) => {
+                // An iframe without an address loads a blank page too: count only real ones.
+                if (!event.currentTarget.getAttribute("src")) return;
+                fitToPage(event.currentTarget);
+                setLoaded((before) =>
+                  before.has(offer.path)
+                    ? before
+                    : new Set(before).add(offer.path),
+                );
+              }}
+              hidden={offer !== shown}
+              title={`Nabídka pro ${offer.patient}`}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
+}
+
+/** The frame as tall as the patient's page, now and after each answer: no empty box below it. */
+function fitToPage(frame: HTMLIFrameElement) {
+  // The body, not the root: the root is never shorter than the frame, so the frame could not shrink.
+  const page = frame.contentDocument?.body;
+  if (!page) return;
+  const fit = () => {
+    const height = Math.ceil(page.getBoundingClientRect().height);
+    // A hidden frame measures nothing: keep its last height until it shows again.
+    if (height > 0) frame.style.height = `${height}px`;
+  };
+  fit();
+  new ResizeObserver(fit).observe(page);
 }
