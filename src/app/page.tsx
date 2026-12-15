@@ -29,6 +29,7 @@ export default async function Hub() {
           </span>
           {copy.hub.name}
         </Link>
+        <p className="hub-author">{copy.hub.author}</p>
       </header>
       <div className="hub-layout">
         <div className="hub-copy">
