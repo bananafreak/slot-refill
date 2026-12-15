@@ -1,7 +1,7 @@
 # 13 · The clinic picks its eligible request types
 
-Status: steps 1–3 built (2026-12-14), the seed's patients for the two new types 2026-12-15;
-step 4 in README only (2026-12-15). Takes over step 3 of
+Status: steps 1–3 built (2026-12-14), the seed's patients for the two new types and the switch
+seen in production 2026-12-15; step 4 in README only (2026-12-15). Takes over step 3 of
 ticket 11.
 
 ## What to build
@@ -40,8 +40,8 @@ they need a rule for visits of different length (30 min into a 20 min slot overl
       (saving against the real store still to be seen on Vercel).
 - [x] Without a saved choice the environment variable applies; Reset brings it back (fixed in
       ticket 15 with a test; a production Reset still to be seen).
-- [ ] The demo shows all five types with seeded appointments; switching one off shows its lock
-      and a cancel of its appointment sends no offer.
+- [x] The demo shows all five types with seeded appointments; switching one off shows its lock
+      and a cancel of its appointment sends no offer (seen in production 2026-12-15).
 - [ ] The demo and README state the same-type limitation; README's line on settings as Vercel
       variables is updated. (README done 2026-12-15; the settings tab's intro says it, the demo
       does not.)
@@ -91,6 +91,17 @@ they need a rule for visits of different length (30 min into a 20 min slot overl
   over the test clinic added the six (28/28; Daniel and Lenka 28 Dec and 11 Jan, Simona and Adam
   4 and 18 Jan, Roman 17 Dec, Veronika 21 Dec) and Eva's next appointment to cancel; a second
   `pnpm seed` creates nothing.
+
+## Result (2026-12-15, regression check and production)
+- Checked after the switches: `pnpm verify` (264 tests), `pnpm simulate` 21/21, `pnpm dry-run`
+  and the read-only seed against the test clinic; a local production build with three of five
+  types on (no store): Nastavení, Přehled, hub and demo agree on the three, follow-up appointments
+  keep their lock, pages behind the clinic link refuse a visitor without it.
+- The six patients of the two new types were missing (seed 22/28): the last production Reset ran
+  on a deployment without them. `pnpm seed --write` added them back (28/28). A Reset adds them
+  only on a deployment with this ticket's seed.
+- In production Pavel switched a new type off: its appointments showed the lock and a cancel sent
+  no offer.
 
 ## Blocked by
 11 (hub and clinic tabs). Step 1 needs the Blob store on Vercel.
