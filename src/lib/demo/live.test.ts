@@ -40,10 +40,11 @@ describe("demoVersion", () => {
 
 describe("pagesToReload", () => {
   const page = (path: string, state: OfferState) => ({ path, state });
+  const all = new Set(["/a", "/b", "/c", "/jana", "/petr", "/new"]);
 
   it("reloads nothing while no patient answers", () => {
     const offers = [page("/a", "waiting"), page("/b", "waiting")];
-    expect(pagesToReload(offers, offers)).toEqual([]);
+    expect(pagesToReload(offers, offers, all)).toEqual([]);
   });
 
   it("reloads the patient who answered and the ones still to answer, whose time may be gone", () => {
@@ -51,6 +52,7 @@ describe("pagesToReload", () => {
       pagesToReload(
         [page("/a", "waiting"), page("/b", "waiting"), page("/c", "declined")],
         [page("/a", "moved"), page("/b", "waiting"), page("/c", "declined")],
+        all,
       ),
     ).toEqual(["/a", "/b"]);
   });
@@ -65,8 +67,21 @@ describe("pagesToReload", () => {
           page("/jana", "waiting"),
           page("/petr", "moved"),
         ],
+        all,
       ),
     ).toEqual(["/jana"]);
+  });
+
+  it("leaves a page that has not loaded yet: a reload would stop its load and leave the frame empty", () => {
+    // Pavel's run, 2026-12-15: Petr answered while Martin's page was loading; the reload stopped
+    // it, and the frame shrank to a blank strip until the demo was refreshed.
+    expect(
+      pagesToReload(
+        [page("/petr", "waiting"), page("/martin", "waiting")],
+        [page("/petr", "moved"), page("/martin", "waiting")],
+        new Set(["/petr"]),
+      ),
+    ).toEqual(["/petr"]);
   });
 });
 

@@ -36,9 +36,14 @@ type Page = { path: string; state: OfferState };
  * The patient pages to reload in the background after a read. Once someone answered, theirs. Once
  * someone answered or a new wave went out, every page still to answer: its offered time may be
  * gone, or a newly freed one may fit it. A page new in this read is loading for the first time; a
- * decided page changes only with its own state.
+ * decided page changes only with its own state. Only `loaded` pages: reloading a frame whose page
+ * is still on its way stops that load and leaves the frame empty, and it reads the clinic anyway.
  */
-export function pagesToReload(before: Page[], after: Page[]): string[] {
+export function pagesToReload(
+  before: Page[],
+  after: Page[],
+  loaded: ReadonlySet<string>,
+): string[] {
   const was = new Map(before.map((p) => [p.path, p.state]));
   const answered = after.filter(
     (p) => was.has(p.path) && was.get(p.path) !== p.state,
@@ -49,7 +54,8 @@ export function pagesToReload(before: Page[], after: Page[]): string[] {
     .filter(
       (p) => answered.includes(p) || (p.state === "waiting" && was.has(p.path)),
     )
-    .map((p) => p.path);
+    .map((p) => p.path)
+    .filter((path) => loaded.has(path));
 }
 
 export type ReadPlan = { in: number } | { giveUp: true } | { stop: true };

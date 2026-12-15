@@ -51,12 +51,13 @@ export function OfferPreview({ offers }: { offers: OfferChoice[] }) {
 
   // A patient answered: reload, in the background, the pages that may show something new.
   const before = useRef(offers);
+  // A page that only finished loading reloads nothing: the offers did not change since.
   useEffect(() => {
-    for (const path of pagesToReload(before.current, offers)) {
+    for (const path of pagesToReload(before.current, offers, loaded)) {
       frames.current.get(path)?.contentWindow?.location.reload();
     }
     before.current = offers;
-  }, [offers]);
+  }, [offers, loaded]);
 
   if (!shown) {
     return <p className="pane-empty">Zatím žádná nabídka s platným odkazem.</p>;
