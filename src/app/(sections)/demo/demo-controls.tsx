@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { type ReactNode, useActionState, useState } from "react";
 import { Icon } from "@/app/line-icon";
 import copy from "@/content/copy.cs.json";
 import type { DemoNotice } from "./actions";
@@ -13,10 +13,13 @@ import { useDemoLive } from "./demo-live";
 export function ResetDemo({
   reset,
   pristine,
+  children,
 }: {
   reset: (state: DemoNotice) => Promise<DemoNotice>;
   /** Nothing cancelled ahead: the clinic is as the seed left it. */
   pristine: boolean;
+  /** Buttons before Reset, in the same row. */
+  children?: ReactNode;
 }) {
   const { hold, waiting } = useDemoLive();
   const [asking, setAsking] = useState(false);
@@ -35,6 +38,7 @@ export function ResetDemo({
   // The question opens under the button, over the panes: nothing in the header moves.
   return (
     <div className="demo-buttons">
+      {children}
       <div className="reset-wrap">
         <button
           type="button"
@@ -77,5 +81,32 @@ export function ResetDemo({
       </div>
       {state.notice ? <output>{state.notice}</output> : null}
     </div>
+  );
+}
+
+/** "Poslat další vlnu": the next wave of every offered slot now instead of after the hour. */
+export function NextWave({
+  send,
+  disabled,
+}: {
+  send: (state: DemoNotice) => Promise<DemoNotice>;
+  /** Nothing cancelled ahead: no slot has a wave to follow. */
+  disabled: boolean;
+}) {
+  const { waiting } = useDemoLive();
+  const [state, action, sending] = useActionState(send, { notice: null });
+  return (
+    <form action={action} className="next-wave">
+      <button
+        type="submit"
+        className="next-wave-button"
+        disabled={disabled || waiting || sending}
+        aria-busy={sending}
+      >
+        <Icon name="send" />
+        {sending ? "Posílám…" : "Poslat další vlnu"}
+      </button>
+      {state.notice ? <output>{state.notice}</output> : null}
+    </form>
   );
 }

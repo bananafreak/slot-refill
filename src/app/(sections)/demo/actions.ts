@@ -17,6 +17,7 @@ import {
   createMedevioClient,
   medevioConfigFromEnv,
 } from "@/lib/medevio/client";
+import { runFromEnv } from "@/lib/run/offer-run";
 import { runConfig } from "@/lib/run-config";
 import {
   cancelOnPatientsBehalf,
@@ -82,6 +83,33 @@ export async function cancelAt(
   } catch (error) {
     console.error(
       "Demo cancel failed:",
+      error instanceof Error ? error.message : "unknown error",
+    );
+    return { notice: "Nepovedlo se." };
+  }
+}
+
+/**
+ * "Poslat další vlnu" (ticket 05, second pass): a normal run in which every offered slot's next
+ * wave is due now, so the demo need not wait the hour. Every other rule holds.
+ */
+export async function sendNextWave(_previous: DemoNotice): Promise<DemoNotice> {
+  if (!(await allowed())) return { notice: "Tato stránka je soukromá." };
+  try {
+    const config = medevioConfigFromEnv();
+    const refusal = refuseDemoWrite(demoWrite(config));
+    if (refusal) return { notice: REFUSED[refusal] };
+    const { sent } = await runFromEnv(
+      { kind: "sweep", nextWaveNow: true },
+      "Demo next wave",
+    );
+    refresh();
+    return {
+      notice: sent ? `Odeslané nabídky: ${sent}.` : "Není komu dál nabídnout.",
+    };
+  } catch (error) {
+    console.error(
+      "Demo next wave failed:",
       error instanceof Error ? error.message : "unknown error",
     );
     return { notice: "Nepovedlo se." };

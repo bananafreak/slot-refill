@@ -26,9 +26,9 @@ import {
   formatPragueWeekday,
 } from "@/lib/prague-time";
 import { runConfig } from "@/lib/run-config";
-import { cancelAt, resetDemo } from "./actions";
+import { cancelAt, resetDemo, sendNextWave } from "./actions";
 import { CancelAt } from "./cancel-at";
-import { ResetDemo } from "./demo-controls";
+import { NextWave, ResetDemo } from "./demo-controls";
 import { DemoLive } from "./demo-live";
 import { DemoTrace } from "./demo-trace";
 import { OfferPreview } from "./offer-preview";
@@ -99,7 +99,9 @@ export default async function DemoPage() {
       <main className="demo">
         <header className="demo-header">
           <PageIntro part="demo" />
-          <ResetDemo reset={resetDemo} pristine={read.pristine} />
+          <ResetDemo reset={resetDemo} pristine={read.pristine}>
+            <NextWave send={sendNextWave} disabled={read.pristine} />
+          </ResetDemo>
         </header>
 
         <div className="demo-grid">

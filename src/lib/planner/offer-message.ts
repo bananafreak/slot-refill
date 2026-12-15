@@ -61,6 +61,21 @@ export function patientsOffered(
   return [...new Set(offered.map((request) => request.patientId))];
 }
 
+/** When the slot starting at `start` was last offered from `since` on: its last wave, or null. */
+export function lastWaveAt(
+  snapshot: Snapshot,
+  start: string,
+  since?: string,
+): number | null {
+  const from = since ? Date.parse(since) : Number.NEGATIVE_INFINITY;
+  const sent = snapshot.requests
+    .flatMap((request) => request.messages)
+    .filter((message) => isOfferOf(message, start))
+    .map((message) => Date.parse(message.createdAt))
+    .filter((time) => time >= from);
+  return sent.length ? Math.max(...sent) : null;
+}
+
 /** Our offer, of any slot: sent through the API by the clinic's key, not typed in the app. */
 export const isOffer = (message: Message) =>
   message.senderType === "STAFF" &&

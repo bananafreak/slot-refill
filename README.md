@@ -30,7 +30,8 @@ Produktový záměr s klikací simulací: https://slot-refill.vercel.app/spec
 3. Kandidáti jsou pacienti s pozdějším termínem stejného povoleného typu ve stejném kalendáři.
    Přednost má fronta se štítkem „Dřívější termín: chce“, pak pacienti s nejpozdějším termínem.
 4. Nabídku dostane vlna: 5 kandidátů, když termín začíná do 48 hodin, jinak 3. Zpráva jde do
-   vlákna požadavku s osobním odkazem platným 24 hodin.
+   vlákna požadavku s osobním odkazem platným 24 hodin. Dokud je termín volný, jde po hodině další
+   vlna (u blízkého termínu po polovině zbývajícího času); v živé ukázce ji pošle tlačítko hned.
 5. Pacient na odkazu vidí všechny uvolněné termíny, které mu sedí, a volí Beru, Nechci, nebo
    Neposílat další nabídky. Termín dostane první, kdo potvrdí.
 6. Přesun ověří slot, rezervaci i požadavek a jde s kontrolou obsazenosti. Pacientův pozdější termín
@@ -49,7 +50,8 @@ Kontrola každých 15 minut pokračuje v rozběhnutých nabídkách a v řetězu
   hledání podle pacienta.
 - **Živá ukázka** (za stejným odkazem, `/demo`): kalendář, kroky rozšíření a stránky nabídek
   pacientů na jedné obrazovce nad testovací klinikou. „Zrušit“ u termínu funguje jen u vymyšlených
-  pacientů testovací kliniky; „Reset“ vrátí testovací data do výchozího stavu.
+  pacientů testovací kliniky; „Poslat další vlnu“ pošle další vlnu hned, bez čekání hodinu;
+  „Reset“ vrátí testovací data do výchozího stavu.
 - **Stránka nabídky pro pacienta**: podepsaný odkaz, bez jména a zdravotních údajů.
 - **Produktový záměr** (`/spec`): problém, řešení, okrajové případy, rozdíl dema a produkce, co dál.
 - **Simulace** (`/simulace`, veřejná): dvacet příběhů kolem uvolněného termínu, ve kterých běží
@@ -85,7 +87,7 @@ založí. Jen proti `api.medevio.dev`.
 
 - Ověřeno jen v testovací klinice na vymyšlených pacientech bez aplikace a telefonu. Medevio jim
   nabídku uloží do vlákna, ale nedoručí; ukázka proto otevírá stránku nabídky přímo.
-- Termín dostane jen jednu vlnu nabídek. Další vlna po hodině a noční klid zatím nejsou.
+- Noční klid zatím není: vlna může odejít i v noci.
 - Ztracený webhook znamená propadlý termín. Data rezervace nerozliší zrušení pacientem od zrušení
   klinikou, takže kontrola nové zrušení sama nezačne.
 - Medevio webhook nepodepisuje. Adresu chrání jen tajný úsek cesty.

@@ -97,7 +97,7 @@
       "simulationLead": "Zrušte termín a rozhodněte za pacienty. Sledujte kalendář, API i nabídky.",
       "traceTitle": "Přehled místo další práce",
       "traceLead": "Přínos v číslech, historie každého uvolněného termínu a rychlé dohledání pacienta.",
-      "simulationNote": "Ilustrace na fiktivních datech. Ukazuje cílové chování včetně dalších vln, které živá ukázka ještě nemá.",
+      "simulationNote": "Ilustrace na fiktivních datech. Ukazuje i další vlnu po hodině; v živé ukázce ji hned pošle tlačítko „Poslat další vlnu“.",
       "solutionTitle": "Klinika nastavuje. Rozšíření nabízí. Pacient rozhoduje.",
       "solutionLead": "Jednorázové nastavení, automatický provoz. Žádný přesun bez souhlasu pacienta.",
       "edgeTitle": "Okrajové případy",
@@ -209,7 +209,7 @@
         {
           "i": "send",
           "t": "Rozeslání nabídek",
-          "p": "Termín do 48 hodin dostane v nabídce až pět pacientů, pozdější termín až tři. Každý dostane zprávu s odkazem na výběr dřívějšího termínu.",
+          "p": "Termín do 48 hodin dostane v nabídce až pět pacientů, pozdější termín až tři. Každý dostane zprávu s odkazem na výběr dřívějšího termínu. Když termín do hodiny nikdo nevezme, jde další vlna.",
           "a": [
             "POST /patientRequests/{id}/messages",
             "clientMessageId · max. 700 znaků"
@@ -404,10 +404,10 @@
         {
           "i": "clock",
           "t": "Spouštění běhu",
-          "d": "Webhooky a přímé navázání řetězu po přesunu. Kontrola známých termínů každých 15 minut.",
-          "r": "Doplnit další vlny nabídek, noční klid a spolehlivější provozní dohled; interval ověřit v pilotu.",
+          "d": "Webhooky a přímé navázání řetězu po přesunu. Kontrola známých termínů každých 15 minut posílá i další vlny.",
+          "r": "Doplnit noční klid a spolehlivější provozní dohled; interval ověřit v pilotu.",
           "w": "Bezplatný Vercel pouští plánovanou úlohu nejvýš jednou za 15 minut.",
-          "c": "Doplnit logiku dalších vln a ověřit vhodný plán Vercelu."
+          "c": "Doplnit noční klid a ověřit vhodný plán Vercelu."
         },
         {
           "i": "key",
@@ -458,7 +458,7 @@
           "s": "živá ukázka a simulace",
           "p": [
             "Spuštění webhookem a pravidelnou kontrolou",
-            "Kandidáti podle povolených typů a štítku zájmu, pořadí, první vlna nabídek",
+            "Kandidáti podle povolených typů a štítku zájmu, pořadí, vlny nabídek po hodině",
             "Potvrzení odkazem, automatický přesun, řetěz",
             "Klinika sama volí povolené typy v Nastavení",
             "Přehled kliniky: čísla, průběh každého termínu, hledání pacienta",
@@ -471,7 +471,7 @@
           "s": "ověření přínosu",
           "p": [
             "První týden nanečisto, bez zpráv a přesunů",
-            "Doplnění dalších vln a nočního klidu před ostrým pilotem",
+            "Doplnění nočního klidu před ostrým pilotem",
             "Ověření doručení nabídek a reakcí pacientů",
             "Měření přínosu a nákladů"
           ]

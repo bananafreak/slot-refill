@@ -47,17 +47,11 @@ const offeredBy = (w: World, local: string) =>
       ),
   );
 
-const NEXT_WAVE = {
-  kind: "not-built",
-  text: "Další vlna po hodině nebo polovině času do termínu je druhé kolo ticketu 05.",
-} as const;
-
 const nobodyAnswers: Scenario = {
   id: "nikdo-neodpovi",
   title: "Nikdo z první vlny neodpoví",
   story:
     "Eva ruší kontrolu za týden. Nabídku dostanou tři pacienti s nejpozdějším termínem a nikdo nereaguje. Další vlna má jít po hodině (spec, příběh 29).",
-  knownGap: NEXT_WAVE,
   play: sixCandidates,
   until: "2027-01-04T12:00",
   checks: (w) => [
@@ -67,8 +61,8 @@ const nobodyAnswers: Scenario = {
       ["Lucie", "Karel", "Jana"],
     ),
     expectThat(
-      "V 9:30 dostanou nabídku další tři",
-      offeredBy(w, "2027-01-04T09:31"),
+      "V 9:45, s první pravidelnou kontrolou po hodině, dostanou nabídku další tři",
+      offeredBy(w, "2027-01-04T09:46"),
       SIX,
     ),
   ],
@@ -79,7 +73,6 @@ const everyoneDeclines: Scenario = {
   title: "Všichni z první vlny odmítnou",
   story:
     "Eva ruší kontrolu za týden. Všichni tři z první vlny v 9:00 kliknou „Ponechat původní termín“. Další vlna má jít nejpozději po hodině od první (spec, příběh 29).",
-  knownGap: NEXT_WAVE,
   play: (w) => {
     sixCandidates(w);
     for (const name of ["Lucie", "Karel", "Jana"])
@@ -88,8 +81,8 @@ const everyoneDeclines: Scenario = {
   until: "2027-01-04T12:00",
   checks: (w) => [
     expectThat(
-      "Do 9:30 dostanou nabídku další tři",
-      offeredBy(w, "2027-01-04T09:31"),
+      "Odmítnutí vlnu neuspíší: další tři dostanou nabídku v 9:45, s první pravidelnou kontrolou po hodině",
+      offeredBy(w, "2027-01-04T09:46"),
       SIX,
     ),
   ],
@@ -141,7 +134,7 @@ const queuedFirst: Scenario = {
     w.patient("Jana Ukázková", { exams: ["2027-01-29T09:00"] });
     w.at("2027-01-04T08:30", () => w.cancel("Eva", "2027-01-12T09:00"));
   },
-  until: "2027-01-04T12:00",
+  until: "2027-01-04T09:00",
   checks: (w) => [
     expectThat(
       "Vlnu tří vede Karel z pořadí, pak dva s nejpozdějším termínem",
@@ -183,7 +176,7 @@ const lateLeadsQueue: Scenario = {
     });
     w.at("2027-01-05T08:00", () => w.cancel("Marek", "2027-01-14T10:00"));
   },
-  until: "2027-01-05T12:00",
+  until: "2027-01-05T09:00",
   checks: (w) => [
     expectThat(
       "Jana přijde pozdě a je v pořadí",
@@ -240,7 +233,7 @@ const noChannel: Scenario = {
     w.patient("Marta Ukázková", { exams: ["2027-01-18T09:00"] });
     w.at("2027-01-04T08:30", () => w.cancel("Eva", "2027-01-12T09:00"));
   },
-  until: "2027-01-04T12:00",
+  until: "2027-01-04T09:00",
   checks: (w) => [
     expectThat(
       "Petrova nabídka se uloží a počítá jako odeslaná, nedoručená: zabere místo ve vlně, Marta ji nedostane",

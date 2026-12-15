@@ -1,11 +1,13 @@
 import type { Candidate } from "./candidates.ts";
 import type { FreedSlot } from "./freed-slots.ts";
-import { lastOfferAt, patientsOffered } from "./offer-message.ts";
+import { lastOfferAt, lastWaveAt, patientsOffered } from "./offer-message.ts";
 import type { RunConfig, Snapshot, Step } from "./snapshot.ts";
 
 // Offers in waves (ticket 05): each freed slot is offered to its best-ranked candidates, a wave at
-// a time. An offer is a message to one patient; the steps here say whom to send it to and what
-// goes with it.
+// a time. While the slot stays free, the next wave goes an hour after the last one, or after half
+// the time then left to the slot if that is sooner; the last wave is read from our messages
+// (ADR-004), so the sweep sends it. An offer is a message to one patient; the steps here say whom
+// to send it to and what goes with it.
 
 export type Wave = {
   /** How many candidates this slot's wave takes. */
@@ -28,6 +30,7 @@ export function planWaves<
   slots: T[],
   snapshot: Snapshot,
   config: RunConfig,
+  options: { nextWaveNow?: boolean } = {},
 ): { slots: (T & { wave: Wave })[]; steps: Step[] } {
   const steps: Step[] = [];
   const done = new Set(
@@ -54,7 +57,13 @@ export function planWaves<
     const { slot, candidates } = planning;
     const size = waveSize(slot, snapshot.now, config);
     const offeredBefore = patientsOffered(snapshot, slot.start, slot.freedAt);
-    const room = Math.max(0, size - offeredBefore.length);
+    const last = lastWaveAt(snapshot, slot.start, slot.freedAt);
+    const nextWaveDue =
+      last !== null &&
+      (options.nextWaveNow === true ||
+        snapshot.now.getTime() >= nextWaveAt(last, Date.parse(slot.start)));
+    // A wave due takes a whole wave more; until then a first wave short of candidates fills up.
+    const room = nextWaveDue ? size : Math.max(0, size - offeredBefore.length);
     // The stop switch: nothing new starts (spec: Stop switch).
     let sending = config.stopped
       ? []
@@ -98,6 +107,11 @@ export function planWaves<
     return { ...planning, wave: { size, offeredBefore, sending } };
   });
   return { slots: planned, steps };
+}
+
+/** An hour after the last wave, or half the time then left to the slot if that is sooner. */
+function nextWaveAt(last: number, slotStart: number): number {
+  return last + Math.min(HOUR, (slotStart - last) / 2);
 }
 
 /** Real hours to the slot decide: across a clock change 48 hours stay 48 hours. */

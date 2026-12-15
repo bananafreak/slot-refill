@@ -577,15 +577,24 @@
   color: var(--ink2);
 }
 
+.next-wave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 /* Reset: its arrow turns back while the clinic is reset; the panes rest meanwhile. */
-.demo .reset-button {
+.demo .reset-button,
+.demo .next-wave-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
 /* Off in the default state: nothing to wait for, so no busy cursor. */
-.demo .reset-button:disabled:not([aria-busy="true"]) {
+.demo .reset-button:disabled:not([aria-busy="true"]),
+.demo .next-wave-button:disabled:not([aria-busy="true"]) {
   cursor: default;
 }
 

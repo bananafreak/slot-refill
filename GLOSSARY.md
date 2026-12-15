@@ -43,7 +43,8 @@ _Avoid_: missed offer, failed acceptance
 
 **Wave**:
 The best-ranked candidates offered at the same time for each freed slot: more when the slot is
-close, fewer when there is time for another wave.
+close, fewer when there is time for another wave. While the slot stays free, the next wave goes an
+hour after the last one, or after half the time then left to the slot if that is sooner.
 _Avoid_: batch, round
 
 **Offer**:

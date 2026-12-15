@@ -1,6 +1,7 @@
 # 05 · Offers in waves
 
-Status: first pass done (2026-12-13); quiet hours and the next wave are the second pass
+Status: first pass done (2026-12-13); next wave built in the second pass (2026-12-15); quiet
+hours not built
 
 ## What to build
 A run that sends offers: a wave per freed slot sized by urgency (5 within 48 h, else 3, config), one message per patient with a signed
@@ -13,6 +14,22 @@ in the brief.
 Second pass, after the first end-to-end move: quiet hours (config, default 20:00–8:00), next wave
 after 1 h or half the time to the slot.
 
+### Second pass: the next wave (grilled 2026-12-15)
+- A freed slot still free gets another wave once an hour has passed since its last wave, or half
+  the time that was then left to the slot, whichever is sooner. Measured from the slot's latest
+  offer message (ADR-004: no store); the sweep sends it, so up to 15 minutes late.
+- Each wave has the first wave's size, judged when it goes (5 within 48 h, else 3).
+- No limit on waves: they end when no candidate is left, the slot is within MIN_LEAD_HOURS, or the
+  stop switch is on.
+- Only time counts: every patient of a wave declining does not send the next one sooner.
+- Earlier waves stay in: their links run 24 h and the first to accept wins; a late acceptance
+  queues as before. One open offer per patient and the 7-day pause hold for every wave.
+- Quiet hours stay out: a wave may go at night, like a first wave after a night cancel.
+- The run cap counting dead slots stays a known issue (ticket 15).
+- The live demo gets "Poslat další vlnu" next to Reset: a normal run that treats every offered
+  slot's next wave as due now; every other rule holds. Test clinic only, like Zrušit and Reset.
+  No shifting of time: links and messages carry real times.
+
 ## Done when
 - [x] Running twice, or a cancellation event and a sweep at once, sends nothing new (unit tests;
       live repeat with the first send).
@@ -21,6 +38,12 @@ after 1 h or half the time to the slot.
       for the clinic (list, notification, history)? Not answerable here: the test patients have
       no channel, and an undelivered message leaves a done request done. Moved to the spec's
       questions for the call and the product case's "Doručení nabídky" card.
+
+- [x] Second pass: the next wave goes by the rule above (unit tests; the simulation's two wave
+      scenarios match); the demo's button sends it at once (not yet clicked in production).
+      The half-time rule binds only with MIN_LEAD_HOURS under 1: with the default 3 hours a slot
+      under 2 hours away is no longer offered, so in practice the next wave goes after the hour.
+      Three first-wave scenarios now end before a next wave could go.
 
 ## Blocked by
 04.

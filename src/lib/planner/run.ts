@@ -31,6 +31,8 @@ export function planRun(
     slot,
     ...findCandidates(slot, snapshot),
   }));
-  const { slots: freedSlots, steps } = planWaves(slots, snapshot, config);
+  const { slots: freedSlots, steps } = planWaves(slots, snapshot, config, {
+    nextWaveNow: trigger.kind === "sweep" && trigger.nextWaveNow === true,
+  });
   return { freedSlots, notFreed, steps };
 }

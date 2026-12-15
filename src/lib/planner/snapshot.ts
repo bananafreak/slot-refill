@@ -86,7 +86,8 @@ export type Snapshot = {
  * (`changedFrom`): the webhook may name only the new reservation.
  */
 export type Trigger =
-  | { kind: "sweep" }
+  /** `nextWaveNow`: the live demo's "Poslat další vlnu", every offered slot's next wave is due. */
+  | { kind: "sweep"; nextWaveNow?: boolean }
   | {
       kind: "announced";
       reservationIds: string[];
